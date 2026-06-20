@@ -23,6 +23,7 @@ import VaultScreen from '../screens/VaultScreen';
 import RemindersScreen from '../screens/RemindersScreen';
 import EmergencyScreen from '../screens/EmergencyScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
+import SearchScreen from '../screens/SearchScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -48,6 +49,7 @@ const HomeStackNavigator = () => {
 
 const TAB_CONFIG = {
   HomeTab: { icon: 'home', iconOutline: 'home-outline', labelKey: 'home.title' },
+  Search: { icon: 'magnify', iconOutline: 'magnify', labelKey: 'search.title' },
   Vault: { icon: 'safe-square', iconOutline: 'safe-square-outline', labelKey: 'documents.title' },
   Reminders: { icon: 'bell', iconOutline: 'bell-outline', labelKey: 'reminders.title' },
   Settings: { icon: 'cog', iconOutline: 'cog-outline', labelKey: 'settings.title' },
@@ -100,6 +102,7 @@ const MainTabNavigator = () => {
       })}
     >
       <Tab.Screen name="HomeTab" component={HomeStackNavigator} options={{ title: t('home.title') }} />
+      <Tab.Screen name="Search" component={SearchScreen} />
       <Tab.Screen name="Vault" component={VaultScreen} />
       <Tab.Screen name="Reminders" component={RemindersScreen} />
       <Tab.Screen name="Settings" component={SettingsScreen} />

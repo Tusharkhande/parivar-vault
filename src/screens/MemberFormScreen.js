@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import DatePicker from 'react-native-date-picker';
 import { formatDate } from '../utils/dateUtils';
+import { logActivity } from '../utils/dashboardUtils';
 
 const RELATIONS = ['Self', 'Spouse', 'Child', 'Papa', 'Maa', 'Bhai', 'Behen', 'Dada', 'Dadi', 'Nana', 'Nani', 'Other'];
 
@@ -110,8 +111,10 @@ const MemberFormScreen = ({ route, navigation }) => {
       let newMembersList;
       if (editMode) {
         newMembersList = members.map(m => m.id === existingMember.id ? updatedMember : m);
+        logActivity('memberUpdated', { member: name });
       } else {
         newMembersList = [...members, updatedMember];
+        logActivity('memberAdded', { member: name });
       }
 
       saveMembers(newMembersList);

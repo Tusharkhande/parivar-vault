@@ -1,0 +1,580 @@
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Keyboard, ActivityIndicator, Alert } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useTranslation } from 'react-i18next';
+import Animated, { FadeIn, FadeOut, SlideInUp } from 'react-native-reanimated';
+import { useAppContext, storage } from '../store';
+import { COLORS, RADIUS, SHADOWS, CATEGORY_COLORS } from '../constants/theme';
+import { performSearch } from '../utils/searchUtils';
+import SearchResultCard from '../components/SearchResultCard';
+import SearchFilterSheet from '../components/SearchFilterSheet';
+import { useLanguageFont } from '../hooks/useLanguageFont';
+import { CATEGORIES } from '../constants/templates';
+
+const SearchScreen = ({ route, navigation }) => {
+  const { t } = useTranslation();
+  const { documents, members } = useAppContext();
+  const fontFamily = useLanguageFont();
+  
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState({ members: [], documents: [] });
+  const [isSearching, setIsSearching] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [recentSearches, setRecentSearches] = useState([]);
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState({
+    types: ['member', 'document'],
+    categories: [],
+    members: [],
+    status: 'all',
+    sort: 'relevance'
+  });
+
+  const inputRef = useRef(null);
+  const debounceTimer = useRef(null);
+
+  useEffect(() => {
+    // Load recent searches on mount
+    const saved = storage.getString('recentSearches');
+    if (saved) {
+      setRecentSearches(JSON.parse(saved));
+    }
+    
+    // Check for incoming route params
+    if (route?.params?.category) {
+      const cat = route.params.category;
+      setFilters({ types: ['member', 'document'], categories: [cat], members: [], status: 'all', sort: 'relevance' });
+      setQuery('');
+    } else if (route?.params?.filter) {
+      const f = route.params.filter;
+      if (f === 'Valid') {
+        setFilters({ types: ['member', 'document'], categories: [], members: [], status: 'valid', sort: 'relevance' });
+      } else if (f === 'Expired') {
+        setFilters({ types: ['member', 'document'], categories: [], members: [], status: 'expired', sort: 'relevance' });
+      }
+      setQuery('');
+    } else {
+      // Reset filters to default
+      setFilters({ types: ['member', 'document'], categories: [], members: [], status: 'all', sort: 'relevance' });
+      setQuery('');
+      
+      // Auto focus with slight delay for animation if no filters
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 100);
+    }
+  }, [route?.params]);
+
+  const saveRecentSearch = (searchQuery) => {
+    if (!searchQuery || searchQuery.trim().length < 2) return;
+    
+    setRecentSearches(prev => {
+      const q = searchQuery.trim().toLowerCase();
+      // Deduplicate and move to top
+      const filtered = prev.filter(item => item.toLowerCase() !== q);
+      const newRecents = [searchQuery.trim(), ...filtered].slice(0, 5);
+      storage.set('recentSearches', JSON.stringify(newRecents));
+      return newRecents;
+    });
+  };
+
+  const clearRecentSearches = () => {
+    setRecentSearches([]);
+    storage.remove('recentSearches');
+  };
+
+  const removeRecentSearch = (searchQuery) => {
+    setRecentSearches(prev => {
+      const newRecents = prev.filter(item => item !== searchQuery);
+      storage.set('recentSearches', JSON.stringify(newRecents));
+      return newRecents;
+    });
+  };
+
+  // Run search
+  const executeSearch = useCallback(async (searchQuery, currentFilters = filters) => {
+    const hasActiveFilters = currentFilters.categories.length > 0 || 
+                             currentFilters.status !== 'all' || 
+                             currentFilters.members.length > 0;
+                             
+    if ((!searchQuery || searchQuery.trim() === '') && !hasActiveFilters) {
+      setResults({ members: [], documents: [] });
+      setHasSearched(false);
+      setIsSearching(false);
+      return;
+    }
+
+    setIsSearching(true);
+    setHasSearched(true);
+
+    try {
+      // Small timeout to allow UI update to show loader
+      await new Promise(resolve => setTimeout(resolve, 50));
+      const res = await performSearch(searchQuery, members, documents, currentFilters, t);
+      setResults(res);
+      
+      if (res.members.length > 0 || res.documents.length > 0) {
+        saveRecentSearch(searchQuery);
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setIsSearching(false);
+    }
+  }, [members, documents, t]);
+
+  // Handle typing with debounce
+  useEffect(() => {
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    
+    const hasActiveFilters = filters.categories.length > 0 || 
+                             filters.status !== 'all' || 
+                             filters.members.length > 0;
+                             
+    if (query.trim() === '' && !hasActiveFilters) {
+      setResults({ members: [], documents: [] });
+      setHasSearched(false);
+      return;
+    }
+
+    setIsSearching(true);
+    debounceTimer.current = setTimeout(() => {
+      executeSearch(query, filters);
+    }, 300);
+
+    return () => clearTimeout(debounceTimer.current);
+  }, [query, filters]);
+
+  const handleQuickFilter = (cat) => {
+    setQuery(cat);
+    executeSearch(cat, filters);
+  };
+
+  const handleRecentTap = (recentQ) => {
+    setQuery(recentQ);
+    inputRef.current?.blur();
+    executeSearch(recentQ, filters);
+  };
+
+  // Calculate quick suggestions
+  const getSuggestions = () => {
+    if (query.length < 2 || hasSearched) return [];
+    
+    const lowerQ = query.toLowerCase();
+    const suggestions = [];
+    
+    if (lowerQ === 'expiring' || lowerQ === 'expiring soon') {
+      suggestions.push({ type: 'hint', text: t('search.expiringHint', 'Showing all expiring documents'), action: () => handleRecentTap('expiring') });
+    } else if (lowerQ === 'expired') {
+      suggestions.push({ type: 'hint', text: t('search.expiredHint', 'Showing all expired documents'), action: () => handleRecentTap('expired') });
+    } else if (/^\d{4}$/.test(lowerQ)) {
+      suggestions.push({ type: 'hint', text: t('search.aadhaarHint', 'Search by Aadhaar last 4 digits'), action: () => handleRecentTap(lowerQ) });
+    } else {
+      suggestions.push({ type: 'docs', text: t('search.searchInDocuments', { query }), action: () => { setFilters({...filters, types: ['document']}); handleRecentTap(query); }});
+      suggestions.push({ type: 'members', text: t('search.searchInMembers', { query }), action: () => { setFilters({...filters, types: ['member']}); handleRecentTap(query); }});
+      
+      const matchedCat = CATEGORIES.find(c => c.toLowerCase().includes(lowerQ));
+      if (matchedCat) {
+        const catTranslated = t(`documents.categories.${matchedCat.replace(/[^a-zA-Z]/g, '').toLowerCase()}`, matchedCat);
+        suggestions.push({ type: 'category', text: t('search.filterByCategory', { category: catTranslated }), action: () => {
+          setFilters({...filters, categories: [matchedCat]});
+          setQuery('');
+        }});
+      }
+    }
+    return suggestions.slice(0, 3);
+  };
+
+  // Active filters count
+  const activeFilterCount = (filters.types.length < 2 ? 1 : 0) + 
+                            filters.categories.length + 
+                            filters.members.length + 
+                            (filters.status !== 'all' ? 1 : 0) + 
+                            (filters.sort !== 'relevance' ? 1 : 0);
+
+  // Computed Sub-sections
+  const expiringDocs = results.documents.filter(d => {
+    const isExpired = d.expiryDate && new Date(d.expiryDate).getTime() < Date.now();
+    const isExpiringSoon = d.expiryDate && !isExpired && 
+        (new Date(d.expiryDate).getTime() - Date.now() < 90 * 24 * 60 * 60 * 1000);
+    return isExpiringSoon;
+  });
+  
+  const regularDocs = results.documents.filter(d => !expiringDocs.includes(d));
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      {/* HEADER */}
+      <View style={styles.header}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
+          <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
+        </TouchableOpacity>
+        
+        <View style={styles.searchBar}>
+          <Icon name="magnify" size={20} color={COLORS.textSecondary} />
+          <TextInput
+            ref={inputRef}
+            style={[styles.input, { fontFamily }]}
+            placeholder={t('search.placeholder', 'Search members, documents...')}
+            placeholderTextColor={COLORS.textMuted}
+            value={query}
+            onChangeText={setQuery}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+            onSubmitEditing={() => executeSearch(query, filters)}
+          />
+          {query.length > 0 && (
+            <TouchableOpacity onPress={() => setQuery('')} style={styles.clearBtn}>
+              <Icon name="close-circle" size={20} color={COLORS.textSecondary} />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <TouchableOpacity style={styles.filterBtn} onPress={() => setShowFilters(true)}>
+          <Icon name="filter-variant" size={24} color={activeFilterCount > 0 ? COLORS.indigo : COLORS.textPrimary} />
+          {activeFilterCount > 0 && (
+            <View style={styles.filterBadge}>
+              <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
+      </View>
+
+      {/* CONTENT */}
+      <ScrollView 
+        contentContainerStyle={styles.scrollContent} 
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        
+        {/* EMPTY STATE */}
+        {!hasSearched && query.trim() === '' && activeFilterCount === 0 && (
+          <Animated.View entering={FadeIn} exiting={FadeOut}>
+            
+            {/* RECENT SEARCHES */}
+            {recentSearches.length > 0 && (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Text style={[styles.sectionTitle, { fontFamily }]}>{t('search.recentSearches', 'Recent Searches')}</Text>
+                  <TouchableOpacity onPress={clearRecentSearches}>
+                    <Text style={[styles.linkText, { fontFamily }]}>{t('search.clearAll', 'Clear All')}</Text>
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.chipRow}>
+                  {recentSearches.map((sq, i) => (
+                    <TouchableOpacity 
+                      key={i} 
+                      style={styles.pillChip}
+                      onPress={() => handleRecentTap(sq)}
+                      onLongPress={() => {
+                        Alert.alert("Remove", `Remove '${sq}' from recent searches?`, [
+                          { text: "Cancel", style: "cancel" },
+                          { text: "Remove", style: "destructive", onPress: () => removeRecentSearch(sq) }
+                        ]);
+                      }}
+                    >
+                      <Icon name="clock-outline" size={14} color={COLORS.textSecondary} />
+                      <Text style={[styles.pillText, { fontFamily }]}>{sq}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {/* QUICK FILTERS */}
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { fontFamily }]}>{t('search.quickFilters', 'Quick Filters')}</Text>
+              <View style={styles.chipRow}>
+                {['Aadhaar', 'PAN', 'Passport', 'Insurance', 'Medical'].map(cat => (
+                  <TouchableOpacity key={cat} style={styles.pillChip} onPress={() => handleQuickFilter(cat)}>
+                    <Text style={[styles.pillText, { fontFamily }]}>{t(`documents.categories.${cat.toLowerCase()}`, cat)}</Text>
+                  </TouchableOpacity>
+                ))}
+                <TouchableOpacity style={[styles.pillChip, { borderColor: COLORS.warning }]} onPress={() => handleQuickFilter('expiring')}>
+                  <Icon name="clock-alert-outline" size={14} color={COLORS.warning} />
+                  <Text style={[styles.pillText, { color: COLORS.warning, fontFamily }]}>{t('search.status_expiring', 'Expiring Soon')}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </Animated.View>
+        )}
+
+        {/* SUGGESTIONS */}
+        {query.length >= 2 && !hasSearched && (
+          <View style={styles.suggestionsContainer}>
+            {getSuggestions().map((sug, i) => (
+              <TouchableOpacity key={i} style={styles.suggestionRow} onPress={sug.action}>
+                <Icon name={sug.type === 'docs' ? 'file-document-outline' : sug.type === 'members' ? 'account-group-outline' : sug.type === 'category' ? 'folder-outline' : 'lightbulb-on-outline'} size={20} color={COLORS.indigo} />
+                <Text style={[styles.suggestionText, { fontFamily }]}>{sug.text}</Text>
+                <Icon name="arrow-top-left" size={16} color={COLORS.textMuted} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+
+        {/* LOADING STATE */}
+        {isSearching && (
+          <View style={styles.centerContainer}>
+            <ActivityIndicator size="large" color={COLORS.indigo} />
+          </View>
+        )}
+
+        {/* RESULTS STATE */}
+        {hasSearched && !isSearching && (
+          <Animated.View entering={FadeIn}>
+            <View style={styles.resultsHeader}>
+              <Text style={[styles.resultsCountText, { fontFamily }]}>
+                {t('search.results', { count: results.members.length + results.documents.length, query })}
+              </Text>
+            </View>
+
+            {/* NO RESULTS */}
+            {results.members.length === 0 && results.documents.length === 0 && (
+              <View style={styles.noResultsContainer}>
+                <Icon name="magnify-close" size={64} color={COLORS.border} />
+                <Text style={[styles.noResultsTitle, { fontFamily }]}>{t('search.noResults', 'No results found')}</Text>
+                <Text style={[styles.noResultsSub, { fontFamily }]}>{t('search.noResultsSubtitle', 'Try searching by document name, member name or category')}</Text>
+              </View>
+            )}
+
+            {/* MEMBERS SECTION */}
+            {results.members.length > 0 && (
+              <Animated.View entering={SlideInUp.delay(50)}>
+                <Text style={[styles.sectionTitle, { fontFamily, marginTop: 16 }]}>
+                  {t('search.members', { count: results.members.length })}
+                </Text>
+                {results.members.map((member, i) => (
+                  <SearchResultCard 
+                    key={`m_${member.id}`} 
+                    type="member" 
+                    item={member} 
+                    query={query} 
+                    onPress={() => navigation.navigate('MemberDetail', { memberId: member.id })}
+                  />
+                ))}
+              </Animated.View>
+            )}
+
+            {/* EXPIRING SOON SECTION */}
+            {expiringDocs.length > 0 && (
+              <Animated.View entering={SlideInUp.delay(100)}>
+                <Text style={[styles.sectionTitle, { fontFamily, color: COLORS.warning, marginTop: 16 }]}>
+                  {t('search.expiringSoon', { count: expiringDocs.length })}
+                </Text>
+                {expiringDocs.map((doc, i) => (
+                  <SearchResultCard 
+                    key={`d_${doc.id}`} 
+                    type="document" 
+                    item={doc} 
+                    query={query} 
+                    members={members}
+                    onPress={() => navigation.navigate('DocumentViewer', { documentId: doc.id })}
+                  />
+                ))}
+              </Animated.View>
+            )}
+
+            {/* DOCUMENTS SECTION */}
+            {regularDocs.length > 0 && (
+              <Animated.View entering={SlideInUp.delay(150)}>
+                <Text style={[styles.sectionTitle, { fontFamily, marginTop: 16 }]}>
+                  {t('search.documents', { count: regularDocs.length })}
+                </Text>
+                {regularDocs.map((doc, i) => (
+                  <SearchResultCard 
+                    key={`d_${doc.id}`} 
+                    type="document" 
+                    item={doc} 
+                    query={query} 
+                    members={members}
+                    onPress={() => navigation.navigate('DocumentViewer', { documentId: doc.id })}
+                  />
+                ))}
+              </Animated.View>
+            )}
+
+            <View style={{ height: 100 }} />
+          </Animated.View>
+        )}
+
+      </ScrollView>
+
+      {/* FILTER BOTTOM SHEET */}
+      <SearchFilterSheet 
+        visible={showFilters} 
+        onClose={() => setShowFilters(false)} 
+        filters={filters}
+        setFilters={setFilters}
+        members={members}
+      />
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.bg,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+    backgroundColor: COLORS.card,
+  },
+  backBtn: {
+    padding: 8,
+    marginRight: 8,
+  },
+  searchBar: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.bg,
+    borderRadius: RADIUS.full,
+    paddingHorizontal: 12,
+    height: 40,
+  },
+  input: {
+    flex: 1,
+    marginLeft: 8,
+    fontSize: 16,
+    color: COLORS.textPrimary,
+    paddingVertical: 0,
+  },
+  clearBtn: {
+    padding: 4,
+  },
+  filterBtn: {
+    padding: 8,
+    marginLeft: 8,
+    position: 'relative',
+  },
+  filterBadge: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    backgroundColor: COLORS.indigo,
+    borderRadius: 10,
+    minWidth: 16,
+    height: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: COLORS.card,
+  },
+  filterBadgeText: {
+    color: '#FFF',
+    fontSize: 9,
+    fontWeight: 'bold',
+  },
+  scrollContent: {
+    padding: 16,
+    flexGrow: 1,
+  },
+  section: {
+    marginBottom: 24,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+    marginBottom: 12,
+  },
+  linkText: {
+    color: COLORS.indigo,
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  pillChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.card,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    ...SHADOWS.sm,
+  },
+  pillText: {
+    fontSize: 14,
+    color: COLORS.textPrimary,
+    marginLeft: 4,
+  },
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 100,
+  },
+  resultsHeader: {
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+    marginBottom: 8,
+  },
+  resultsCountText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: COLORS.textSecondary,
+  },
+  noResultsContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
+  noResultsTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: COLORS.textPrimary,
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  noResultsSub: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    paddingHorizontal: 32,
+  },
+  suggestionsContainer: {
+    backgroundColor: COLORS.card,
+    borderRadius: RADIUS.lg,
+    padding: 8,
+    ...SHADOWS.md,
+  },
+  suggestionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  suggestionText: {
+    flex: 1,
+    fontSize: 15,
+    color: COLORS.textPrimary,
+    marginLeft: 12,
+  }
+});
+
+export default SearchScreen;

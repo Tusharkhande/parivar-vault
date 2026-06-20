@@ -36,7 +36,7 @@ export const createBackup = async (password) => {
     const encryptedStr = CryptoJS.AES.encrypt(zipBase64, password).toString();
 
     const timestamp = new Date().getTime();
-    const finalBackupPath = `${RNFS.DownloadDirectoryPath}/KutumbDocs_${timestamp}.kdb`;
+    const finalBackupPath = `${RNFS.DownloadDirectoryPath}/ParivarVault_${timestamp}.kdb`;
     await RNFS.writeFile(finalBackupPath, encryptedStr, 'utf8');
 
     await RNFS.unlink(BACKUP_DIR);

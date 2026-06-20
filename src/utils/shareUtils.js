@@ -3,6 +3,7 @@ import RNFS from 'react-native-fs';
 import { Clipboard } from 'react-native';
 import { storage } from '../store';
 import { showError, showSuccess } from './toast';
+import { logActivity } from './dashboardUtils';
 
 const getMimeType = (path) => {
   if (path.toLowerCase().endsWith('.pdf')) return 'application/pdf';
@@ -44,8 +45,8 @@ export const shareViaEmail = async (fileUri, documentName) => {
     const shareUri = await getShareableUri(fileUri, documentName);
     await Share.shareSingle({
       social: Share.Social.EMAIL,
-      subject: `KutumbDocs — ${documentName}`,
-      message: `Please find the attached document: ${documentName}\nShared via KutumbDocs App`,
+      subject: `ParivarVault — ${documentName}`,
+      message: `Please find the attached document: ${documentName}\nShared via ParivarVault App`,
       url: shareUri,
       type: mimeType,
     });
@@ -117,7 +118,7 @@ export const copyToClipboard = async (fileUri) => {
 
 export const saveToDownloads = async (fileUri, fileName, memberName) => {
   try {
-    const downloadDir = `${RNFS.DownloadDirectoryPath}/KutumbDocs`;
+    const downloadDir = `${RNFS.DownloadDirectoryPath}/ParivarVault`;
     const dirExists = await RNFS.exists(downloadDir);
     if (!dirExists) {
       await RNFS.mkdir(downloadDir);
@@ -139,7 +140,7 @@ export const saveToDownloads = async (fileUri, fileName, memberName) => {
 
     const cleanPath = fileUri.replace('file://', '');
     await RNFS.copyFile(cleanPath, destPath);
-    showSuccess('Saved to Downloads', 'Folder: Downloads/KutumbDocs/');
+    showSuccess('Saved to Downloads', 'Folder: Downloads/ParivarVault/');
     return true;
   } catch (err) {
     showError('Failed to save to Downloads');
@@ -171,6 +172,9 @@ export const logShareEvent = (document, sharedVia, memberName) => {
     }
 
     storage.set('shareHistory', JSON.stringify(logs));
+
+    // Log for dashboard recent activity
+    logActivity('docShared', { doc: document.name, app: sharedVia });
   } catch (e) {
     console.error('Failed to log share event', e);
   }

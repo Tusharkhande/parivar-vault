@@ -14,6 +14,7 @@ import { storage } from '../store';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { formatDate } from '../utils/dateUtils';
+import { logActivity } from '../utils/dashboardUtils';
 
 const DocumentViewerScreen = ({ route, navigation }) => {
   const { documentId } = route.params;
@@ -63,6 +64,7 @@ const DocumentViewerScreen = ({ route, navigation }) => {
       if (doc.filePath) await deleteFile(doc.filePath);
       const newDocs = documents.filter(d => d.id !== doc.id);
       saveDocuments(newDocs);
+      logActivity('docDeleted', { doc: doc.name });
       showInfo(t('documents.deleted', { name: doc.name }));
       navigation.goBack();
     } catch (err) {

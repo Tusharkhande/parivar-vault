@@ -67,7 +67,7 @@ const PinScreen = ({ isOverlay = false }) => {
       const rnBiometrics = new ReactNativeBiometrics();
       const { available, biometryType } = await rnBiometrics.isSensorAvailable();
       if (available && biometryType) {
-        const { success } = await rnBiometrics.simplePrompt({ promptMessage: 'Unlock KutumbDocs' });
+        const { success } = await rnBiometrics.simplePrompt({ promptMessage: 'Unlock ParivarVault' });
         if (success) {
           showSuccess(t('toast.biometricSuccess', 'Authenticated successfully'));
           unlockApp();

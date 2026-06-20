@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import DatePicker from 'react-native-date-picker';
 import { formatDate } from '../utils/dateUtils';
+import { logActivity } from '../utils/dashboardUtils';
 
 const TEMPLATE_ICONS = {
   'Aadhaar': 'card-account-details', 'PAN': 'card-account-details-outline',
@@ -31,7 +32,7 @@ const TEMPLATE_ICONS = {
 
 const DocumentFormScreen = ({ route, navigation }) => {
   const { memberId, editMode, document: existingDoc } = route.params;
-  const { documents, saveDocuments, suspendLock, resumeLock } = useAppContext();
+  const { documents, saveDocuments, members, suspendLock, resumeLock } = useAppContext();
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
 
@@ -173,15 +174,18 @@ const DocumentFormScreen = ({ route, navigation }) => {
       let newDocsList;
       if (editMode) {
         newDocsList = documents.map(d => d.id === existingDoc.id ? updatedDoc : d);
+        logActivity('docUpdated', { doc: name });
       } else {
         newDocsList = [...documents, updatedDoc];
+        const member = members.find(m => m.id === memberId);
+        logActivity('docAdded', { doc: name, member: member ? member.name : 'Unknown' });
       }
 
       saveDocuments(newDocsList);
       if (updatedDoc.expiryDate) await scheduleDocumentReminders(updatedDoc);
 
       showSuccess(editMode ? t('documents.updated', 'Document updated successfully') : t('documents.saved', 'Document saved successfully'));
-      navigation.navigate('Main', { screen: 'HomeTab', params: { screen: 'MemberDetail', params: { memberId } } });
+      navigation.goBack();
     } catch (err) {
       console.error(err);
       showError(t('toast.error'));

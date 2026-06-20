@@ -144,7 +144,7 @@ const MemberDetailScreen = ({ route, navigation }) => {
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       {/* Member Banner */}
-      <LinearGradient colors={[relationColor, relationColor + 'CC']} style={[styles.banner, { paddingTop: insets.top }]}>
+      <LinearGradient colors={[relationColor, relationColor + 'CC']} style={[styles.banner, { paddingTop: insets.top - 20 }]}>
         <View style={styles.bannerContent}>
           <View style={styles.bannerAvatar}>
             {member.avatarPath ? (

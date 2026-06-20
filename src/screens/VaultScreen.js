@@ -91,16 +91,16 @@ const VaultScreen = ({ navigation }) => {
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       {/* Search */}
-      <View style={styles.searchContainer}>
+      <TouchableOpacity 
+        style={styles.searchContainer}
+        activeOpacity={0.8}
+        onPress={() => navigation.navigate('Search')}
+      >
         <Icon name="magnify" size={20} color={COLORS.textMuted} />
-        <TextInput
-          style={[styles.searchInput, { fontFamily }]}
-          placeholder={t('common.search')}
-          placeholderTextColor={COLORS.textMuted}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-      </View>
+        <Text style={[styles.searchInput, { fontFamily, color: COLORS.textMuted }]}>
+          {t('common.search')}
+        </Text>
+      </TouchableOpacity>
 
       {/* Sort */}
       <View style={styles.sortRow}>

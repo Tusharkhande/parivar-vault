@@ -14,6 +14,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import { showSuccess, showError, showInfo } from '../utils/toast';
 import { formatDate } from '../utils/dateUtils';
 import { useLanguageFont } from '../hooks/useLanguageFont';
+import { logActivity } from '../utils/dashboardUtils';
 
 const SettingsScreen = ({ navigation }) => {
   const {
@@ -103,6 +104,7 @@ const SettingsScreen = ({ navigation }) => {
       showInfo(t('backup.backupStarted'));
       await createBackup(backupPwd);
       showSuccess(t('backup.backupSuccess'));
+      logActivity('backupCreated');
     } catch (e) { showError(t('backup.backupFailed')); }
     setBackupPwd('');
   };

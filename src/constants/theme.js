@@ -1,4 +1,4 @@
-// KutumbDocs Design System
+// ParivarVault Design System
 // Inspired by Indian flag colors — Deep Indigo + Saffron
 
 export const COLORS = {
