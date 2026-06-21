@@ -9,9 +9,8 @@ import { useTranslation } from 'react-i18next';
 import { useAppContext } from '../store';
 import { COLORS, SHADOWS, RADIUS, RELATION_COLORS } from '../constants/theme';
 import { useLanguageFont } from '../hooks/useLanguageFont';
-import { calculateHealthScore, getQuickStats, getUrgentAlerts, getCategoryBreakdown, getRecentActivity } from '../utils/dashboardUtils';
+import { getQuickStats, getUrgentAlerts, getCategoryBreakdown, getRecentActivity } from '../utils/dashboardUtils';
 
-import HealthScoreRing from '../components/dashboard/HealthScoreRing';
 import QuickStatCard from '../components/dashboard/QuickStatCard';
 import AlertCard from '../components/dashboard/AlertCard';
 import ActivityRow from '../components/dashboard/ActivityRow';
@@ -39,7 +38,6 @@ const HomeScreen = ({ navigation }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
   
-  const [healthScore, setHealthScore] = useState({ score: 0, valid: 0, expiring: 0, expired: 0 });
   const [stats, setStats] = useState({ totalDocs: 0, totalMembers: 0, valid: 0, expiring: 0, expired: 0, storageStr: '0 B' });
   const [alerts, setAlerts] = useState([]);
   const [activities, setActivities] = useState([]);
@@ -48,9 +46,6 @@ const HomeScreen = ({ navigation }) => {
 
   const loadData = async () => {
     try {
-      const scoreData = calculateHealthScore(members, documents);
-      setHealthScore(scoreData);
-      
       const statsData = await getQuickStats(members, documents);
       setStats(statsData);
       
@@ -186,9 +181,6 @@ const HomeScreen = ({ navigation }) => {
         </LinearGradient>
 
         <View style={styles.content}>
-          {/* SECTION B - HEALTH SCORE CARD */}
-          <HealthScoreRing score={healthScore.score} valid={healthScore.valid} expiring={healthScore.expiring} expired={healthScore.expired} />
-
           {/* SECTION C - QUICK STATS ROW */}
           <Text style={[styles.sectionTitle, { fontFamily }]}>{t('dashboard.quickStats')}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.statsScroll}>
@@ -249,14 +241,13 @@ const HomeScreen = ({ navigation }) => {
             </View>
           )}
 
-          {/* SECTION F - RECENT ACTIVITY */}
-          <Text style={[styles.sectionTitle, { fontFamily }]}>{t('dashboard.recentActivity')}</Text>
-          <View style={styles.activityCard}>
-            {activities.length === 0 ? (
-              <Text style={[styles.emptyText, { fontFamily }]}>{t('dashboard.noActivity')}</Text>
-            ) : (
-              activities.slice(0, 5).map((act) => <ActivityRow key={act.id} activity={act} />)
-            )}
+          {/* SECTION H - QUICK ACTIONS */}
+          <Text style={[styles.sectionTitle, { fontFamily }]}>{t('dashboard.quickActions')}</Text>
+          <View style={[styles.actionsGrid, { marginBottom: 24 }]}>
+            <QuickActionCard title={t('dashboard.addDocument')} subtitle={t('dashboard.noDocuments')} icon="plus-circle" color={COLORS.success} onPress={handleAddDocument} />
+            <QuickActionCard title={t('dashboard.searchDocuments')} subtitle={t('dashboard.findDocFast')} icon="magnify" color={COLORS.indigo} onPress={() => navigation.navigate('Search')} />
+            <QuickActionCard title={t('dashboard.shareDocument')} subtitle={t('dashboard.shareWithFamily')} icon="share-variant" color={COLORS.saffron} onPress={() => navigation.navigate('Search')} />
+            <QuickActionCard title={t('dashboard.backupVault')} subtitle={t('dashboard.keepDataSafe')} icon="cloud-upload" color="#0284C7" onPress={() => navigation.navigate('Settings')} />
           </View>
 
           {/* SECTION G - CATEGORY BREAKDOWN */}
@@ -279,13 +270,14 @@ const HomeScreen = ({ navigation }) => {
             </>
           )}
 
-          {/* SECTION H - QUICK ACTIONS */}
-          <Text style={[styles.sectionTitle, { fontFamily }]}>{t('dashboard.quickActions')}</Text>
-          <View style={styles.actionsGrid}>
-            <QuickActionCard title={t('dashboard.addDocument')} subtitle={t('dashboard.noDocuments')} icon="plus-circle" color={COLORS.success} onPress={handleAddDocument} />
-            <QuickActionCard title={t('dashboard.searchDocuments')} subtitle={t('dashboard.findDocFast')} icon="magnify" color={COLORS.indigo} onPress={() => navigation.navigate('Search')} />
-            <QuickActionCard title={t('dashboard.shareDocument')} subtitle={t('dashboard.shareWithFamily')} icon="share-variant" color={COLORS.saffron} onPress={() => navigation.navigate('Search')} />
-            <QuickActionCard title={t('dashboard.backupVault')} subtitle={t('dashboard.keepDataSafe')} icon="cloud-upload" color="#0284C7" onPress={() => navigation.navigate('Settings')} />
+          {/* SECTION F - RECENT ACTIVITY */}
+          <Text style={[styles.sectionTitle, { fontFamily }]}>{t('dashboard.recentActivity')}</Text>
+          <View style={styles.activityCard}>
+            {activities.length === 0 ? (
+              <Text style={[styles.emptyText, { fontFamily }]}>{t('dashboard.noActivity')}</Text>
+            ) : (
+              activities.slice(0, 5).map((act) => <ActivityRow key={act.id} activity={act} />)
+            )}
           </View>
         </View>
       </ScrollView>

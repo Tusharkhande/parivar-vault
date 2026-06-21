@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, FlatList, TouchableOpacity, Text, ScrollView, Image, Modal, TouchableWithoutFeedback, StatusBar } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, StyleSheet, FlatList, TouchableOpacity, Text, ScrollView, Image, Modal, TouchableWithoutFeedback, StatusBar, BackHandler } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import RNFS from 'react-native-fs';
 import { useAppContext } from '../store';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { COLORS, SHADOWS, RADIUS, CATEGORY_COLORS, RELATION_COLORS } from '../constants/theme';
+import { COLORS, SHADOWS, RADIUS, CATEGORY_COLORS, RELATION_COLORS, SELECTION } from '../constants/theme';
 import { CATEGORIES, getCategoryTransKey } from '../constants/templates';
 import ConfirmModal from '../components/ConfirmModal';
 import { handleDirectShare } from '../utils/shareUtils';
@@ -14,6 +14,13 @@ import { deleteFile } from '../utils/fs';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { formatDate } from '../utils/dateUtils';
+import { useSelectionModeContext, useSelectionStateContext } from '../context/SelectionContext';
+import SelectionHeader from '../components/SelectionHeader';
+import BulkActionBar from '../components/BulkActionBar';
+import BulkShareSheet from '../components/BulkShareSheet';
+import BulkProgressSheet from '../components/BulkProgressSheet';
+import { useBulkActions } from '../hooks/useBulkActions';
+import { useFocusEffect } from '@react-navigation/native';
 
 const CATEGORY_ICONS = {
   'Aadhaar': 'card-account-details',
@@ -32,6 +39,81 @@ const CATEGORY_ICONS = {
   'Other': 'file-document',
 };
 
+const DocCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, onLongPress, onShare, t, fontFamily, navigation }) => {
+  const [isLarge, setIsLarge] = useState(false);
+  
+  useEffect(() => {
+    let isMounted = true;
+    if (item.filePath) {
+      RNFS.stat(item.filePath.replace('file://', ''))
+        .then(stat => {
+          if (isMounted && parseInt(stat.size, 10) > 10 * 1024 * 1024) {
+            setIsLarge(true);
+          }
+        }).catch(() => {});
+    }
+    return () => { isMounted = false };
+  }, [item.filePath]);
+
+  const catColor = CATEGORY_COLORS[item.category] || COLORS.textSecondary;
+  const isExpired = item.expiryDate && new Date(item.expiryDate).getTime() < Date.now();
+  const catTransKey = getCategoryTransKey(item.category);
+  const catTranslated = t(`documents.categories.${catTransKey}`, item.category);
+
+  return (
+    <TouchableOpacity
+      style={[styles.docCard, SHADOWS.sm]}
+      activeOpacity={0.7}
+      delayLongPress={400}
+      onPress={isSelectionMode ? onToggle : () => navigation.navigate('DocumentViewer', { documentId: item.id })}
+      onLongPress={isSelectionMode ? null : onLongPress}
+    >
+      {isSelectionMode && isSelected && (
+        <View style={[StyleSheet.absoluteFill, styles.selectedOverlay]} />
+      )}
+      <View style={[styles.docBorder, { backgroundColor: catColor }]} />
+      <View style={styles.docContent}>
+        <View style={styles.docRow}>
+          <Icon name={CATEGORY_ICONS[item.category] || 'file-document'} size={20} color={catColor} />
+          <View style={styles.docInfo}>
+            <Text style={[styles.docName, { fontFamily }]} numberOfLines={1}>{item.name}</Text>
+            <Text style={[styles.docDate, { fontFamily }]}>{formatDate(item.dateAdded)}</Text>
+          </View>
+          {!isSelectionMode && (
+            <TouchableOpacity style={{ padding: 4 }} onPress={onShare}>
+              <Icon name="share-variant" size={20} color={COLORS.textSecondary} />
+            </TouchableOpacity>
+          )}
+        </View>
+        <View style={styles.docBadges}>
+          <View style={[styles.catBadge, { backgroundColor: catColor + '15' }]}>
+            <Text style={[styles.catBadgeText, { color: catColor, fontFamily }]}>{catTranslated}</Text>
+          </View>
+          {isExpired && (
+            <View style={[styles.catBadge, { backgroundColor: COLORS.errorSoft }]}>
+              <Text style={[styles.catBadgeText, { color: COLORS.error, fontFamily }]}>Expired</Text>
+            </View>
+          )}
+          {item.isEmergencyDoc && (
+            <View style={[styles.catBadge, { backgroundColor: COLORS.warningSoft }]}>
+              <Text style={[styles.catBadgeText, { color: COLORS.warning, fontFamily }]}>Emergency</Text>
+            </View>
+          )}
+          {isLarge && (
+            <View style={[styles.catBadge, { backgroundColor: COLORS.warningSoft }]}>
+              <Text style={[styles.catBadgeText, { color: COLORS.warning, fontFamily }]}>Large File</Text>
+            </View>
+          )}
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+}, (prev, next) => {
+  return prev.isSelected === next.isSelected &&
+         prev.isSelectionMode === next.isSelectionMode &&
+         prev.item.id === next.item.id;
+});
+
 const MemberDetailScreen = ({ route, navigation }) => {
   const { memberId } = route.params;
   const { members, saveMembers, documents, saveDocuments, suspendLock, resumeLock } = useAppContext();
@@ -42,6 +124,13 @@ const MemberDetailScreen = ({ route, navigation }) => {
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   const insets = useSafeAreaInsets();
+  
+  const { isSelectionMode, exitSelectionMode, enterSelectionMode } = useSelectionModeContext();
+  const { isSelected, toggleSelection, selectedCount } = useSelectionStateContext();
+  const { progress, hideProgress, handleDelete, handleShareIndividually, handleShareZip, handleDownload } = useBulkActions();
+
+  const [shareSheetVisible, setShareSheetVisible] = useState(false);
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
 
   const member = members.find(m => m.id === memberId);
   const memberDocs = documents.filter(d => d.memberId === memberId);
@@ -50,6 +139,22 @@ const MemberDetailScreen = ({ route, navigation }) => {
     : memberDocs.filter(d => d.category === selectedCategory);
 
   const getInitials = (name) => name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        if (isSelectionMode) {
+          exitSelectionMode();
+          return true;
+        }
+        return false;
+      };
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [isSelectionMode, exitSelectionMode])
+  );
+
+
 
   if (!member) return null;
 
@@ -68,81 +173,14 @@ const MemberDetailScreen = ({ route, navigation }) => {
   };
 
   const relationColor = RELATION_COLORS[member.relation] || COLORS.indigo;
-
-  const DocCard = ({ item }) => {
-    const [isLarge, setIsLarge] = useState(false);
-    
-    useEffect(() => {
-      let isMounted = true;
-      if (item.filePath) {
-        RNFS.stat(item.filePath.replace('file://', ''))
-          .then(stat => {
-            if (isMounted && parseInt(stat.size, 10) > 10 * 1024 * 1024) {
-              setIsLarge(true);
-            }
-          }).catch(() => {});
-      }
-      return () => { isMounted = false };
-    }, [item.filePath]);
-
-    const catColor = CATEGORY_COLORS[item.category] || COLORS.textSecondary;
-    const isExpired = item.expiryDate && new Date(item.expiryDate).getTime() < Date.now();
-    const catTransKey = getCategoryTransKey(item.category);
-    const catTranslated = t(`documents.categories.${catTransKey}`, item.category);
-
-    return (
-      <TouchableOpacity
-        style={[styles.docCard, SHADOWS.sm]}
-        activeOpacity={0.7}
-        onPress={() => navigation.navigate('DocumentViewer', { documentId: item.id })}
-        onLongPress={() => setContextMenuDoc(item)}
-      >
-        <View style={[styles.docBorder, { backgroundColor: catColor }]} />
-        <View style={styles.docContent}>
-          <View style={styles.docRow}>
-            <Icon name={CATEGORY_ICONS[item.category] || 'file-document'} size={20} color={catColor} />
-            <View style={styles.docInfo}>
-              <Text style={[styles.docName, { fontFamily }]} numberOfLines={1}>{item.name}</Text>
-              <Text style={[styles.docDate, { fontFamily }]}>{formatDate(item.dateAdded)}</Text>
-            </View>
-            <TouchableOpacity style={{ padding: 4 }} onPress={async () => {
-              suspendLock();
-              await handleDirectShare(item, member.name);
-              setTimeout(() => resumeLock(), 500);
-            }}>
-              <Icon name="share-variant" size={20} color={COLORS.textSecondary} />
-            </TouchableOpacity>
-          </View>
-          <View style={styles.docBadges}>
-            <View style={[styles.catBadge, { backgroundColor: catColor + '15' }]}>
-              <Text style={[styles.catBadgeText, { color: catColor, fontFamily }]}>{catTranslated}</Text>
-            </View>
-            {isExpired && (
-              <View style={[styles.catBadge, { backgroundColor: COLORS.errorSoft }]}>
-                <Text style={[styles.catBadgeText, { color: COLORS.error, fontFamily }]}>Expired</Text>
-              </View>
-            )}
-            {item.isEmergencyDoc && (
-              <View style={[styles.catBadge, { backgroundColor: COLORS.warningSoft }]}>
-                <Text style={[styles.catBadgeText, { color: COLORS.warning, fontFamily }]}>Emergency</Text>
-              </View>
-            )}
-            {isLarge && (
-              <View style={[styles.catBadge, { backgroundColor: COLORS.warningSoft }]}>
-                <Text style={[styles.catBadgeText, { color: COLORS.warning, fontFamily }]}>Large File</Text>
-              </View>
-            )}
-          </View>
-        </View>
-      </TouchableOpacity>
-    );
-  };
-
   const relationTranslated = t(`member.relations.${member.relation.toLowerCase()}`, member.relation);
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      
+      <SelectionHeader allSelectableIds={filteredDocs.map(d => d.id)} />
+      
       {/* Member Banner */}
       <LinearGradient colors={[relationColor, relationColor + 'CC']} style={[styles.banner, { paddingTop: insets.top - 20 }]}>
         <View style={styles.bannerContent}>
@@ -205,22 +243,45 @@ const MemberDetailScreen = ({ route, navigation }) => {
         <FlatList
           data={filteredDocs}
           keyExtractor={item => item.id}
-          renderItem={({ item }) => <DocCard item={item} />}
+          removeClippedSubviews={true}
+          maxToRenderPerBatch={10}
+          windowSize={10}
+          initialNumToRender={8}
+          getItemLayout={(data, index) => ({ length: 96, offset: 96 * index, index })}
+          renderItem={({ item }) => (
+            <DocCard 
+              item={item}
+              isSelectionMode={isSelectionMode}
+              isSelected={isSelected(item.id)}
+              onToggle={() => toggleSelection(item.id)}
+              onLongPress={() => enterSelectionMode(item.id)}
+              onShare={async () => {
+                suspendLock();
+                await handleDirectShare(item, member.name);
+                setTimeout(() => resumeLock(), 500);
+              }}
+              t={t}
+              fontFamily={fontFamily}
+              navigation={navigation}
+            />
+          )}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
         />
       )}
 
       {/* FAB */}
-      <TouchableOpacity
-        style={[styles.fab, SHADOWS.lg]}
-        activeOpacity={0.8}
-        onPress={() => navigation.navigate('DocumentForm', { memberId })}
-      >
-        <LinearGradient colors={['#4F46E5', '#3730A3']} style={styles.fabGradient}>
-          <Icon name="plus" size={26} color={COLORS.white} />
-        </LinearGradient>
-      </TouchableOpacity>
+      {!isSelectionMode && (
+        <TouchableOpacity
+          style={[styles.fab, SHADOWS.lg]}
+          activeOpacity={0.8}
+          onPress={() => navigation.navigate('DocumentForm', { memberId })}
+        >
+          <LinearGradient colors={['#F97316', '#EA6C00']} style={styles.fabGradient}>
+            <Icon name="plus" size={26} color={COLORS.white} />
+          </LinearGradient>
+        </TouchableOpacity>
+      )}
 
       <ConfirmModal
         visible={deleteModal}
@@ -267,6 +328,45 @@ const MemberDetailScreen = ({ route, navigation }) => {
           </View>
         </TouchableWithoutFeedback>
       </Modal>
+
+      <BulkActionBar 
+        showMove={false}
+        onDelete={() => setDeleteModalVisible(true)}
+        onShare={() => setShareSheetVisible(true)}
+        onDownload={handleDownload}
+      />
+
+      <BulkShareSheet
+        visible={shareSheetVisible}
+        onClose={() => setShareSheetVisible(false)}
+        onZip={() => { setShareSheetVisible(false); handleShareZip(); }}
+        onIndividual={() => { setShareSheetVisible(false); handleShareIndividually(); }}
+        onDownload={() => { setShareSheetVisible(false); handleDownload(); }}
+      />
+
+      <BulkProgressSheet
+        visible={progress.visible}
+        title={progress.title}
+        message={progress.message}
+        current={progress.current}
+        total={progress.total}
+        isComplete={progress.isComplete}
+        onClose={hideProgress}
+      />
+
+      {/* Delete confirmation for bulk delete, named differently from member deleteModal */}
+      <ConfirmModal
+        visible={deleteModalVisible}
+        title={t('bulk.deleteTitle', { count: selectedCount })}
+        message={t('bulk.deleteBody', { count: selectedCount })}
+        confirmText={t('common.delete')}
+        danger
+        onConfirm={() => {
+          setDeleteModalVisible(false);
+          handleDelete();
+        }}
+        onCancel={() => setDeleteModalVisible(false)}
+      />
     </View>
   );
 };
@@ -303,6 +403,15 @@ const styles = StyleSheet.create({
   docCard: {
     backgroundColor: COLORS.white, borderRadius: RADIUS.lg,
     flexDirection: 'row', marginBottom: 10, overflow: 'hidden',
+    borderWidth: 1, borderColor: 'transparent',
+  },
+  selectedOverlay: {
+    backgroundColor: SELECTION.overlayColor,
+    opacity: SELECTION.overlayOpacity,
+    borderRadius: RADIUS.lg,
+    borderWidth: SELECTION.borderWidth,
+    borderColor: SELECTION.borderColor,
+    zIndex: 5,
   },
   docBorder: { width: 4 },
   docContent: { flex: 1, padding: 14 },

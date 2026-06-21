@@ -2,65 +2,105 @@
 // Inspired by Indian flag colors — Deep Indigo + Saffron
 
 export const COLORS = {
-  // Primary palette
-  indigo: '#3730A3',
-  indigoLight: '#4F46E5',
-  indigoDark: '#312E81',
-  indigoSoft: '#E0E7FF',
-  
-  // Accent
+  // PRIMARY PALETTE (from logo)
+  primary: '#1A3A6B',          // Deep navy blue (Vault)
+  primaryDark: '#0F2547',      // Darker navy for pressed states
+  primaryLight: '#2554A0',     // Medium blue (lock/shield border)
+  primaryLighter: '#EEF2FF',   // Very light blue tint (backgrounds)
+
+  accent: '#F97316',           // Saffron orange (Parivar)
+  accentDark: '#EA6C00',       // Darker orange for pressed states
+  accentLight: '#FFF7ED',      // Light orange tint (backgrounds)
+
+  // COMPATIBILITY (mapping old colors to new so things don't break immediately)
+  indigo: '#1A3A6B',
+  indigoLight: '#2554A0',
+  indigoDark: '#0F2547',
+  indigoSoft: '#EEF2FF',
   saffron: '#F97316',
   saffronLight: '#FB923C',
-  saffronDark: '#EA580C',
+  saffronDark: '#EA6C00',
   saffronSoft: '#FFF7ED',
 
-  // Neutrals
-  white: '#FFFFFF',
-  bg: '#F8FAFC',
-  card: '#FFFFFF',
-  border: '#E2E8F0',
-  borderLight: '#F1F5F9',
-  
-  // Text
-  textPrimary: '#1E293B',
-  textSecondary: '#64748B',
-  textMuted: '#94A3B8',
-  textWhite: '#FFFFFF',
+  // STATUS COLORS
+  success: '#16A34A',
+  successSoft: '#F0FDF4',
+  successLight: '#F0FDF4',
+  warning: '#F97316',          
+  warningSoft: '#FFF7ED',
+  warningLight: '#FFF7ED',
+  error: '#DC2626',
+  errorSoft: '#FEF2F2',
+  errorLight: '#FEF2F2',
+  info: '#2554A0',
+  infoLight: '#EEF2FF',
 
-  // Status
-  success: '#10B981',
-  successSoft: '#D1FAE5',
-  error: '#EF4444',
-  errorSoft: '#FEE2E2',
-  warning: '#F59E0B',
-  warningSoft: '#FEF3C7',
+  // NEUTRALS
+  white: '#FFFFFF',
+  black: '#000000',
+  gray50: '#F9FAFB',
+  gray100: '#F3F4F6',
+  gray200: '#E5E7EB',
+  gray300: '#D1D5DB',
+  gray400: '#9CA3AF',
+  gray500: '#6B7280',
+  gray600: '#4B5563',
+  gray700: '#374151',
+  gray800: '#1F2937',
+  gray900: '#111827',
+
+  // SEMANTIC
+  bg: '#F8FAFF',               // Very slight blue tint on white bg
+  background: '#F8FAFF',       
+  card: '#FFFFFF',
+  surface: '#FFFFFF',
+  border: '#E5E7EB',
+  borderLight: '#F3F4F6',
+  textPrimary: '#1A3A6B',      // Navy for primary text
+  textSecondary: '#6B7280',
+  textMuted: '#9CA3AF',
+  textLight: '#9CA3AF',
+  textWhite: '#FFFFFF',
 };
 
 export const GRADIENTS = {
-  indigo: ['#4F46E5', '#3730A3'],
-  indigoPurple: ['#4F46E5', '#7C3AED'],
-  saffron: ['#FB923C', '#F97316'],
-  emergency: ['#EF4444', '#DC2626'],
-  card: ['#FFFFFF', '#F8FAFC'],
+  // New Gradients
+  primary: ['#1A3A6B', '#2554A0'],   // Blue gradient (headers)
+  accent: ['#F97316', '#EA6C00'],     // Orange gradient (FAB, CTA)
+  hero: ['#0F2547', '#1A3A6B', '#2554A0'], // Deep hero gradient
+  header: ['#1A3A6B', '#2554A0'],
+  headerDeep: ['#0F2547', '#1A3A6B'],
+  fab: ['#F97316', '#EA6C00'],
+  emergency: ['#DC2626', '#B91C1C'],
+  pin: ['#0F2547', '#1A3A6B', '#2554A0'],
+  onboarding1: ['#EEF2FF', '#DBEAFE'],
+  onboarding2: ['#FFF7ED', '#FFEDD5'],
+  onboarding3: ['#F0FDF4', '#DCFCE7'],
+  
+  // Backwards compat
+  indigo: ['#1A3A6B', '#2554A0'],
+  indigoPurple: ['#1A3A6B', '#2554A0'],
+  saffron: ['#F97316', '#EA6C00'],
+  card: ['#FFFFFF', '#F8FAFF'],
 };
 
 export const SHADOWS = {
   sm: {
-    shadowColor: '#000',
+    shadowColor: '#0F2547',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
     elevation: 1,
   },
   md: {
-    shadowColor: '#000',
+    shadowColor: '#0F2547',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 3,
   },
   lg: {
-    shadowColor: '#000',
+    shadowColor: '#0F2547',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12,
     shadowRadius: 16,
@@ -103,36 +143,45 @@ export const FONT = {
   },
 };
 
-// Category colors for document types
-export const CATEGORY_COLORS = {
-  'Aadhaar': '#4F46E5',
-  'PAN': '#0891B2',
-  'Passport': '#7C3AED',
-  'Voter ID': '#2563EB',
-  'Driving Licence': '#059669',
-  'Ration Card': '#D97706',
-  'Property Papers': '#DC2626',
-  'Electricity Bill': '#F59E0B',
-  'Vehicle RC': '#0D9488',
-  'Pollution Certificate': '#84CC16',
-  'Insurance Policy': '#6366F1',
-  'School/College Certificate': '#8B5CF6',
-  'Medical Record': '#EC4899',
-  'Other': '#64748B',
+export const SELECTION = {
+  checkboxSize: 22,
+  checkboxOffset: 8,
+  overlayOpacity: 0.08,
+  overlayColor: '#F97316',
+  borderColor: '#F97316',
+  borderWidth: 1.5,
 };
 
-// Relation pill colorsl
+// Category colors for document types
+export const CATEGORY_COLORS = {
+  'Aadhaar': '#1A3A6B',
+  'PAN': '#F97316',
+  'Passport': '#0369A1',
+  'Voter ID': '#7C3AED',
+  'Driving Licence': '#059669',
+  'Ration Card': '#B45309',
+  'Property Papers': '#DC2626',
+  'Electricity Bill': '#D97706',
+  'Vehicle RC': '#0891B2',
+  'Pollution Certificate': '#65A30D',
+  'Insurance Policy': '#2554A0',
+  'School/College Certificate': '#9333EA',
+  'Medical Record': '#E11D48',
+  'Other': '#6B7280',
+};
+
+// Relation pill colors
 export const RELATION_COLORS = {
-  'Self': '#0EA5E9',
-  'Spouse': '#F43F5E',
-  'Child': '#14B8A6',
-  'Papa': '#4F46E5',
-  'Maa': '#EC4899',
+  'Self': '#0369A1',
+  'Spouse': '#E11D48',
+  'Child': '#059669',
+  'Papa': '#1A3A6B',
+  'Maa': '#E11D48',
   'Bhai': '#0891B2',
-  'Behen': '#8B5CF6',
+  'Behen': '#9333EA',
   'Dada': '#D97706',
-  'Dadi': '#F59E0B',
+  'Dadi': '#F97316',
   'Nana': '#059669',
-  'Nani': '#10B981',
-  'Other': '#64748B',
+  'Nani': '#16A34A',
+  'Other': '#6B7280',
 };

@@ -309,5 +309,31 @@
     "moreCategories": "{{count}} more categories",
     "selectMember": "Select Member",
     "selectMemberSubtitle": "Choose who to add the document for"
+  },
+  "bulk": {
+    "selected": "{{count}} selected",
+    "selectAll": "Select All",
+    "deselectAll": "Deselect All",
+    "cancel": "Cancel",
+    "delete": "Delete ({{count}})",
+    "share": "Share",
+    "move": "Move",
+    "download": "Download",
+    "deleteTitle": "Delete {{count}} Documents?",
+    "deleteBody": "This will permanently delete {{count}} documents and their files. This cannot be undone.",
+    "deleting": "Deleting {{count}} documents...",
+    "deleteSuccess": "{{count}} documents deleted",
+    "deletePartial": "{{count}} documents deleted ({{missing}} files were already missing)",
+    "shareAsZip": "Share as ZIP",
+    "shareIndividually": "Share Individually",
+    "saveAllDownloads": "Save All to Downloads",
+    "sharing": "Sharing {{current}} of {{total}}...",
+    "moveTitle": "Move {{count}} documents to...",
+    "moveConfirm": "Move {{count}} documents to {{member}}?",
+    "moveSuccess": "{{count}} documents moved to {{member}}",
+    "savingProgress": "Saving {{current}} of {{total}}...",
+    "saveSuccess": "{{count}} documents saved to Downloads/ParivarVault/",
+    "openFolder": "Open Folder",
+    "longPressHint": "Long press a document to select"
   }
 }

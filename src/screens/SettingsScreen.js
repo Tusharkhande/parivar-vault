@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Text, TextInput, Switch, Modal, StatusBar } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Text, TextInput, Switch, Modal, StatusBar, Image } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppContext, storage } from '../store';
 import { deleteFile } from '../utils/fs';
@@ -141,8 +141,8 @@ const SettingsScreen = ({ navigation }) => {
 
   const SettingItem = ({ icon, title, subtitle, right, onPress, danger }) => (
     <TouchableOpacity style={styles.settingItem} onPress={onPress} activeOpacity={onPress ? 0.6 : 1}>
-      <View style={[styles.settingIcon, { backgroundColor: danger ? COLORS.errorSoft : COLORS.indigoSoft }]}>
-        <Icon name={icon} size={18} color={danger ? COLORS.error : COLORS.indigo} />
+      <View style={[styles.settingIcon, { backgroundColor: danger ? COLORS.errorSoft : COLORS.primaryLighter }]}>
+        <Icon name={icon} size={18} color={danger ? COLORS.error : COLORS.primary} />
       </View>
       <View style={styles.settingInfo}>
         <Text style={[styles.settingTitle, danger && { color: COLORS.error }, { fontFamily }]}>{title}</Text>
@@ -173,10 +173,10 @@ const SettingsScreen = ({ navigation }) => {
                 onPress={() => changeLanguage(lang.code)}
               >
                 <Text style={{ fontSize: 20, marginBottom: 4 }}>{lang.flag}</Text>
-                <Text style={[styles.languageCardText, isActive && { color: COLORS.indigo, fontWeight: '700' }]}>{lang.name}</Text>
+                <Text style={[styles.languageCardText, isActive && { color: COLORS.primary, fontWeight: '700' }]}>{lang.name}</Text>
                 {isActive && (
                   <View style={styles.activeCheck}>
-                    <Icon name="check-circle" size={16} color={COLORS.indigo} />
+                    <Icon name="check-circle" size={16} color={COLORS.primary} />
                   </View>
                 )}
               </TouchableOpacity>
@@ -199,8 +199,8 @@ const SettingsScreen = ({ navigation }) => {
                 if (val) showSuccess(t('toast.settingSaved'));
                 else showInfo(t('toast.settingSaved'));
               }}
-              trackColor={{ false: COLORS.border, true: COLORS.indigo + '60' }}
-              thumbColor={isBiometricEnabled ? COLORS.indigo : '#f4f3f4'}
+              trackColor={{ false: COLORS.border, true: COLORS.primary + '60' }}
+              thumbColor={isBiometricEnabled ? COLORS.primary : '#f4f3f4'}
             />
           }
         />
@@ -248,11 +248,11 @@ const SettingsScreen = ({ navigation }) => {
         ) : (
           <View>
             <Text style={{fontFamily, fontSize: 13, fontWeight: '600', color: COLORS.textPrimary}}>{t('settings.storageUsed')}</Text>
-            <Text style={{fontFamily, fontSize: 28, fontWeight: '700', color: COLORS.indigo, marginVertical: 4}}>{storageStats.formattedTotal}</Text>
+            <Text style={{fontFamily, fontSize: 28, fontWeight: '700', color: COLORS.primary, marginVertical: 4}}>{storageStats.formattedTotal}</Text>
             <Text style={{fontFamily, fontSize: 12, color: COLORS.textMuted}}>{t('storage.documents', { count: documents.length })}</Text>
             
             <View style={{height: 8, backgroundColor: COLORS.borderLight, borderRadius: 4, marginTop: 12, overflow: 'hidden'}}>
-              <Animated.View style={[{height: '100%', backgroundColor: COLORS.indigo, borderRadius: 4}, progressStyle]} />
+              <Animated.View style={[{height: '100%', backgroundColor: COLORS.primary, borderRadius: 4}, progressStyle]} />
             </View>
             <Text style={{fontFamily, fontSize: 11, color: COLORS.textSecondary, marginTop: 6}}>{storageStats.formattedTotal} {t('storage.of')} 1 GB</Text>
 
@@ -274,8 +274,8 @@ const SettingsScreen = ({ navigation }) => {
               ))}
             </View>
 
-            <TouchableOpacity style={{marginTop: 8, paddingVertical: 12, backgroundColor: COLORS.indigoSoft, borderRadius: 8, alignItems: 'center'}} onPress={handleManageStorage}>
-              <Text style={{fontFamily, color: COLORS.indigo, fontWeight: '600'}}>{t('settings.manageStorage')}</Text>
+            <TouchableOpacity style={{marginTop: 8, paddingVertical: 12, backgroundColor: COLORS.primaryLighter, borderRadius: 8, alignItems: 'center'}} onPress={handleManageStorage}>
+              <Text style={{fontFamily, color: COLORS.primary, fontWeight: '600'}}>{t('settings.manageStorage')}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -288,7 +288,7 @@ const SettingsScreen = ({ navigation }) => {
 
       {/* About */}
       <View style={styles.aboutSection}>
-        <Text style={[styles.aboutTitle, { fontFamily }]}>{t('home.title')}</Text>
+        <Image source={require('../assets/images/logo.png')} style={{width: 120, height: 45, marginBottom: 8}} resizeMode="contain" />
         <Text style={[styles.aboutVersion, { fontFamily }]}>{t('settings.version')} 1.0.0</Text>
         <Text style={[styles.aboutSub, { fontFamily }]}>{t('settings.madeInIndia')}</Text>
       </View>
@@ -339,8 +339,8 @@ const SettingsScreen = ({ navigation }) => {
                   showSuccess(t('toast.settingSaved'));
                 }}
               >
-                <Icon name={lockTimeout === val ? 'radiobox-marked' : 'radiobox-blank'} size={20} color={lockTimeout === val ? COLORS.indigo : COLORS.textMuted} />
-                <Text style={[styles.radioLabel, { fontFamily }, lockTimeout === val && { color: COLORS.indigo }]}>
+                <Icon name={lockTimeout === val ? 'radiobox-marked' : 'radiobox-blank'} size={20} color={lockTimeout === val ? COLORS.primary : COLORS.textMuted} />
+                <Text style={[styles.radioLabel, { fontFamily }, lockTimeout === val && { color: COLORS.primary }]}>
                   {val === 'immediate' ? t('settings.timeoutOptions.immediately') : val === '1m' ? t('settings.timeoutOptions.after1min') : val === '15m' ? t('settings.timeoutOptions.after15mins') : t('settings.timeoutOptions.after5mins')}
                 </Text>
               </TouchableOpacity>
@@ -469,8 +469,8 @@ const SettingsScreen = ({ navigation }) => {
                 if (history.length === 0) return <Text style={{fontFamily, textAlign: 'center', color: COLORS.textMuted, marginTop: 20}}>Empty</Text>;
                 return history.map(item => (
                   <View key={item.id} style={{flexDirection: 'row', alignItems: 'center', marginBottom: 12, padding: 12, backgroundColor: COLORS.bg, borderRadius: 8, borderWidth: 1, borderColor: COLORS.border}}>
-                    <View style={{width: 40, height: 40, borderRadius: 20, backgroundColor: COLORS.indigoSoft, justifyContent: 'center', alignItems: 'center', marginRight: 12}}>
-                      <Icon name="share-variant" size={20} color={COLORS.indigo} />
+                    <View style={{width: 40, height: 40, borderRadius: 20, backgroundColor: COLORS.primaryLighter, justifyContent: 'center', alignItems: 'center', marginRight: 12}}>
+                      <Icon name="share-variant" size={20} color={COLORS.primary} />
                     </View>
                     <View style={{flex: 1}}>
                       <Text style={{fontFamily, fontSize: 14, fontWeight: '600', color: COLORS.textPrimary}} numberOfLines={1}>{item.documentName}</Text>
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
   settingSub: { fontSize: 12, color: COLORS.textMuted, marginTop: 1 },
   divider: { height: 1, backgroundColor: COLORS.borderLight, marginLeft: 62 },
   aboutSection: { alignItems: 'center', marginTop: 32, marginBottom: 40 },
-  aboutTitle: { fontSize: 18, fontWeight: '700', color: COLORS.indigo },
+  aboutTitle: { fontSize: 18, fontWeight: '700', color: COLORS.primary },
   aboutVersion: { fontSize: 13, color: COLORS.textMuted, marginTop: 4 },
   aboutSub: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
   languageGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
@@ -527,7 +527,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
   },
-  languageCardActive: { borderColor: COLORS.indigo, backgroundColor: COLORS.indigoSoft },
+  languageCardActive: { borderColor: COLORS.primary, backgroundColor: COLORS.primaryLighter },
   languageCardText: { fontSize: 14, color: COLORS.textPrimary, fontFamily: 'Poppins' },
   activeCheck: { position: 'absolute', top: 6, right: 6 },
   // Modals
@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
   modalBtns: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
   modalBtnSecondary: { paddingHorizontal: 16, paddingVertical: 10 },
   modalBtnSecondaryText: { fontSize: 14, fontWeight: '600', color: COLORS.textSecondary },
-  modalBtnPrimary: { backgroundColor: COLORS.indigo, paddingHorizontal: 20, paddingVertical: 10, borderRadius: RADIUS.md },
+  modalBtnPrimary: { backgroundColor: COLORS.primary, paddingHorizontal: 20, paddingVertical: 10, borderRadius: RADIUS.md },
   modalBtnPrimaryText: { fontSize: 14, fontWeight: '600', color: COLORS.white },
   radioRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, gap: 10 },
   radioRowActive: {},

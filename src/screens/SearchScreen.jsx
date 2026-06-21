@@ -11,11 +11,24 @@ import SearchResultCard from '../components/SearchResultCard';
 import SearchFilterSheet from '../components/SearchFilterSheet';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { CATEGORIES } from '../constants/templates';
+import { useSelectionModeContext, useSelectionStateContext } from '../context/SelectionContext';
+import SelectionHeader from '../components/SelectionHeader';
+import BulkActionBar from '../components/BulkActionBar';
+import BulkShareSheet from '../components/BulkShareSheet';
+import BulkProgressSheet from '../components/BulkProgressSheet';
+import BulkMoveModal from '../components/BulkMoveModal';
+import ConfirmModal from '../components/ConfirmModal';
+import { useBulkActions } from '../hooks/useBulkActions';
+import { useFocusEffect } from '@react-navigation/native';
+import { BackHandler } from 'react-native';
 
 const SearchScreen = ({ route, navigation }) => {
   const { t } = useTranslation();
   const { documents, members } = useAppContext();
   const fontFamily = useLanguageFont();
+  const { isSelectionMode, exitSelectionMode, enterSelectionMode } = useSelectionModeContext();
+  const { isSelected, toggleSelection, selectedCount } = useSelectionStateContext();
+  const { progress, hideProgress, handleDelete, handleShareIndividually, handleShareZip, handleDownload, handleMove } = useBulkActions();
   
   const [query, setQuery] = useState('');
   const [results, setResults] = useState({ members: [], documents: [] });
@@ -23,6 +36,9 @@ const SearchScreen = ({ route, navigation }) => {
   const [hasSearched, setHasSearched] = useState(false);
   const [recentSearches, setRecentSearches] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
+  const [shareSheetVisible, setShareSheetVisible] = useState(false);
+  const [moveModalVisible, setMoveModalVisible] = useState(false);
+  const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [filters, setFilters] = useState({
     types: ['member', 'document'],
     categories: [],
@@ -33,6 +49,22 @@ const SearchScreen = ({ route, navigation }) => {
 
   const inputRef = useRef(null);
   const debounceTimer = useRef(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        if (isSelectionMode) {
+          exitSelectionMode();
+          return true;
+        }
+        return false;
+      };
+      const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () => subscription.remove();
+    }, [isSelectionMode, exitSelectionMode])
+  );
+
+
 
   useEffect(() => {
     // Load recent searches on mount
@@ -205,11 +237,14 @@ const SearchScreen = ({ route, navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <SelectionHeader allSelectableIds={results.documents.map(d => d.id)} />
+
       {/* HEADER */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
-        </TouchableOpacity>
+      {!isSelectionMode && (
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
+            <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
+          </TouchableOpacity>
         
         <View style={styles.searchBar}>
           <Icon name="magnify" size={20} color={COLORS.textSecondary} />
@@ -233,7 +268,7 @@ const SearchScreen = ({ route, navigation }) => {
         </View>
 
         <TouchableOpacity style={styles.filterBtn} onPress={() => setShowFilters(true)}>
-          <Icon name="filter-variant" size={24} color={activeFilterCount > 0 ? COLORS.indigo : COLORS.textPrimary} />
+          <Icon name="filter-variant" size={24} color={activeFilterCount > 0 ? COLORS.primary : COLORS.textPrimary} />
           {activeFilterCount > 0 && (
             <View style={styles.filterBadge}>
               <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
@@ -241,6 +276,7 @@ const SearchScreen = ({ route, navigation }) => {
           )}
         </TouchableOpacity>
       </View>
+      )}
 
       {/* CONTENT */}
       <ScrollView 
@@ -306,7 +342,7 @@ const SearchScreen = ({ route, navigation }) => {
           <View style={styles.suggestionsContainer}>
             {getSuggestions().map((sug, i) => (
               <TouchableOpacity key={i} style={styles.suggestionRow} onPress={sug.action}>
-                <Icon name={sug.type === 'docs' ? 'file-document-outline' : sug.type === 'members' ? 'account-group-outline' : sug.type === 'category' ? 'folder-outline' : 'lightbulb-on-outline'} size={20} color={COLORS.indigo} />
+                <Icon name={sug.type === 'docs' ? 'file-document-outline' : sug.type === 'members' ? 'account-group-outline' : sug.type === 'category' ? 'folder-outline' : 'lightbulb-on-outline'} size={20} color={COLORS.primary} />
                 <Text style={[styles.suggestionText, { fontFamily }]}>{sug.text}</Text>
                 <Icon name="arrow-top-left" size={16} color={COLORS.textMuted} />
               </TouchableOpacity>
@@ -317,7 +353,7 @@ const SearchScreen = ({ route, navigation }) => {
         {/* LOADING STATE */}
         {isSearching && (
           <View style={styles.centerContainer}>
-            <ActivityIndicator size="large" color={COLORS.indigo} />
+            <ActivityIndicator size="large" color={COLORS.primary} />
           </View>
         )}
 
@@ -370,7 +406,11 @@ const SearchScreen = ({ route, navigation }) => {
                     item={doc} 
                     query={query} 
                     members={members}
+                    isSelectionMode={isSelectionMode}
+                    isSelected={isSelected(doc.id)}
+                    onToggleSelect={toggleSelection}
                     onPress={() => navigation.navigate('DocumentViewer', { documentId: doc.id })}
+                    onLongPress={() => enterSelectionMode(doc.id)}
                   />
                 ))}
               </Animated.View>
@@ -389,7 +429,11 @@ const SearchScreen = ({ route, navigation }) => {
                     item={doc} 
                     query={query} 
                     members={members}
+                    isSelectionMode={isSelectionMode}
+                    isSelected={isSelected(doc.id)}
+                    onToggleSelect={toggleSelection}
                     onPress={() => navigation.navigate('DocumentViewer', { documentId: doc.id })}
+                    onLongPress={() => enterSelectionMode(doc.id)}
                   />
                 ))}
               </Animated.View>
@@ -408,6 +452,55 @@ const SearchScreen = ({ route, navigation }) => {
         filters={filters}
         setFilters={setFilters}
         members={members}
+      />
+
+      <BulkActionBar 
+        showMove={true}
+        onDelete={() => setDeleteModalVisible(true)}
+        onShare={() => setShareSheetVisible(true)}
+        onMove={() => setMoveModalVisible(true)}
+        onDownload={handleDownload}
+      />
+
+      <BulkShareSheet
+        visible={shareSheetVisible}
+        onClose={() => setShareSheetVisible(false)}
+        onZip={() => { setShareSheetVisible(false); handleShareZip(); }}
+        onIndividual={() => { setShareSheetVisible(false); handleShareIndividually(); }}
+        onDownload={() => { setShareSheetVisible(false); handleDownload(); }}
+      />
+
+      <BulkProgressSheet
+        visible={progress.visible}
+        title={progress.title}
+        message={progress.message}
+        current={progress.current}
+        total={progress.total}
+        isComplete={progress.isComplete}
+        onClose={hideProgress}
+      />
+
+      <BulkMoveModal
+        visible={moveModalVisible}
+        onClose={() => setMoveModalVisible(false)}
+        selectedCount={selectedCount}
+        onMove={(memberId) => {
+          setMoveModalVisible(false);
+          handleMove(memberId);
+        }}
+      />
+
+      <ConfirmModal
+        visible={deleteModalVisible}
+        title={t('bulk.deleteTitle', { count: selectedCount })}
+        message={t('bulk.deleteBody', { count: selectedCount })}
+        confirmText={t('common.delete')}
+        danger
+        onConfirm={() => {
+          setDeleteModalVisible(false);
+          handleDelete();
+        }}
+        onCancel={() => setDeleteModalVisible(false)}
       />
     </SafeAreaView>
   );
@@ -459,7 +552,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 4,
     right: 4,
-    backgroundColor: COLORS.indigo,
+    backgroundColor: COLORS.primary,
     borderRadius: 10,
     minWidth: 16,
     height: 16,
@@ -495,7 +588,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   linkText: {
-    color: COLORS.indigo,
+    color: COLORS.primary,
     fontSize: 14,
     fontWeight: '500',
   },

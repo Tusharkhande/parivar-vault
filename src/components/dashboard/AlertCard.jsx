@@ -9,51 +9,52 @@ const AlertCard = ({ type, title, subtitle, onPress }) => {
   const fontFamily = useLanguageFont();
   const { t } = useTranslation();
   
-  let bgColors = [COLORS.errorSoft, COLORS.error];
+  let bgDark = COLORS.error;
   let iconName = 'alert-circle';
   let btnText = t('dashboard.renewNow');
   
   if (type === 'expiring') {
-    bgColors = [COLORS.saffron + '20', COLORS.saffron];
+    bgDark = COLORS.saffron;
     iconName = 'clock-alert-outline';
     btnText = t('common.view');
   } else if (type === 'nodocs') {
-    bgColors = [COLORS.indigo + '20', COLORS.indigo];
+    bgDark = COLORS.primary;
     iconName = 'folder-alert-outline';
     btnText = t('dashboard.addDocument');
   }
 
-  const [bgLight, bgDark] = bgColors;
-
   return (
-    <View style={[styles.card, SHADOWS.sm, { backgroundColor: bgLight }]}>
-      <View style={[styles.iconContainer, { backgroundColor: bgDark }]}>
-        <Icon name={iconName} size={22} color={COLORS.white} />
+    <TouchableOpacity 
+      style={[styles.card, SHADOWS.sm]} 
+      activeOpacity={0.7}
+      onPress={onPress}
+    >
+      <View style={[styles.iconContainer, { backgroundColor: bgDark + '15' }]}>
+        <Icon name={iconName} size={24} color={bgDark} />
       </View>
       <View style={styles.content}>
-        <Text style={[styles.title, { fontFamily, color: bgDark }]} numberOfLines={2}>{title}</Text>
+        <Text style={[styles.title, { fontFamily }]} numberOfLines={2}>{title}</Text>
         <Text style={[styles.subtitle, { fontFamily }]} numberOfLines={1}>{subtitle}</Text>
       </View>
-      <TouchableOpacity 
-        style={[styles.btn, { backgroundColor: bgDark }]} 
-        onPress={onPress}
-      >
-        <Text style={[styles.btnText, { fontFamily }]}>{btnText}</Text>
-      </TouchableOpacity>
-    </View>
+      <View style={[styles.actionBtn, { backgroundColor: bgDark + '10' }]}>
+        <Text style={[styles.btnText, { fontFamily, color: bgDark }]}>{btnText}</Text>
+        <Icon name="chevron-right" size={16} color={bgDark} style={{ marginLeft: 2 }} />
+      </View>
+    </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    width: 280,
+    width: 290,
     padding: 16,
-    borderRadius: RADIUS.lg,
+    borderRadius: RADIUS.xl,
     marginRight: 16,
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: COLORS.white,
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.05)',
+    borderColor: 'rgba(0,0,0,0.03)',
   },
   iconContainer: {
     width: 44,
@@ -61,7 +62,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: 14,
   },
   content: {
     flex: 1,
@@ -69,22 +70,24 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 14,
     fontWeight: '700',
+    color: COLORS.textPrimary,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 12,
     color: COLORS.textSecondary,
   },
-  btn: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+  actionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     borderRadius: RADIUS.md,
     marginLeft: 8,
   },
   btnText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '700',
-    color: COLORS.white,
   },
 });
 

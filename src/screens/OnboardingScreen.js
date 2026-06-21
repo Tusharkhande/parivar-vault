@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, Dimensions, TouchableOpacity, ScrollView, StatusBar } from 'react-native';
+import { View, Text, StyleSheet, Dimensions, TouchableOpacity, ScrollView, StatusBar, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   useSharedValue,
@@ -111,7 +111,21 @@ const OnboardingScreen = () => {
         {SLIDES.map((slide, index) => {
           return (
             <View key={slide.id} style={styles.slide}>
+              {index > 0 && (
+                <Image 
+                  source={require('../assets/images/logo_icon.png')} 
+                  style={styles.cornerLogo} 
+                  resizeMode="contain" 
+                />
+              )}
               <View style={styles.lottieContainer}>
+                {index === 0 && (
+                  <Image 
+                    source={require('../assets/images/logo.png')} 
+                    style={styles.mainLogo} 
+                    resizeMode="contain" 
+                  />
+                )}
                 <LottieView
                   source={slide.animation}
                   autoPlay
@@ -143,7 +157,7 @@ const OnboardingScreen = () => {
                       const color = interpolateColor(
                         scrollX.value,
                         [(i - 1) * width, i * width, (i + 1) * width],
-                        ['#D1D5DB', COLORS.indigo, '#D1D5DB']
+                        ['#D1D5DB', COLORS.primary, '#D1D5DB']
                       );
                       return { width: dotWidth, opacity, backgroundColor: color };
                     });
@@ -159,7 +173,7 @@ const OnboardingScreen = () => {
                 ) : (
                   <View style={styles.finishContainer}>
                     <TouchableOpacity onPress={handleFinish} activeOpacity={0.8}>
-                      <LinearGradient colors={GRADIENTS.indigoPurple} style={styles.getStartedButton}>
+                      <LinearGradient colors={GRADIENTS.accent} style={styles.getStartedButton}>
                         <Text style={[styles.getStartedText, { fontFamily }]}>{t('onboarding.getStarted')}</Text>
                       </LinearGradient>
                     </TouchableOpacity>
@@ -206,6 +220,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 20,
+    width: '100%',
+  },
+  mainLogo: {
+    width: 160,
+    height: 60,
+    marginBottom: 20,
+  },
+  cornerLogo: {
+    position: 'absolute',
+    top: 40,
+    left: 24,
+    width: 40,
+    height: 40,
   },
   lottie: {
     width: width * 0.8,
@@ -247,7 +274,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
   nextButton: {
-    backgroundColor: COLORS.indigo,
+    backgroundColor: COLORS.primary,
     paddingVertical: 16,
     borderRadius: 16,
     alignItems: 'center',
@@ -275,7 +302,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   restoreText: {
-    color: COLORS.indigo,
+    color: COLORS.primary,
     fontSize: 14,
     fontWeight: '500',
     textDecorationLine: 'underline',

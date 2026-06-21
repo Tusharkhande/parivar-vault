@@ -309,5 +309,31 @@
     "moreCategories": "आणखी {{count}} श्रेण्या",
     "selectMember": "सदस्य निवडा",
     "selectMemberSubtitle": "कोणासाठी दस्तऐवज जोडायचे ते निवडा"
+  },
+  "bulk": {
+    "selected": "{{count}} निवडले",
+    "selectAll": "सर्व निवडा",
+    "deselectAll": "सर्व निवड रद्द करा",
+    "cancel": "रद्द करा",
+    "delete": "हटवा ({{count}})",
+    "share": "शेअर करा",
+    "move": "हलवा",
+    "download": "डाउनलोड करा",
+    "deleteTitle": "{{count}} दस्तऐवज हटवायचे?",
+    "deleteBody": "हे {{count}} दस्तऐवज आणि त्यांच्या फायली कायमचे हटवेल. हे पूर्ववत केले जाऊ शकत नाही.",
+    "deleting": "{{count}} दस्तऐवज हटवत आहे...",
+    "deleteSuccess": "{{count}} दस्तऐवज हटवले",
+    "deletePartial": "{{count}} दस्तऐवज हटवले ({{missing}} फायली आधीपासून गहाळ होत्या)",
+    "shareAsZip": "झिप म्हणून शेअर करा",
+    "shareIndividually": "वैयक्तिकरित्या शेअर करा",
+    "saveAllDownloads": "सर्व डाउनलोडमध्ये सेव्ह करा",
+    "sharing": "{{total}} पैकी {{current}} शेअर करत आहे...",
+    "moveTitle": "{{count}} दस्तऐवज हलवा...",
+    "moveConfirm": "{{count}} दस्तऐवज {{member}} कडे हलवायचे?",
+    "moveSuccess": "{{count}} दस्तऐवज {{member}} कडे हलवले",
+    "savingProgress": "{{total}} पैकी {{current}} सेव्ह करत आहे...",
+    "saveSuccess": "{{count}} दस्तऐवज Downloads/ParivarVault/ मध्ये सेव्ह केले",
+    "openFolder": "फोल्डर उघडा",
+    "longPressHint": "निवडण्यासाठी दस्तऐवजावर जास्त वेळ दाबा"
   }
 }

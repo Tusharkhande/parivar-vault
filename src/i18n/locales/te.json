@@ -309,5 +309,31 @@
     "moreCategories": "మరిన్ని {{count}} వర్గాలు",
     "selectMember": "సభ్యుడిని ఎంచుకోండి",
     "selectMemberSubtitle": "ఎవరి కోసం పత్రాన్ని జోడించాలో ఎంచుకోండి"
+  },
+  "bulk": {
+    "selected": "{{count}} ఎంచుకోబడింది",
+    "selectAll": "అన్నింటినీ ఎంచుకోండి",
+    "deselectAll": "అన్నింటినీ ఎంపిక తీసివేయండి",
+    "cancel": "రద్దు చేయి",
+    "delete": "తొలగించు ({{count}})",
+    "share": "భాగస్వామ్యం చేయండి",
+    "move": "తరలించు",
+    "download": "డౌన్‌లోడ్ చేయండి",
+    "deleteTitle": "{{count}} పత్రాలను తొలగించాలా?",
+    "deleteBody": "ఇది {{count}} పత్రాలను మరియు వాటి ఫైల్‌లను శాశ్వతంగా తొలగిస్తుంది. దీన్ని రద్దు చేయడం సాధ్యం కాదు.",
+    "deleting": "{{count}} పత్రాలు తొలగించబడుతున్నాయి...",
+    "deleteSuccess": "{{count}} పత్రాలు తొలగించబడ్డాయి",
+    "deletePartial": "{{count}} పత్రాలు తొలగించబడ్డాయి ({{missing}} ఫైల్‌లు ఇప్పటికే లేవు)",
+    "shareAsZip": "జిప్‌గా భాగస్వామ్యం చేయండి",
+    "shareIndividually": "వ్యక్తిగతంగా భాగస్వామ్యం చేయండి",
+    "saveAllDownloads": "అన్నింటినీ డౌన్‌లోడ్‌లలో సేవ్ చేయండి",
+    "sharing": "{{total}} లో {{current}} భాగస్వామ్యం చేయబడుతోంది...",
+    "moveTitle": "{{count}} పత్రాలను తరలించండి...",
+    "moveConfirm": "{{count}} పత్రాలను {{member}} కి తరలించాలా?",
+    "moveSuccess": "{{count}} పత్రాలు {{member}} కి తరలించబడ్డాయి",
+    "savingProgress": "{{total}} లో {{current}} సేవ్ చేయబడుతోంది...",
+    "saveSuccess": "{{count}} పత్రాలు Downloads/ParivarVault/ లో సేవ్ చేయబడ్డాయి",
+    "openFolder": "ఫోల్డర్‌ను తెరవండి",
+    "longPressHint": "ఎంచుకోవడానికి పత్రాన్ని ఎక్కువసేపు నొక్కండి"
   }
 }

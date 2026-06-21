@@ -272,8 +272,8 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   chipActive: {
-    backgroundColor: COLORS.indigo,
-    borderColor: COLORS.indigo,
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
   },
   chipText: {
     fontSize: 14,
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
   },
   applyBtn: {
     flex: 2,
-    backgroundColor: COLORS.indigo,
+    backgroundColor: COLORS.primary,
     padding: 14,
     alignItems: 'center',
     borderRadius: RADIUS.md,

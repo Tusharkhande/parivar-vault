@@ -3,6 +3,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'react-native';
 import { AppProvider } from './src/store';
 import RootNavigator from './src/navigation';
+import { SelectionProvider } from './src/context/SelectionContext';
 import { initFS } from './src/utils/fs';
 import { setupNotificationChannel } from './src/utils/notifications';
 import { I18nextProvider } from 'react-i18next';
@@ -82,7 +83,9 @@ function App() {
       <SafeAreaProvider>
         <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
         <AppProvider>
-          <RootNavigator />
+          <SelectionProvider>
+            <RootNavigator />
+          </SelectionProvider>
         </AppProvider>
         <Toast config={toastConfig} />
       </SafeAreaProvider>

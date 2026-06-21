@@ -17,7 +17,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import { showSuccess, showError, showInfo } from '../utils/toast';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
-import DatePicker from 'react-native-date-picker';
+import DateInputField from '../components/DateInputField';
 import { formatDate } from '../utils/dateUtils';
 import { logActivity } from '../utils/dashboardUtils';
 
@@ -48,7 +48,6 @@ const DocumentFormScreen = ({ route, navigation }) => {
   const [isEmergencyDoc, setIsEmergencyDoc] = useState(editMode ? (existingDoc.isEmergencyDoc || false) : false);
   const [fileReplaced, setFileReplaced] = useState(false);
   const [updateModal, setUpdateModal] = useState(false);
-  const [pickerConfig, setPickerConfig] = useState({ visible: false, type: null, fieldId: null });
   const [showValidation, setShowValidation] = useState(false);
 
   const template = DOCUMENT_TEMPLATES[category];
@@ -217,7 +216,7 @@ const DocumentFormScreen = ({ route, navigation }) => {
         })}
       </View>
       <TouchableOpacity onPress={() => setStep(2)}>
-        <LinearGradient colors={['#4F46E5', '#3730A3']} style={styles.nextBtn}>
+        <LinearGradient colors={['#1A3A6B', '#2554A0']} style={styles.nextBtn}>
           <Text style={[styles.nextBtnText, { fontFamily }]}>{t('common.next')} →</Text>
         </LinearGradient>
       </TouchableOpacity>
@@ -240,18 +239,13 @@ const DocumentFormScreen = ({ route, navigation }) => {
           const val = fieldValues[field.id];
           return (
             <View key={field.id} style={styles.fieldGroup}>
-              <Text style={[styles.fieldLabel, { fontFamily }]}>{fieldLabelTranslated}</Text>
-              <TouchableOpacity
-                style={styles.dateInput}
-                activeOpacity={0.7}
-                onPress={() => setPickerConfig({ visible: true, type: 'field', fieldId: field.id })}
-              >
-                <Icon name="calendar-blank" size={20} color={COLORS.textMuted} style={styles.dateIconLeft} />
-                <Text style={[styles.dateText, !val && styles.datePlaceholder, { fontFamily }]}>
-                  {val ? formatDate(val, 'dd MMM yyyy') : t('common.selectDate', 'Select Date')}
-                </Text>
-                <Icon name="chevron-down" size={20} color={COLORS.textMuted} style={styles.dateIconRight} />
-              </TouchableOpacity>
+              <DateInputField 
+                mode="field" 
+                value={val} 
+                onChange={v => setFieldValues({ ...fieldValues, [field.id]: v })} 
+                label={fieldLabelTranslated}
+                required={false}
+              />
             </View>
           );
         }
@@ -270,23 +264,14 @@ const DocumentFormScreen = ({ route, navigation }) => {
         );
       })}
       {template.hasExpiry && (
-        <View style={styles.fieldGroup}>
-          <Text style={[styles.fieldLabel, { fontFamily }]}>{t('documents.expiryDate', 'Expiry Date')}</Text>
-          <TouchableOpacity
-            style={[styles.dateInput, !expiryDate && showValidation && styles.inputError]}
-            activeOpacity={0.7}
-            onPress={() => setPickerConfig({ visible: true, type: 'expiry', fieldId: null })}
-          >
-            <Icon name="calendar-blank" size={20} color={COLORS.textMuted} style={styles.dateIconLeft} />
-            <Text style={[styles.dateText, !expiryDate && styles.datePlaceholder, { fontFamily }]}>
-              {expiryDate ? formatDate(expiryDate, 'dd MMM yyyy') : t('common.selectDate', 'Select Date')}
-            </Text>
-            <Icon name="chevron-down" size={20} color={COLORS.textMuted} style={styles.dateIconRight} />
-          </TouchableOpacity>
-          {!expiryDate && showValidation && (
-            <Text style={[styles.errorText, { fontFamily }]}>{t('common.pleaseSelectDate', 'Please select a date')}</Text>
-          )}
-        </View>
+        <DateInputField 
+          mode="expiry" 
+          value={expiryDate} 
+          onChange={setExpiryDate} 
+          label={t('documents.expiryDate', 'Expiry Date')} 
+          required={template.hasExpiry}
+          error={!expiryDate && showValidation ? t('common.pleaseSelectDate', 'Please select a date') : null}
+        />
       )}
       <View style={styles.toggleRow}>
         <View style={{ flex: 1 }}>
@@ -307,7 +292,7 @@ const DocumentFormScreen = ({ route, navigation }) => {
           <Text style={[styles.backBtnText, { fontFamily }]}>← {t('common.back')}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ flex: 1 }} onPress={() => setStep(3)}>
-          <LinearGradient colors={['#4F46E5', '#3730A3']} style={styles.nextBtn}>
+          <LinearGradient colors={['#1A3A6B', '#2554A0']} style={styles.nextBtn}>
             <Text style={[styles.nextBtnText, { fontFamily }]}>{t('common.next')} →</Text>
           </LinearGradient>
         </TouchableOpacity>
@@ -395,35 +380,6 @@ const DocumentFormScreen = ({ route, navigation }) => {
         onCancel={() => setUpdateModal(false)}
       />
 
-      <DatePicker
-        modal
-        mode="date"
-        open={pickerConfig.visible}
-        date={(() => {
-          if (pickerConfig.type === 'expiry') {
-            const def = new Date(); def.setFullYear(def.getFullYear() + 1);
-            return expiryDate ? new Date(expiryDate) : def;
-          } else {
-            const val = fieldValues[pickerConfig.fieldId];
-            return val ? new Date(val) : new Date('1990-01-01');
-          }
-        })()}
-        minimumDate={pickerConfig.type === 'expiry' ? new Date() : new Date('1900-01-01')}
-        maximumDate={pickerConfig.type === 'expiry' ? new Date('2099-12-31') : new Date()}
-        title={pickerConfig.type === 'expiry' ? t('documents.selectExpiryDate', 'Select Expiry Date') : t('documents.selectDate', 'Select Date')}
-        onConfirm={(date) => {
-          const iso = date.toISOString().split('T')[0];
-          if (pickerConfig.type === 'expiry') {
-            setExpiryDate(iso);
-          } else if (pickerConfig.fieldId) {
-            setFieldValues({ ...fieldValues, [pickerConfig.fieldId]: iso });
-          }
-          setPickerConfig({ visible: false, type: null, fieldId: null });
-        }}
-        onCancel={() => {
-          setPickerConfig({ visible: false, type: null, fieldId: null });
-        }}
-      />
       </ScrollView>
     </SafeAreaView>
   );

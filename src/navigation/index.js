@@ -10,6 +10,7 @@ import { useAppContext } from '../store';
 import { COLORS } from '../constants/theme';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
+import { useSelectionContext } from '../context/SelectionContext';
 
 // Screens
 import PinScreen from '../screens/PinScreen';
@@ -35,7 +36,7 @@ const HomeStackNavigator = () => {
   return (
     <HomeStack.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: COLORS.indigo },
+        headerStyle: { backgroundColor: COLORS.primary },
         headerTintColor: COLORS.white,
         headerTitleStyle: { fontWeight: '600', fontFamily },
       }}
@@ -59,6 +60,7 @@ const MainTabNavigator = () => {
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   const insets = useSafeAreaInsets();
+  const { isSelectionMode } = useSelectionContext();
 
   return (
     <Tab.Navigator
@@ -69,7 +71,7 @@ const MainTabNavigator = () => {
             <Icon
               name={focused ? config.icon : config.iconOutline}
               size={22}
-              color={focused ? COLORS.indigo : COLORS.textMuted}
+              color={focused ? COLORS.accent : COLORS.textMuted}
             />
           );
         },
@@ -78,7 +80,7 @@ const MainTabNavigator = () => {
           return (
             <Text style={{
               fontSize: 11, fontWeight: focused ? '600' : '400',
-              color: focused ? COLORS.indigo : COLORS.textMuted,
+              color: focused ? COLORS.accent : COLORS.textMuted,
               marginTop: -2,
               fontFamily
             }}>
@@ -88,6 +90,7 @@ const MainTabNavigator = () => {
         },
         headerShown: false,
         tabBarStyle: {
+          display: isSelectionMode ? 'none' : 'flex',
           backgroundColor: COLORS.white,
           borderTopWidth: 0,
           elevation: 8,
@@ -95,9 +98,9 @@ const MainTabNavigator = () => {
           shadowOffset: { width: 0, height: -2 },
           shadowOpacity: 0.06,
           shadowRadius: 8,
-          height: 60 + (insets.bottom || 0),
-          paddingBottom: insets.bottom || 8,
-          paddingTop: 6,
+        },
+        tabBarItemStyle: {
+          paddingVertical: 6,
         },
       })}
     >
@@ -135,7 +138,7 @@ const RootNavigator = () => {
         </Stack.Navigator>
       ) : (
         <Stack.Navigator screenOptions={{
-          headerStyle: { backgroundColor: COLORS.indigo },
+          headerStyle: { backgroundColor: COLORS.primary },
           headerTintColor: COLORS.white,
           headerTitleStyle: { fontWeight: '600', fontFamily },
         }}>

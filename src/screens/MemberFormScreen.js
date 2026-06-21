@@ -11,7 +11,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import { showSuccess, showError, showInfo } from '../utils/toast';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
-import DatePicker from 'react-native-date-picker';
+import DateInputField from '../components/DateInputField';
 import { formatDate } from '../utils/dateUtils';
 import { logActivity } from '../utils/dashboardUtils';
 
@@ -32,7 +32,6 @@ const MemberFormScreen = ({ route, navigation }) => {
   const [avatarRemoved, setAvatarRemoved] = useState(false);
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
   const [actionSheetVisible, setActionSheetVisible] = useState(false);
-  const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
 
   useLayoutEffect(() => {
@@ -190,40 +189,14 @@ const MemberFormScreen = ({ route, navigation }) => {
       </View>
 
       {/* DOB */}
-      <View style={styles.fieldGroup}>
-        <Text style={[styles.fieldLabel, { fontFamily }]}>{t('member.dob')}</Text>
-        <TouchableOpacity
-          style={[styles.dateInput, !dob && showValidation && styles.inputError]}
-          activeOpacity={0.7}
-          onPress={() => setDatePickerOpen(true)}
-        >
-          <Icon name="calendar-blank" size={20} color={COLORS.textMuted} style={styles.dateIconLeft} />
-          <Text style={[styles.dateText, !dob && styles.datePlaceholder, { fontFamily }]}>
-            {dob ? formatDate(dob, 'dd MMM yyyy') : t('common.selectDate', 'Select Date')}
-          </Text>
-          <Icon name="chevron-down" size={20} color={COLORS.textMuted} style={styles.dateIconRight} />
-        </TouchableOpacity>
-        {!dob && showValidation && (
-          <Text style={[styles.errorText, { fontFamily }]}>{t('common.pleaseSelectDate', 'Please select a date')}</Text>
-        )}
-        
-        <DatePicker
-          modal
-          mode="date"
-          open={datePickerOpen}
-          date={dob ? new Date(dob) : new Date('1990-01-01')}
-          minimumDate={new Date('1900-01-01')}
-          maximumDate={new Date()}
-          title={t('member.selectDob', 'Select Date of Birth')}
-          onConfirm={(date) => {
-            setDatePickerOpen(false);
-            setDob(date.toISOString().split('T')[0]);
-          }}
-          onCancel={() => {
-            setDatePickerOpen(false);
-          }}
-        />
-      </View>
+      <DateInputField 
+        mode="dob" 
+        value={dob} 
+        onChange={setDob} 
+        label={t('member.dob')} 
+        required={true} 
+        error={!dob && showValidation ? t('common.pleaseSelectDate', 'Please select a date') : null}
+      />
 
       {/* Save Button */}
       <TouchableOpacity
@@ -232,7 +205,7 @@ const MemberFormScreen = ({ route, navigation }) => {
         disabled={loading || !name || !relation}
       >
         <LinearGradient
-          colors={(!name || !relation) ? ['#94A3B8', '#64748B'] : ['#4F46E5', '#3730A3']}
+          colors={(!name || !relation) ? ['#94A3B8', '#64748B'] : ['#1A3A6B', '#2554A0']}
           style={styles.saveBtn}
         >
           <Text style={[styles.saveBtnText, { fontFamily }]}>{loading ? t('common.loading') : (editMode ? t('common.save') : t('member.addTitle', 'Add Member'))}</Text>

@@ -2,11 +2,11 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
-import { COLORS, SHADOWS, RADIUS, CATEGORY_COLORS, RELATION_COLORS } from '../constants/theme';
+import { COLORS, SHADOWS, RADIUS, CATEGORY_COLORS, RELATION_COLORS, SELECTION } from '../constants/theme';
 import { getCategoryTransKey } from '../constants/templates';
 import HighlightText from './HighlightText';
 
-const SearchResultCard = ({ type, item, query, onPress, onLongPress, members }) => {
+const SearchResultCard = ({ type, item, query, onPress, onLongPress, members, isSelectionMode, isSelected, onToggleSelect }) => {
   const { t } = require('react-i18next').useTranslation();
   
   if (type === 'member') {
@@ -18,9 +18,10 @@ const SearchResultCard = ({ type, item, query, onPress, onLongPress, members }) 
     
     return (
       <TouchableOpacity 
-        style={styles.card} 
-        onPress={onPress} 
-        onLongPress={onLongPress}
+        style={[styles.card, isSelectionMode && { opacity: 0.5 }]} 
+        onPress={isSelectionMode ? null : onPress} 
+        onLongPress={isSelectionMode ? null : onLongPress}
+        delayLongPress={400}
         activeOpacity={0.7}
       >
         <View style={[styles.avatar, { backgroundColor: relColor + '15' }]}>
@@ -60,10 +61,15 @@ const SearchResultCard = ({ type, item, query, onPress, onLongPress, members }) 
     return (
       <TouchableOpacity 
         style={styles.card} 
-        onPress={onPress} 
-        onLongPress={onLongPress}
+        onPress={isSelectionMode ? () => onToggleSelect?.(item.id) : onPress} 
+        onLongPress={isSelectionMode ? null : onLongPress}
+        delayLongPress={400}
         activeOpacity={0.7}
       >
+        {isSelectionMode && isSelected && (
+          <View style={[StyleSheet.absoluteFill, styles.selectedOverlay]} />
+        )}
+        
         <View style={[styles.avatar, { backgroundColor: catColor + '15' }]}>
           <Icon name="file-document-outline" size={24} color={catColor} />
         </View>
@@ -119,7 +125,16 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: RADIUS.lg,
     marginBottom: 12,
+    borderWidth: 1,
+    borderColor: 'transparent',
     ...SHADOWS.sm,
+  },
+  selectedOverlay: {
+    backgroundColor: SELECTION.overlayColor,
+    opacity: SELECTION.overlayOpacity,
+    borderRadius: RADIUS.lg,
+    borderWidth: SELECTION.borderWidth,
+    borderColor: SELECTION.borderColor,
   },
   avatar: {
     width: 48,
@@ -193,4 +208,9 @@ const styles = StyleSheet.create({
   }
 });
 
-export default React.memo(SearchResultCard);
+export default React.memo(SearchResultCard, (prev, next) => {
+  return prev.isSelected === next.isSelected &&
+         prev.isSelectionMode === next.isSelectionMode &&
+         prev.item.id === next.item.id &&
+         prev.query === next.query;
+});

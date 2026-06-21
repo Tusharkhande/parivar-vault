@@ -246,13 +246,150 @@ const te = {
   selectMemberSubtitle: 'ఎవరి కోసం పత్రాన్ని జోడించాలో ఎంచుకోండి'
 };
 
+const bulkEn = {
+  selected: "{{count}} selected",
+  selectAll: "Select All",
+  deselectAll: "Deselect All",
+  cancel: "Cancel",
+  delete: "Delete ({{count}})",
+  share: "Share",
+  move: "Move",
+  download: "Download",
+  deleteTitle: "Delete {{count}} Documents?",
+  deleteBody: "This will permanently delete {{count}} documents and their files. This cannot be undone.",
+  deleting: "Deleting {{count}} documents...",
+  deleteSuccess: "{{count}} documents deleted",
+  deletePartial: "{{count}} documents deleted ({{missing}} files were already missing)",
+  shareAsZip: "Share as ZIP",
+  shareIndividually: "Share Individually",
+  saveAllDownloads: "Save All to Downloads",
+  sharing: "Sharing {{current}} of {{total}}...",
+  moveTitle: "Move {{count}} documents to...",
+  moveConfirm: "Move {{count}} documents to {{member}}?",
+  moveSuccess: "{{count}} documents moved to {{member}}",
+  savingProgress: "Saving {{current}} of {{total}}...",
+  saveSuccess: "{{count}} documents saved to Downloads/ParivarVault/",
+  openFolder: "Open Folder",
+  longPressHint: "Long press a document to select"
+};
+
+const bulkHi = {
+  selected: "{{count}} चयनित",
+  selectAll: "सभी का चयन करें",
+  deselectAll: "सभी का चयन रद्द करें",
+  cancel: "रद्द करें",
+  delete: "हटाएं ({{count}})",
+  share: "साझा करें",
+  move: "स्थानांतरित करें",
+  download: "डाउनलोड करें",
+  deleteTitle: "क्या {{count}} दस्तावेज़ हटाएं?",
+  deleteBody: "यह {{count}} दस्तावेज़ों और उनकी फ़ाइलों को स्थायी रूप से हटा देगा। इसे पूर्ववत नहीं किया जा सकता।",
+  deleting: "{{count}} दस्तावेज़ हटाए जा रहे हैं...",
+  deleteSuccess: "{{count}} दस्तावेज़ हटा दिए गए",
+  deletePartial: "{{count}} दस्तावेज़ हटा दिए गए ({{missing}} फ़ाइलें पहले से ही गायब थीं)",
+  shareAsZip: "ज़िप के रूप में साझा करें",
+  shareIndividually: "अलग-अलग साझा करें",
+  saveAllDownloads: "सभी को डाउनलोड में सहेजें",
+  sharing: "{{total}} में से {{current}} साझा किए जा रहे हैं...",
+  moveTitle: "{{count}} दस्तावेज़ों को स्थानांतरित करें...",
+  moveConfirm: "क्या {{count}} दस्तावेज़ों को {{member}} में स्थानांतरित करें?",
+  moveSuccess: "{{count}} दस्तावेज़ों को {{member}} में स्थानांतरित कर दिया गया",
+  savingProgress: "{{total}} में से {{current}} सहेजे जा रहे हैं...",
+  saveSuccess: "{{count}} दस्तावेज़ Downloads/ParivarVault/ में सहेजे गए",
+  openFolder: "फ़ोल्डर खोलें",
+  longPressHint: "चयन करने के लिए दस्तावेज़ पर देर तक दबाएं"
+};
+
+const bulkMr = {
+  selected: "{{count}} निवडले",
+  selectAll: "सर्व निवडा",
+  deselectAll: "सर्व निवड रद्द करा",
+  cancel: "रद्द करा",
+  delete: "हटवा ({{count}})",
+  share: "शेअर करा",
+  move: "हलवा",
+  download: "डाउनलोड करा",
+  deleteTitle: "{{count}} दस्तऐवज हटवायचे?",
+  deleteBody: "हे {{count}} दस्तऐवज आणि त्यांच्या फायली कायमचे हटवेल. हे पूर्ववत केले जाऊ शकत नाही.",
+  deleting: "{{count}} दस्तऐवज हटवत आहे...",
+  deleteSuccess: "{{count}} दस्तऐवज हटवले",
+  deletePartial: "{{count}} दस्तऐवज हटवले ({{missing}} फायली आधीपासून गहाळ होत्या)",
+  shareAsZip: "झिप म्हणून शेअर करा",
+  shareIndividually: "वैयक्तिकरित्या शेअर करा",
+  saveAllDownloads: "सर्व डाउनलोडमध्ये सेव्ह करा",
+  sharing: "{{total}} पैकी {{current}} शेअर करत आहे...",
+  moveTitle: "{{count}} दस्तऐवज हलवा...",
+  moveConfirm: "{{count}} दस्तऐवज {{member}} कडे हलवायचे?",
+  moveSuccess: "{{count}} दस्तऐवज {{member}} कडे हलवले",
+  savingProgress: "{{total}} पैकी {{current}} सेव्ह करत आहे...",
+  saveSuccess: "{{count}} दस्तऐवज Downloads/ParivarVault/ मध्ये सेव्ह केले",
+  openFolder: "फोल्डर उघडा",
+  longPressHint: "निवडण्यासाठी दस्तऐवजावर जास्त वेळ दाबा"
+};
+
+const bulkTa = {
+  selected: "{{count}} தேர்ந்தெடுக்கப்பட்டது",
+  selectAll: "அனைத்தையும் தேர்ந்தெடு",
+  deselectAll: "அனைத்தையும் தேர்வு நீக்கு",
+  cancel: "ரத்துசெய்",
+  delete: "நீக்கு ({{count}})",
+  share: "பகிர்",
+  move: "நகர்த்து",
+  download: "பதிவிறக்கு",
+  deleteTitle: "{{count}} ஆவணங்களை நீக்கவா?",
+  deleteBody: "இது {{count}} ஆவணங்களையும் அவற்றின் கோப்புகளையும் நிரந்தரமாக நீக்கும். இதை செயல்தவிர்க்க முடியாது.",
+  deleting: "{{count}} ஆவணங்கள் நீக்கப்படுகின்றன...",
+  deleteSuccess: "{{count}} ஆவணங்கள் நீக்கப்பட்டன",
+  deletePartial: "{{count}} ஆவணங்கள் நீக்கப்பட்டன ({{missing}} கோப்புகள் ஏற்கனவே காணவில்லை)",
+  shareAsZip: "ஜிப் ஆக பகிர்",
+  shareIndividually: "தனித்தனியாகப் பகிர்",
+  saveAllDownloads: "அனைத்தையும் பதிவிறக்கங்களில் சேமி",
+  sharing: "{{total}} இல் {{current}} பகிரப்படுகிறது...",
+  moveTitle: "{{count}} ஆவணங்களை நகர்த்து...",
+  moveConfirm: "{{count}} ஆவணங்களை {{member}} க்கு நகர்த்தவா?",
+  moveSuccess: "{{count}} ஆவணங்கள் {{member}} க்கு நகர்த்தப்பட்டன",
+  savingProgress: "{{total}} இல் {{current}} சேமிக்கப்படுகிறது...",
+  saveSuccess: "{{count}} ஆவணங்கள் Downloads/ParivarVault/ இல் சேமிக்கப்பட்டன",
+  openFolder: "கோப்புறையைத் திற",
+  longPressHint: "தேர்ந்தெடுக்க ஆவணத்தை நீண்ட நேரம் அழுத்தவும்"
+};
+
+const bulkTe = {
+  selected: "{{count}} ఎంచుకోబడింది",
+  selectAll: "అన్నింటినీ ఎంచుకోండి",
+  deselectAll: "అన్నింటినీ ఎంపిక తీసివేయండి",
+  cancel: "రద్దు చేయి",
+  delete: "తొలగించు ({{count}})",
+  share: "భాగస్వామ్యం చేయండి",
+  move: "తరలించు",
+  download: "డౌన్‌లోడ్ చేయండి",
+  deleteTitle: "{{count}} పత్రాలను తొలగించాలా?",
+  deleteBody: "ఇది {{count}} పత్రాలను మరియు వాటి ఫైల్‌లను శాశ్వతంగా తొలగిస్తుంది. దీన్ని రద్దు చేయడం సాధ్యం కాదు.",
+  deleting: "{{count}} పత్రాలు తొలగించబడుతున్నాయి...",
+  deleteSuccess: "{{count}} పత్రాలు తొలగించబడ్డాయి",
+  deletePartial: "{{count}} పత్రాలు తొలగించబడ్డాయి ({{missing}} ఫైల్‌లు ఇప్పటికే లేవు)",
+  shareAsZip: "జిప్‌గా భాగస్వామ్యం చేయండి",
+  shareIndividually: "వ్యక్తిగతంగా భాగస్వామ్యం చేయండి",
+  saveAllDownloads: "అన్నింటినీ డౌన్‌లోడ్‌లలో సేవ్ చేయండి",
+  sharing: "{{total}} లో {{current}} భాగస్వామ్యం చేయబడుతోంది...",
+  moveTitle: "{{count}} పత్రాలను తరలించండి...",
+  moveConfirm: "{{count}} పత్రాలను {{member}} కి తరలించాలా?",
+  moveSuccess: "{{count}} పత్రాలు {{member}} కి తరలించబడ్డాయి",
+  savingProgress: "{{total}} లో {{current}} సేవ్ చేయబడుతోంది...",
+  saveSuccess: "{{count}} పత్రాలు Downloads/ParivarVault/ లో సేవ్ చేయబడ్డాయి",
+  openFolder: "ఫోల్డర్‌ను తెరవండి",
+  longPressHint: "ఎంచుకోవడానికి పత్రాన్ని ఎక్కువసేపు నొక్కండి"
+};
+
 const map = { en, hi, mr, ta, te };
+const bulkMap = { en: bulkEn, hi: bulkHi, mr: bulkMr, ta: bulkTa, te: bulkTe };
 
 Object.keys(map).forEach(lang => {
   const filePath = path + "/" + lang + ".json";
   if (fs.existsSync(filePath)) {
     const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     data.dashboard = map[lang];
+    data.bulk = bulkMap[lang];
     fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
     console.log("Updated " + lang + ".json");
   }

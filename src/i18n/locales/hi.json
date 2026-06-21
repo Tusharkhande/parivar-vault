@@ -309,5 +309,31 @@
     "moreCategories": "{{count}} और श्रेणियां",
     "selectMember": "सदस्य चुनें",
     "selectMemberSubtitle": "चुनें कि किसके लिए दस्तावेज़ जोड़ना है"
+  },
+  "bulk": {
+    "selected": "{{count}} चयनित",
+    "selectAll": "सभी का चयन करें",
+    "deselectAll": "सभी का चयन रद्द करें",
+    "cancel": "रद्द करें",
+    "delete": "हटाएं ({{count}})",
+    "share": "साझा करें",
+    "move": "स्थानांतरित करें",
+    "download": "डाउनलोड करें",
+    "deleteTitle": "क्या {{count}} दस्तावेज़ हटाएं?",
+    "deleteBody": "यह {{count}} दस्तावेज़ों और उनकी फ़ाइलों को स्थायी रूप से हटा देगा। इसे पूर्ववत नहीं किया जा सकता।",
+    "deleting": "{{count}} दस्तावेज़ हटाए जा रहे हैं...",
+    "deleteSuccess": "{{count}} दस्तावेज़ हटा दिए गए",
+    "deletePartial": "{{count}} दस्तावेज़ हटा दिए गए ({{missing}} फ़ाइलें पहले से ही गायब थीं)",
+    "shareAsZip": "ज़िप के रूप में साझा करें",
+    "shareIndividually": "अलग-अलग साझा करें",
+    "saveAllDownloads": "सभी को डाउनलोड में सहेजें",
+    "sharing": "{{total}} में से {{current}} साझा किए जा रहे हैं...",
+    "moveTitle": "{{count}} दस्तावेज़ों को स्थानांतरित करें...",
+    "moveConfirm": "क्या {{count}} दस्तावेज़ों को {{member}} में स्थानांतरित करें?",
+    "moveSuccess": "{{count}} दस्तावेज़ों को {{member}} में स्थानांतरित कर दिया गया",
+    "savingProgress": "{{total}} में से {{current}} सहेजे जा रहे हैं...",
+    "saveSuccess": "{{count}} दस्तावेज़ Downloads/ParivarVault/ में सहेजे गए",
+    "openFolder": "फ़ोल्डर खोलें",
+    "longPressHint": "चयन करने के लिए दस्तावेज़ पर देर तक दबाएं"
   }
 }

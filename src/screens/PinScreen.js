@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, Text, BackHandler, StatusBar } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Text, BackHandler, StatusBar, Image, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import Animated, {
@@ -157,18 +157,18 @@ const PinScreen = ({ isOverlay = false }) => {
   const DotIndicator = ({ index }) => {
     const animStyle = useAnimatedStyle(() => ({
       transform: [{ scale: 0.6 + dotScales[index].value * 0.4 }],
-      backgroundColor: dotScales[index].value > 0.5 ? COLORS.white : 'transparent',
-      borderColor: COLORS.white,
+      backgroundColor: dotScales[index].value > 0.5 ? COLORS.accent : 'transparent',
+      borderColor: dotScales[index].value > 0.5 ? COLORS.accent : COLORS.white,
     }));
     return <AnimatedView style={[styles.dot, animStyle]} />;
   };
 
   return (
-    <LinearGradient colors={GRADIENTS.indigoPurple} style={[styles.container, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
+    <LinearGradient colors={GRADIENTS.pin} style={[styles.container, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       <View style={styles.header}>
-        <Icon name="shield-lock-outline" size={48} color="rgba(255,255,255,0.9)" />
-        <Text style={[styles.appName, { fontFamily }]}>{t('home.title')}</Text>
+        <Image source={require('../assets/images/logo_icon.png')} style={{ width: 64, height: 64, marginBottom: 16 }} resizeMode="contain" />
+        <Text style={[styles.appName, { fontFamily }]}>ParivarVault</Text>
         <Text style={[styles.subtitle, { fontFamily }]}>
           {hasPin
             ? (isOverlay ? t('auth.welcomeBack') : t('auth.enterPin'))
@@ -195,25 +195,23 @@ const PinScreen = ({ isOverlay = false }) => {
 
       <View style={styles.keypad}>
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => (
-          <TouchableOpacity
+          <Pressable
             key={num}
-            style={styles.key}
-            activeOpacity={0.6}
+            style={({ pressed }) => [styles.key, pressed && { backgroundColor: COLORS.accent }]}
             onPress={() => handleKeyPress(num.toString())}
             disabled={lockTimeout > 0}
           >
             <Text style={[styles.keyText, { fontFamily }]}>{num}</Text>
-          </TouchableOpacity>
+          </Pressable>
         ))}
         <View style={styles.keyEmpty} />
-        <TouchableOpacity
-          style={styles.key}
-          activeOpacity={0.6}
+        <Pressable
+          style={({ pressed }) => [styles.key, pressed && { backgroundColor: COLORS.accent }]}
           onPress={() => handleKeyPress('0')}
           disabled={lockTimeout > 0}
         >
           <Text style={[styles.keyText, { fontFamily }]}>0</Text>
-        </TouchableOpacity>
+        </Pressable>
         <TouchableOpacity style={styles.keyDelete} onPress={handleDelete}>
           <Icon name="backspace-outline" size={24} color="rgba(255,255,255,0.8)" />
         </TouchableOpacity>

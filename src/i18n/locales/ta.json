@@ -309,5 +309,31 @@
     "moreCategories": "மேலும் {{count}} வகைகள்",
     "selectMember": "உறுப்பினரைத் தேர்ந்தெடுக்கவும்",
     "selectMemberSubtitle": "யாருக்காக ஆவணத்தைச் சேர்ப்பது என்பதைத் தேர்ந்தெடுக்கவும்"
+  },
+  "bulk": {
+    "selected": "{{count}} தேர்ந்தெடுக்கப்பட்டது",
+    "selectAll": "அனைத்தையும் தேர்ந்தெடு",
+    "deselectAll": "அனைத்தையும் தேர்வு நீக்கு",
+    "cancel": "ரத்துசெய்",
+    "delete": "நீக்கு ({{count}})",
+    "share": "பகிர்",
+    "move": "நகர்த்து",
+    "download": "பதிவிறக்கு",
+    "deleteTitle": "{{count}} ஆவணங்களை நீக்கவா?",
+    "deleteBody": "இது {{count}} ஆவணங்களையும் அவற்றின் கோப்புகளையும் நிரந்தரமாக நீக்கும். இதை செயல்தவிர்க்க முடியாது.",
+    "deleting": "{{count}} ஆவணங்கள் நீக்கப்படுகின்றன...",
+    "deleteSuccess": "{{count}} ஆவணங்கள் நீக்கப்பட்டன",
+    "deletePartial": "{{count}} ஆவணங்கள் நீக்கப்பட்டன ({{missing}} கோப்புகள் ஏற்கனவே காணவில்லை)",
+    "shareAsZip": "ஜிப் ஆக பகிர்",
+    "shareIndividually": "தனித்தனியாகப் பகிர்",
+    "saveAllDownloads": "அனைத்தையும் பதிவிறக்கங்களில் சேமி",
+    "sharing": "{{total}} இல் {{current}} பகிரப்படுகிறது...",
+    "moveTitle": "{{count}} ஆவணங்களை நகர்த்து...",
+    "moveConfirm": "{{count}} ஆவணங்களை {{member}} க்கு நகர்த்தவா?",
+    "moveSuccess": "{{count}} ஆவணங்கள் {{member}} க்கு நகர்த்தப்பட்டன",
+    "savingProgress": "{{total}} இல் {{current}} சேமிக்கப்படுகிறது...",
+    "saveSuccess": "{{count}} ஆவணங்கள் Downloads/ParivarVault/ இல் சேமிக்கப்பட்டன",
+    "openFolder": "கோப்புறையைத் திற",
+    "longPressHint": "தேர்ந்தெடுக்க ஆவணத்தை நீண்ட நேரம் அழுத்தவும்"
   }
 }

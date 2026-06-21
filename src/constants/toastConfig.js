@@ -19,7 +19,7 @@ export const toastConfig = {
   success: ({ text1, text2 }) => <BaseToast text1={text1} text2={text2} icon="check-circle" color={COLORS.success} />,
   error: ({ text1, text2 }) => <BaseToast text1={text1} text2={text2} icon="close-circle" color={COLORS.error} />,
   warning: ({ text1, text2 }) => <BaseToast text1={text1} text2={text2} icon="alert-circle" color={COLORS.warning} />,
-  info: ({ text1, text2 }) => <BaseToast text1={text1} text2={text2} icon="information" color={COLORS.indigo} />,
+  info: ({ text1, text2 }) => <BaseToast text1={text1} text2={text2} icon="information" color={COLORS.info} />,
 };
 
 const styles = StyleSheet.create({
