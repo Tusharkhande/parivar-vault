@@ -20,7 +20,15 @@
     "update": "నవీకరించు",
     "add": "జోడించు",
     "view": "చూడు",
-    "replace": "భర్తీ చేయి"
+    "replace": "భర్తీ చేయి",
+    "pleaseSelectDate": "దయచేసి ఒక తేదీని ఎంచుకోండి",
+    "deleting": "తొలగిస్తోంది...",
+    "success": "విజయం",
+    "sharing": "పంచుకుంటోంది...",
+    "preparing": "సిద్ధం చేస్తోంది...",
+    "error": "లోపం",
+    "saving": "సేవ్ చేస్తోంది...",
+    "enable": "ప్రారంభించండి"
   },
   "auth": {
     "enterPin": "మీ PIN నమోదు చేయండి",
@@ -35,7 +43,11 @@
     "usePin": "PIN ఉపయోగించు",
     "welcomeBack": "తిరిగి స్వాగతం",
     "biometricFailed": "బయోమెట్రిక్ ప్రమాణీకరణ విఫలమైంది",
-    "biometricNotAvailable": "బయోమెట్రిక్స్ అందుబాటులో లేదు"
+    "biometricNotAvailable": "బయోమెట్రిక్స్ అందుబాటులో లేదు",
+    "tooManyAttempts": "చాలా ప్రయత్నాలు",
+    "incorrectPin": "తప్పు PIN",
+    "attemptsRemaining": "{{count}} ప్రయత్నాలు మిగిలి ఉన్నాయి",
+    "lockedFor": "{{seconds}}s లాక్ చేయబడింది"
   },
   "onboarding": {
     "slide1Title": "ప్రతి పత్రాన్ని సురక్షితంగా ఉంచండి",
@@ -44,8 +56,9 @@
     "slide2Subtitle": "పాస్పోర్ట్ గడువు, బీమా పునరుద్ధరణ, RC మరియు మరిన్నింటికి సమయానికి రిమైండర్లు పొందండి",
     "slide3Title": "అత్యవసర పరిస్థితులకు సిద్ధంగా ఉండండి",
     "slide3Subtitle": "అత్యవసర పరిస్థితులలో ముఖ్యమైన పత్రాలను వెంటనే యాక్సెస్ చేయండి",
-    "getStarted": "ప్రారంభించండి 🔐",
-    "restoreBackup": "ఇప్పటికే బ్యాకప్ ఉందా? పునరుద్ధరించు"
+    "getStarted": "ప్రారంభించు 🔐",
+    "restoreBackup": "ఇప్పటికే బ్యాకప్ ఉందా? పునరుద్ధరించు",
+    "biometricPrompt": "యాప్‌ను అన్‌లాక్ చేయడానికి మీరు మీ వేలిముద్ర/ముఖాన్ని ఉపయోగించాలనుకుంటున్నారా?"
   },
   "home": {
     "title": "పరివార్ వాల్ట్",
@@ -84,8 +97,9 @@
     "updated": "{{name}} ప్రొఫైల్ నవీకరించబడింది",
     "deleted": "{{name}} తొలగించబడ్డారు",
     "changePhoto": "ఫోటో మార్చండి",
-    "tapToAddPhoto": "ఫోటోను జోడించడానికి నొక్కండి",
-    "updateConfirm": "ఈ సభ్యుని మార్పులను సేవ్ చేయాలా?"
+    "tapToAddPhoto": "ఫోటో జోడించడానికి నొక్కండి",
+    "updateConfirm": "ఈ సభ్యుని మార్పులను సేవ్ చేయాలా?",
+    "fillRequired": "దయచేసి అన్ని అవసరమైన ఫీల్డ్లను పూరించండి"
   },
   "documents": {
     "title": "పత్రాలు",
@@ -122,9 +136,12 @@
     "chooseType": "పత్రం రకాన్ని ఎంచుకోండి",
     "documentDetails": "పత్రం వివరాలు",
     "emergencyDoc": "అత్యవసర పత్రం",
-    "emergencyDocSubtitle": "అన్‌లాక్ లేకుండానే అందుబాటులో ఉంచండి",
-    "replaceFile": "ఫైల్‌ను మార్చండి",
-    "updateConfirm": "ఈ పత్రం మార్పులను సేవ్ చేయాలా?"
+    "emergencyDocSubtitle": "అన్లాక్ లేకుండా అందుబాటులో ఉంచండి",
+    "replaceFile": "ఫైల్ను భర్తీ చేయండి",
+    "updateConfirm": "ఈ పత్రం మార్పులను సేవ్ చేయాలా?",
+    "notFound": "పత్రం కనుగొనబడలేదు",
+    "expiresOn": "{{date}} న ముగుస్తుంది",
+    "deleteConfirm": "మీరు ఖచ్చితంగా ఈ పత్రాన్ని తొలగించాలనుకుంటున్నారా?"
   },
   "reminders": {
     "title": "రిమైండర్లు",
@@ -158,7 +175,10 @@
     "savedToDownloads": "Downloads/ParivarVault/ లో సేవ్ అయింది",
     "copiedToClipboard": "క్లిప్బోర్డ్కి కాపీ అయింది",
     "lastShared": "చివరిగా {{time}} లో {{app}} ద్వారా పంచుకున్నారు",
-    "whatsappNotInstalled": "WhatsApp ఇన్స్టాల్ కాలేదు"
+    "whatsappNotInstalled": "WhatsApp ఇన్స్టాల్ కాలేదు",
+    "today": "ఈరోజు",
+    "yesterday": "నిన్న",
+    "daysAgo": "{{count}} రోజుల క్రితం"
   },
   "settings": {
     "title": "సెట్టింగ్స్",
@@ -224,7 +244,11 @@
     "pinLocked": "యాప్ లాక్ అయింది. {{seconds}} సెకన్లలో మళ్ళీ ప్రయత్నించండి",
     "biometricSuccess": "ప్రమాణీకరణ విజయవంతమైంది",
     "settingSaved": "సెట్టింగ్ సేవ్ అయింది",
-    "languageUpdated": "భాష నవీకరించబడింది"
+    "languageUpdated": "భాష నవీకరించబడింది",
+    "authFailed": "ధృవీకరణ విఫలమైంది",
+    "usePin": "దయచేసి మీ PIN ను ఉపయోగించండి",
+    "pinMismatch": "PIN లు సరిపోలలేదు",
+    "error": "లోపం"
   },
   "search": {
     "title": "శోధన",
@@ -308,7 +332,8 @@
     "backupCreated": "బ్యాకప్ విజయవంతంగా సృష్టించబడింది",
     "moreCategories": "మరిన్ని {{count}} వర్గాలు",
     "selectMember": "సభ్యుడిని ఎంచుకోండి",
-    "selectMemberSubtitle": "ఎవరి కోసం పత్రాన్ని జోడించాలో ఎంచుకోండి"
+    "selectMemberSubtitle": "ఎవరి కోసం పత్రాన్ని జోడించాలో ఎంచుకోండి",
+    "backupRestored": "బ్యాకప్ పునరుద్ధరించబడింది"
   },
   "bulk": {
     "selected": "{{count}} ఎంచుకోబడింది",

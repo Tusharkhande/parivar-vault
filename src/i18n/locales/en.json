@@ -20,7 +20,15 @@
     "update": "Update",
     "add": "Add",
     "view": "View",
-    "replace": "Replace"
+    "replace": "Replace",
+    "pleaseSelectDate": "Please select a date",
+    "deleting": "Deleting...",
+    "success": "Success",
+    "sharing": "Sharing...",
+    "preparing": "Preparing...",
+    "error": "Error",
+    "saving": "Saving...",
+    "enable": "Enable"
   },
   "auth": {
     "enterPin": "Enter your PIN",
@@ -35,7 +43,11 @@
     "usePin": "Use PIN instead",
     "welcomeBack": "Welcome Back",
     "biometricFailed": "Biometric authentication failed",
-    "biometricNotAvailable": "Biometrics not available"
+    "biometricNotAvailable": "Biometrics not available",
+    "tooManyAttempts": "Too many attempts",
+    "incorrectPin": "Incorrect PIN",
+    "attemptsRemaining": "{{count}} attempts remaining",
+    "lockedFor": "Locked for {{seconds}}s"
   },
   "onboarding": {
     "slide1Title": "Keep Every Document Safe",
@@ -45,7 +57,8 @@
     "slide3Title": "Ready for Emergencies",
     "slide3Subtitle": "Access critical documents instantly even in urgent situations",
     "getStarted": "Get Started 🔐",
-    "restoreBackup": "Already have a backup? Restore"
+    "restoreBackup": "Already have a backup? Restore",
+    "biometricPrompt": "Would you like to use your fingerprint/face to unlock the app?"
   },
   "home": {
     "title": "ParivarVault",
@@ -85,7 +98,8 @@
     "deleted": "{{name}} has been removed",
     "changePhoto": "Change Photo",
     "tapToAddPhoto": "Tap to add photo",
-    "updateConfirm": "Save changes to this member?"
+    "updateConfirm": "Save changes to this member?",
+    "fillRequired": "Please fill all required fields"
   },
   "documents": {
     "title": "Documents",
@@ -124,7 +138,10 @@
     "emergencyDoc": "Emergency Document",
     "emergencyDocSubtitle": "Make available without unlock",
     "replaceFile": "Replace File",
-    "updateConfirm": "Save changes to this document?"
+    "updateConfirm": "Save changes to this document?",
+    "notFound": "Document not found",
+    "expiresOn": "Expires on {{date}}",
+    "deleteConfirm": "Are you sure you want to delete this document?"
   },
   "reminders": {
     "title": "Reminders",
@@ -158,7 +175,10 @@
     "savedToDownloads": "Saved to Downloads/ParivarVault/",
     "copiedToClipboard": "Copied to clipboard",
     "lastShared": "Last shared {{time}} via {{app}}",
-    "whatsappNotInstalled": "WhatsApp is not installed"
+    "whatsappNotInstalled": "WhatsApp is not installed",
+    "today": "today",
+    "yesterday": "yesterday",
+    "daysAgo": "{{count}} days ago"
   },
   "settings": {
     "title": "Settings",
@@ -224,7 +244,11 @@
     "pinLocked": "App locked. Try again in {{seconds}}s",
     "biometricSuccess": "Authenticated successfully",
     "settingSaved": "Setting saved",
-    "languageUpdated": "Language updated"
+    "languageUpdated": "Language updated",
+    "authFailed": "Authentication Failed",
+    "usePin": "Please use your PIN to unlock",
+    "pinMismatch": "PINs do not match",
+    "error": "Error"
   },
   "search": {
     "title": "Search",
@@ -308,7 +332,8 @@
     "backupCreated": "Backup created successfully",
     "moreCategories": "{{count}} more categories",
     "selectMember": "Select Member",
-    "selectMemberSubtitle": "Choose who to add the document for"
+    "selectMemberSubtitle": "Choose who to add the document for",
+    "backupRestored": "Backup Restored"
   },
   "bulk": {
     "selected": "{{count}} selected",

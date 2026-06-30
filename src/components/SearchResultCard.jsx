@@ -7,7 +7,7 @@ import { getCategoryTransKey } from '../constants/templates';
 import HighlightText from './HighlightText';
 
 const SearchResultCard = ({ type, item, query, onPress, onLongPress, members, isSelectionMode, isSelected, onToggleSelect }) => {
-  const { t } = require('react-i18next').useTranslation();
+  const { t } = useTranslation();
   
   if (type === 'member') {
     const relColor = RELATION_COLORS[item.relation] || COLORS.textSecondary;

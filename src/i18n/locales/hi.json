@@ -20,7 +20,15 @@
     "update": "अपडेट करें",
     "add": "जोड़ें",
     "view": "देखें",
-    "replace": "बदलें"
+    "replace": "बदलें",
+    "pleaseSelectDate": "कृपया एक तिथि चुनें",
+    "deleting": "हटाया जा रहा है...",
+    "success": "सफलता",
+    "sharing": "साझा किया जा रहा है...",
+    "preparing": "तैयार किया जा रहा है...",
+    "error": "त्रुटि",
+    "saving": "सहेजा जा रहा है...",
+    "enable": "सक्षम करें"
   },
   "auth": {
     "enterPin": "अपना PIN डालें",
@@ -35,7 +43,11 @@
     "usePin": "PIN उपयोग करें",
     "welcomeBack": "वापस स्वागत है",
     "biometricFailed": "बायोमेट्रिक प्रमाणीकरण विफल",
-    "biometricNotAvailable": "बायोमेट्रिक्स उपलब्ध नहीं"
+    "biometricNotAvailable": "बायोमेट्रिक्स उपलब्ध नहीं हैं",
+    "tooManyAttempts": "बहुत सारे प्रयास",
+    "incorrectPin": "गलत PIN",
+    "attemptsRemaining": "{{count}} प्रयास शेष",
+    "lockedFor": "{{seconds}}s के लिए लॉक किया गया"
   },
   "onboarding": {
     "slide1Title": "हर दस्तावेज़ सुरक्षित रखें",
@@ -45,7 +57,8 @@
     "slide3Title": "आपातकाल के लिए तैयार",
     "slide3Subtitle": "आपातकालीन स्थितियों में तुरंत महत्वपूर्ण दस्तावेज़ एक्सेस करें",
     "getStarted": "शुरू करें 🔐",
-    "restoreBackup": "पहले से बैकअप है? पुनर्स्थापित करें"
+    "restoreBackup": "क्या आपके पास पहले से बैकअप है? पुनर्स्थापित करें",
+    "biometricPrompt": "क्या आप ऐप अनलॉक करने के लिए अपने फ़िंगरप्रिंट/चेहरे का उपयोग करना चाहेंगे?"
   },
   "home": {
     "title": "पारिवार वॉल्ट",
@@ -84,8 +97,9 @@
     "updated": "{{name}} की प्रोफ़ाइल अपडेट हुई",
     "deleted": "{{name}} को हटा दिया गया",
     "changePhoto": "फ़ोटो बदलें",
-    "tapToAddPhoto": "फ़ोटो जोड़ने के लिए टैप करें",
-    "updateConfirm": "क्या आप इस सदस्य में बदलाव सहेजना चाहते हैं?"
+    "tapToAddPhoto": "फोटो जोड़ने के लिए टैप करें",
+    "updateConfirm": "क्या इस सदस्य के बदलाव सहेजना चाहते हैं?",
+    "fillRequired": "कृपया सभी आवश्यक फ़ील्ड भरें"
   },
   "documents": {
     "title": "दस्तावेज़",
@@ -122,9 +136,12 @@
     "chooseType": "दस्तावेज़ का प्रकार चुनें",
     "documentDetails": "दस्तावेज़ का विवरण",
     "emergencyDoc": "आपातकालीन दस्तावेज़",
-    "emergencyDocSubtitle": "अनलॉक के बिना उपलब्ध कराएं",
+    "emergencyDocSubtitle": "अनलॉक किए बिना उपलब्ध कराएं",
     "replaceFile": "फ़ाइल बदलें",
-    "updateConfirm": "क्या आप इस दस्तावेज़ में बदलाव सहेजना चाहते हैं?"
+    "updateConfirm": "क्या इस दस्तावेज़ के बदलाव सहेजना चाहते हैं?",
+    "notFound": "दस्तावेज़ नहीं मिला",
+    "expiresOn": "{{date}} को समाप्त होता है",
+    "deleteConfirm": "क्या आप वाकई इस दस्तावेज़ को हटाना चाहते हैं?"
   },
   "reminders": {
     "title": "अनुस्मारक",
@@ -158,7 +175,10 @@
     "savedToDownloads": "Downloads/ParivarVault/ में सहेजा गया",
     "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया",
     "lastShared": "आखिरी बार {{time}} को {{app}} से साझा किया",
-    "whatsappNotInstalled": "WhatsApp इंस्टॉल नहीं है"
+    "whatsappNotInstalled": "WhatsApp इंस्टॉल नहीं है",
+    "today": "आज",
+    "yesterday": "कल",
+    "daysAgo": "{{count}} दिन पहले"
   },
   "settings": {
     "title": "सेटिंग्स",
@@ -224,7 +244,11 @@
     "pinLocked": "ऐप लॉक। {{seconds}} सेकंड में पुनः प्रयास करें",
     "biometricSuccess": "प्रमाणीकरण सफल",
     "settingSaved": "सेटिंग सहेजी गई",
-    "languageUpdated": "भाषा अपडेट की गई"
+    "languageUpdated": "भाषा अपडेट की गई",
+    "authFailed": "प्रमाणीकरण विफल",
+    "usePin": "कृपया अपना PIN उपयोग करें",
+    "pinMismatch": "PIN मेल नहीं खाते",
+    "error": "त्रुटि"
   },
   "search": {
     "title": "खोजें",
@@ -308,7 +332,8 @@
     "backupCreated": "बैकअप सफलतापूर्वक बनाया गया",
     "moreCategories": "{{count}} और श्रेणियां",
     "selectMember": "सदस्य चुनें",
-    "selectMemberSubtitle": "चुनें कि किसके लिए दस्तावेज़ जोड़ना है"
+    "selectMemberSubtitle": "चुनें कि किसके लिए दस्तावेज़ जोड़ना है",
+    "backupRestored": "बैकअप रीस्टोर किया गया"
   },
   "bulk": {
     "selected": "{{count}} चयनित",

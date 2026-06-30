@@ -72,7 +72,7 @@ const DocumentFormScreen = ({ route, navigation }) => {
       if (isErrorWithCode(err) && err.code === errorCodes.OPERATION_CANCELED) {
         // user cancelled
       } else {
-        console.error(err);
+        if (__DEV__) console.error(err);
       }
     } finally {
       resumeLock();
@@ -120,7 +120,7 @@ const DocumentFormScreen = ({ route, navigation }) => {
         if (!name) setName('Scanned Document');
       }
     } catch (err) {
-      console.error(err);
+      if (__DEV__) console.error(err);
       showError('Scanner Failed', 'Could not capture document');
       setLoading(false);
     } finally {
@@ -186,7 +186,7 @@ const DocumentFormScreen = ({ route, navigation }) => {
       showSuccess(editMode ? t('documents.updated', 'Document updated successfully') : t('documents.saved', 'Document saved successfully'));
       navigation.goBack();
     } catch (err) {
-      console.error(err);
+      if (__DEV__) console.error(err);
       showError(t('toast.error'));
     } finally {
       setLoading(false);

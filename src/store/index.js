@@ -150,6 +150,19 @@ export const AppProvider = ({ children }) => {
     storage.set('hasOnboarded', true);
   };
 
+  const resetApp = () => {
+    storage.clearAll();
+    setMembers([]);
+    setDocuments([]);
+    setHasPin(false);
+    setIsUnlocked(false);
+    setIsBiometricEnabled(false);
+    setIsEmergencyMode(false);
+    setEmergencyPin(null);
+    setLockTimeout('immediate');
+    setHasOnboarded(false);
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -176,6 +189,7 @@ export const AppProvider = ({ children }) => {
         setLanguageValue,
         hasOnboarded,
         completeOnboarding,
+        resetApp,
       }}>
       {children}
     </AppContext.Provider>

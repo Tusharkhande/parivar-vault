@@ -120,7 +120,7 @@ const MemberFormScreen = ({ route, navigation }) => {
       showSuccess(editMode ? t('toast.settingSaved') : t('member.added', { name }));
       navigation.goBack();
     } catch (err) {
-      console.error('Failed to save member:', err);
+      if (__DEV__) console.error('Failed to save member:', err);
       showError(t('toast.error'));
     } finally {
       setLoading(false);

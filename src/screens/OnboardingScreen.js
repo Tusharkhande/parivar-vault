@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, Dimensions, TouchableOpacity, ScrollView, StatusBar, Image } from 'react-native';
+import { View, Text, StyleSheet, Dimensions, TouchableOpacity, ScrollView, StatusBar, Image, Modal, TextInput, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   useSharedValue,
@@ -13,10 +13,13 @@ import Animated, {
 import LottieView from 'lottie-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useAppContext } from '../store';
-import { COLORS, GRADIENTS } from '../constants/theme';
+import { COLORS, GRADIENTS, SHADOWS, RADIUS } from '../constants/theme';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
+import { pick } from '@react-native-documents/picker';
+import { restoreBackup } from '../utils/backup';
+import { showSuccess, showError } from '../utils/toast';
 
 const { width, height } = Dimensions.get('window');
 
@@ -24,7 +27,14 @@ const OnboardingScreen = () => {
   const scrollX = useSharedValue(0);
   const scrollRef = useRef(null);
   const navigation = useNavigation();
-  const { completeOnboarding } = useAppContext();
+  const { completeOnboarding, saveMembers, saveDocuments } = useAppContext();
+  
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [loadingMessage, setLoadingMessage] = useState('');
+  const [backupModal, setBackupModal] = useState(false);
+  const [backupPwd, setBackupPwd] = useState('');
+  const [selectedFile, setSelectedFile] = useState(null);
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   const insets = useSafeAreaInsets();
@@ -68,12 +78,53 @@ const OnboardingScreen = () => {
     // Navigation will auto-switch RootNavigator state
   };
 
-  const handleRestore = () => {
-    completeOnboarding();
-    // Use timeout to allow context switch, then navigate
-    setTimeout(() => {
-      navigation.navigate('Main', { screen: 'Settings' }); 
-    }, 100);
+  const handleRestore = async () => {
+    try {
+      const res = await pick({
+        mode: 'import',
+        allowMultiSelection: false,
+        copyTo: 'cachesDirectory',
+      });
+      setSelectedFile(res[0]);
+      setBackupModal(true);
+    } catch (e) {
+      if (e.message !== 'User canceled document picker') {
+        showError(t('common.error', 'Error'), t('backup.restoreFailed', 'Failed to read file'));
+      }
+    }
+  };
+
+  const executeRestore = async () => {
+    if (!backupPwd) { showError(t('common.error', 'Error'), t('backup.wrongPassword')); return; }
+    try {
+      setBackupModal(false);
+      setLoadingProgress(0);
+      setLoadingMessage(t('backup.restoreStarted', 'Starting restore...'));
+      setIsProcessing(true);
+      
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      const filePath = selectedFile.fileCopyUri ? selectedFile.fileCopyUri.replace('file://', '') : selectedFile.uri;
+      const restoredData = await restoreBackup(filePath, backupPwd, (progress, message) => {
+        setLoadingProgress(progress);
+        setLoadingMessage(t(`backup.progress.${message}`, message));
+      });
+      
+      if (restoredData) {
+        if (restoredData.members) saveMembers(restoredData.members);
+        if (restoredData.documents) saveDocuments(restoredData.documents);
+      }
+      
+      showSuccess(t('backup.restoreSuccess'));
+      completeOnboarding();
+    } catch (e) {
+      setIsProcessing(false);
+      if (e.message?.includes('password') || e.message?.includes('corrupted')) {
+        showError(t('common.error', 'Error'), t('backup.wrongPassword'));
+      } else {
+        showError(t('common.error', 'Error'), t('backup.restoreFailed'));
+      }
+    }
   };
 
   const bgStyle = useAnimatedStyle(() => {
@@ -187,6 +238,41 @@ const OnboardingScreen = () => {
           );
         })}
       </Animated.ScrollView>
+
+      {/* Backup Password Modal */}
+      <Modal visible={backupModal} transparent animationType="fade">
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, SHADOWS.lg]}>
+            <Text style={[styles.modalTitle, { fontFamily }]}>{t('backup.restoreTitle', 'Restore Backup')}</Text>
+            <Text style={[styles.modalSub, { fontFamily }]}>{t('backup.restorePassword', 'Enter Backup Password')}</Text>
+            <TextInput
+              style={[styles.modalInput, { fontFamily }]}
+              secureTextEntry
+              value={backupPwd}
+              onChangeText={setBackupPwd}
+              placeholder="Password"
+              placeholderTextColor={COLORS.textMuted}
+            />
+            <View style={styles.modalBtns}>
+              <TouchableOpacity style={styles.modalBtnSecondary} onPress={() => setBackupModal(false)}>
+                <Text style={[styles.modalBtnSecondaryText, { fontFamily }]}>{t('common.cancel')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.modalBtnPrimary} onPress={executeRestore}>
+                <Text style={[styles.modalBtnPrimaryText, { fontFamily }]}>{t('common.confirm')}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Loading Overlay */}
+      <Modal transparent visible={isProcessing} animationType="none">
+        <View style={styles.loadingOverlay}>
+          <ActivityIndicator size="large" color={COLORS.primary} style={{ transform: [{ scale: 1.5 }] }} />
+          <Text style={[styles.loadingText, { fontFamily }]}>{loadingMessage}</Text>
+          <Text style={{ fontFamily, color: COLORS.white, marginTop: 8, fontSize: 13, opacity: 0.8 }}>{loadingProgress}%</Text>
+        </View>
+      </Modal>
     </Animated.View>
   );
 };
@@ -306,6 +392,29 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     textDecorationLine: 'underline',
+  },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: 24 },
+  modalContent: { backgroundColor: COLORS.white, borderRadius: RADIUS.xl, padding: 24, width: '100%' },
+  modalTitle: { fontSize: 18, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 8 },
+  modalSub: { fontSize: 14, color: COLORS.textSecondary, marginBottom: 20 },
+  modalInput: { borderWidth: 1, borderColor: COLORS.border, borderRadius: RADIUS.md, paddingHorizontal: 16, paddingVertical: 12, fontSize: 16, color: COLORS.textPrimary, marginBottom: 24 },
+  modalBtns: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
+  modalBtnSecondary: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: RADIUS.md },
+  modalBtnSecondaryText: { fontSize: 14, fontWeight: '600', color: COLORS.textSecondary },
+  modalBtnPrimary: { backgroundColor: COLORS.primary, paddingHorizontal: 20, paddingVertical: 10, borderRadius: RADIUS.md },
+  modalBtnPrimaryText: { fontSize: 14, fontWeight: '600', color: COLORS.white },
+  loadingOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 24,
+    fontSize: 15,
+    color: COLORS.white,
+    fontWeight: '600',
+    letterSpacing: 0.5,
   },
 });
 

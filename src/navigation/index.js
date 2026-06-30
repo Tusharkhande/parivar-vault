@@ -105,7 +105,7 @@ const MainTabNavigator = () => {
       })}
     >
       <Tab.Screen name="HomeTab" component={HomeStackNavigator} options={{ title: t('home.title') }} />
-      <Tab.Screen name="Search" component={SearchScreen} />
+      <Tab.Screen name="Search" component={SearchScreen} options={{ unmountOnBlur: true }} />
       <Tab.Screen name="Vault" component={VaultScreen} />
       <Tab.Screen name="Reminders" component={RemindersScreen} />
       <Tab.Screen name="Settings" component={SettingsScreen} />

@@ -26,7 +26,7 @@ export const calculateTotalStorage = async () => {
     }
     return { bytes: totalBytes, formatted: formatBytes(totalBytes) };
   } catch (err) {
-    console.error('Error calculating total storage:', err);
+    if (__DEV__) console.error('Error calculating total storage:', err);
     return { bytes: 0, formatted: '0 B' };
   }
 };
@@ -95,7 +95,7 @@ export const getStorageBreakdown = async (members, documents) => {
 
     return result;
   } catch (err) {
-    console.error('Error getting breakdown:', err);
+    if (__DEV__) console.error('Error getting breakdown:', err);
     return { membersList: [], categoriesList: [], totalBytes: 0, formattedTotal: '0 B' };
   }
 };

@@ -6,7 +6,7 @@ import { useAppContext } from '../store';
 import { useSelectionModeContext, useSelectionStateContext } from '../context/SelectionContext';
 import { showInfo, showError, showSuccess } from '../utils/toast';
 import { useTranslation } from 'react-i18next';
-import { handleDirectShare } from '../utils/shareUtils';
+import { handleDirectShare, logShareEvent } from '../utils/shareUtils';
 import { deleteFile } from '../utils/fs';
 
 export const useBulkActions = () => {
@@ -62,7 +62,7 @@ export const useBulkActions = () => {
             deletedFiles++;
           }
         } catch (e) {
-          console.error('Failed to delete file:', e);
+          if (__DEV__) console.error('Failed to delete file:', e);
         }
       }
       setProgress(prev => ({ ...prev, current: i + 1 }));
@@ -129,9 +129,14 @@ export const useBulkActions = () => {
             urls,
             title: `Sharing ${count} documents`
           });
+          
+          docsToShare.forEach(doc => {
+            const memberName = members.find(m => m.id === doc.memberId)?.name || 'Unknown';
+            logShareEvent(doc, 'Native', memberName);
+          });
         } catch (e) {
           if (e.message !== 'User did not share') {
-            console.error('Bulk share error', e);
+            if (__DEV__) console.error('Bulk share error', e);
           }
         } finally {
           exitSelectionMode();
@@ -139,7 +144,7 @@ export const useBulkActions = () => {
       }, 300);
       
     } catch (e) {
-      console.error(e);
+      if (__DEV__) console.error(e);
       hideProgress();
     }
   };
@@ -195,9 +200,14 @@ export const useBulkActions = () => {
             type: 'application/zip',
             title: 'Share ZIP Archive'
           });
+          
+          docsToShare.forEach(doc => {
+            const memberName = members.find(m => m.id === doc.memberId)?.name || 'Unknown';
+            logShareEvent(doc, 'ZIP', memberName);
+          });
         } catch (e) {
           if (e.message !== 'User did not share') {
-            console.error('ZIP share error', e);
+            if (__DEV__) console.error('ZIP share error', e);
           }
         } finally {
           exitSelectionMode();
@@ -205,7 +215,7 @@ export const useBulkActions = () => {
       }, 300);
       
     } catch (error) {
-      console.error('ZIP error', error);
+      if (__DEV__) console.error('ZIP error', error);
       showError(t('common.error', 'An error occurred'));
       hideProgress();
     }
@@ -274,7 +284,7 @@ export const useBulkActions = () => {
       });
       
     } catch (error) {
-      console.error('Download error', error);
+      if (__DEV__) console.error('Download error', error);
       showError(t('common.error', 'An error occurred'));
       hideProgress();
     }

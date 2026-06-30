@@ -154,6 +154,6 @@ export const logActivity = (type, params = {}) => {
     const updated = [newEntry, ...current].slice(0, 50);
     storage.set('activityLog', JSON.stringify(updated));
   } catch (e) {
-    console.warn('Failed to log activity', e);
+    if (__DEV__) console.warn('Failed to log activity', e);
   }
 };

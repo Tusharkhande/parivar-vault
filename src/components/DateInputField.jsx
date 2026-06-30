@@ -189,7 +189,7 @@ const DateInputField = ({ mode, value, onChange, label, required, error }) => {
           </TouchableOpacity>
         ) : (
           <TouchableOpacity style={styles.iconRight} onPress={openCalendar} hitSlop={{top:10, bottom:10, left:10, right:10}}>
-            <Icon name="calendar-grid" size={20} color={COLORS.primary} />
+            <Icon name="calendar-month" size={20} color={COLORS.primary} />
           </TouchableOpacity>
         )}
       </View>

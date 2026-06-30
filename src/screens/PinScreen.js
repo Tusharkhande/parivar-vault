@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, StyleSheet, TouchableOpacity, Text, BackHandler, StatusBar, Image, Pressable } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, Text, BackHandler, StatusBar, Image, Pressable, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import Animated, {
@@ -16,11 +16,12 @@ import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { COLORS, GRADIENTS } from '../constants/theme';
 import { showSuccess, showError, showWarning } from '../utils/toast';
+import ConfirmModal from '../components/ConfirmModal';
 
 const AnimatedView = Animated.createAnimatedComponent(View);
 
 const PinScreen = ({ isOverlay = false }) => {
-  const { hasPin, savePin, verifyPin, isBiometricEnabled, unlockApp } = useAppContext();
+  const { hasPin, savePin, verifyPin, isBiometricEnabled, unlockApp, toggleBiometric } = useAppContext();
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   const insets = useSafeAreaInsets();
@@ -29,6 +30,7 @@ const PinScreen = ({ isOverlay = false }) => {
   const [confirmPin, setConfirmPin] = useState('');
   const [lockTimeout, setLockTimeout] = useState(0);
   const [step, setStep] = useState(hasPin ? 'enter' : 'setup_1');
+  const [showBiometricModal, setShowBiometricModal] = useState(false);
 
   // Animations
   const shakeX = useSharedValue(0);
@@ -120,8 +122,23 @@ const PinScreen = ({ isOverlay = false }) => {
       setTimeout(() => setStep('setup_2'), 300);
     } else if (step === 'setup_2' && confirmPin.length === 4) {
       if (pin === confirmPin) {
-        showSuccess(hasPin ? t('toast.settingSaved') : t('toast.settingSaved'));
-        savePin(pin);
+        if (!hasPin) {
+          const rnBiometrics = new ReactNativeBiometrics();
+          rnBiometrics.isSensorAvailable().then(({ available, biometryType }) => {
+            if (available && biometryType) {
+              setShowBiometricModal(true);
+            } else {
+              showSuccess(t('toast.settingSaved'));
+              savePin(pin);
+            }
+          }).catch(() => {
+            showSuccess(t('toast.settingSaved'));
+            savePin(pin);
+          });
+        } else {
+          showSuccess(t('toast.settingSaved'));
+          savePin(pin);
+        }
       } else {
         showError(t('toast.pinMismatch'));
         triggerShake();
@@ -216,6 +233,25 @@ const PinScreen = ({ isOverlay = false }) => {
           <Icon name="backspace-outline" size={24} color="rgba(255,255,255,0.8)" />
         </TouchableOpacity>
       </View>
+
+      <ConfirmModal 
+        visible={showBiometricModal}
+        title={t('settings.enableBiometric', 'Enable Biometrics')}
+        message={t('onboarding.biometricPrompt', 'Would you like to use your fingerprint/face to unlock the app?')}
+        confirmText={t('common.enable', 'Enable')}
+        cancelText={t('common.skip', 'Skip')}
+        onConfirm={() => {
+          setShowBiometricModal(false);
+          toggleBiometric(true);
+          showSuccess(t('toast.settingSaved'));
+          savePin(pin);
+        }}
+        onCancel={() => {
+          setShowBiometricModal(false);
+          showSuccess(t('toast.settingSaved'));
+          savePin(pin);
+        }}
+      />
     </LinearGradient>
   );
 };

@@ -141,17 +141,16 @@ const SearchScreen = ({ route, navigation }) => {
     setHasSearched(true);
 
     try {
-      // Small timeout to allow UI update to show loader
-      await new Promise(resolve => setTimeout(resolve, 50));
       const res = await performSearch(searchQuery, members, documents, currentFilters, t);
+      
       setResults(res);
+      setIsSearching(false);
       
       if (res.members.length > 0 || res.documents.length > 0) {
         saveRecentSearch(searchQuery);
       }
     } catch (e) {
-      console.error(e);
-    } finally {
+      if (__DEV__) console.error(e);
       setIsSearching(false);
     }
   }, [members, documents, t]);
@@ -287,7 +286,7 @@ const SearchScreen = ({ route, navigation }) => {
         
         {/* EMPTY STATE */}
         {!hasSearched && query.trim() === '' && activeFilterCount === 0 && (
-          <Animated.View entering={FadeIn} exiting={FadeOut}>
+          <View>
             
             {/* RECENT SEARCHES */}
             {recentSearches.length > 0 && (
@@ -334,7 +333,7 @@ const SearchScreen = ({ route, navigation }) => {
                 </TouchableOpacity>
               </View>
             </View>
-          </Animated.View>
+          </View>
         )}
 
         {/* SUGGESTIONS */}
@@ -359,7 +358,7 @@ const SearchScreen = ({ route, navigation }) => {
 
         {/* RESULTS STATE */}
         {hasSearched && !isSearching && (
-          <Animated.View entering={FadeIn}>
+          <View>
             <View style={styles.resultsHeader}>
               <Text style={[styles.resultsCountText, { fontFamily }]}>
                 {t('search.results', { count: results.members.length + results.documents.length, query })}
@@ -377,7 +376,7 @@ const SearchScreen = ({ route, navigation }) => {
 
             {/* MEMBERS SECTION */}
             {results.members.length > 0 && (
-              <Animated.View entering={SlideInUp.delay(50)}>
+              <View>
                 <Text style={[styles.sectionTitle, { fontFamily, marginTop: 16 }]}>
                   {t('search.members', { count: results.members.length })}
                 </Text>
@@ -390,12 +389,12 @@ const SearchScreen = ({ route, navigation }) => {
                     onPress={() => navigation.navigate('MemberDetail', { memberId: member.id })}
                   />
                 ))}
-              </Animated.View>
+              </View>
             )}
 
             {/* EXPIRING SOON SECTION */}
             {expiringDocs.length > 0 && (
-              <Animated.View entering={SlideInUp.delay(100)}>
+              <View>
                 <Text style={[styles.sectionTitle, { fontFamily, color: COLORS.warning, marginTop: 16 }]}>
                   {t('search.expiringSoon', { count: expiringDocs.length })}
                 </Text>
@@ -413,12 +412,12 @@ const SearchScreen = ({ route, navigation }) => {
                     onLongPress={() => enterSelectionMode(doc.id)}
                   />
                 ))}
-              </Animated.View>
+              </View>
             )}
 
             {/* DOCUMENTS SECTION */}
             {regularDocs.length > 0 && (
-              <Animated.View entering={SlideInUp.delay(150)}>
+              <View>
                 <Text style={[styles.sectionTitle, { fontFamily, marginTop: 16 }]}>
                   {t('search.documents', { count: regularDocs.length })}
                 </Text>
@@ -436,11 +435,11 @@ const SearchScreen = ({ route, navigation }) => {
                     onLongPress={() => enterSelectionMode(doc.id)}
                   />
                 ))}
-              </Animated.View>
+              </View>
             )}
 
             <View style={{ height: 100 }} />
-          </Animated.View>
+          </View>
         )}
 
       </ScrollView>

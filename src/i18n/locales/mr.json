@@ -20,7 +20,15 @@
     "update": "अपडेट करा",
     "add": "जोडा",
     "view": "पहा",
-    "replace": "बदला"
+    "replace": "बदला",
+    "pleaseSelectDate": "कृपया एक तारीख निवडा",
+    "deleting": "हटवले जात आहे...",
+    "success": "यश",
+    "sharing": "शेअर केले जात आहे...",
+    "preparing": "तयार करत आहे...",
+    "error": "त्रुटी",
+    "saving": "जतन करत आहे...",
+    "enable": "सक्षम करा"
   },
   "auth": {
     "enterPin": "तुमचा PIN टाका",
@@ -35,7 +43,11 @@
     "usePin": "PIN वापरा",
     "welcomeBack": "पुन्हा स्वागत आहे",
     "biometricFailed": "बायोमेट्रिक प्रमाणीकरण अयशस्वी",
-    "biometricNotAvailable": "बायोमेट्रिक्स उपलब्ध नाही"
+    "biometricNotAvailable": "बायोमेट्रिक्स उपलब्ध नाही",
+    "tooManyAttempts": "खूप प्रयत्न केले",
+    "incorrectPin": "चुकीचा PIN",
+    "attemptsRemaining": "{{count}} प्रयत्न शिल्लक",
+    "lockedFor": "{{seconds}}s साठी लॉक केले"
   },
   "onboarding": {
     "slide1Title": "प्रत्येक दस्तऐवज सुरक्षित ठेवा",
@@ -45,7 +57,8 @@
     "slide3Title": "आणीबाणीसाठी तयार",
     "slide3Subtitle": "आणीबाणीच्या परिस्थितीत महत्त्वाच्या कागदपत्रांपर्यंत त्वरित प्रवेश करा",
     "getStarted": "सुरू करा 🔐",
-    "restoreBackup": "आधीच बॅकअप आहे? पुनर्संचयित करा"
+    "restoreBackup": "आधीच बॅकअप आहे? पुनर्संचयित करा",
+    "biometricPrompt": "अॅप अनलॉक करण्यासाठी तुम्ही तुमचा फिंगरप्रिंट/चेहरा वापरू इच्छिता?"
   },
   "home": {
     "title": "परिवार व्हॉल्ट",
@@ -85,7 +98,8 @@
     "deleted": "{{name}} हटवले गेले",
     "changePhoto": "फोटो बदला",
     "tapToAddPhoto": "फोटो जोडण्यासाठी टॅप करा",
-    "updateConfirm": "या सदस्याचे बदल सेव्ह करायचे का?"
+    "updateConfirm": "या सदस्याचे बदल जतन करायचे?",
+    "fillRequired": "कृपया सर्व आवश्यक फील्ड भरा"
   },
   "documents": {
     "title": "दस्तऐवज",
@@ -122,9 +136,12 @@
     "chooseType": "दस्तऐवजाचा प्रकार निवडा",
     "documentDetails": "दस्तऐवजाचे तपशील",
     "emergencyDoc": "आणीबाणी दस्तऐवज",
-    "emergencyDocSubtitle": "अनलॉक न करता उपलब्ध करा",
+    "emergencyDocSubtitle": "अनलॉकशिवाय उपलब्ध करा",
     "replaceFile": "फाईल बदला",
-    "updateConfirm": "या दस्तऐवजाचे बदल सेव्ह करायचे का?"
+    "updateConfirm": "या दस्तऐवजाचे बदल जतन करायचे?",
+    "notFound": "दस्तऐवज सापडला नाही",
+    "expiresOn": "{{date}} रोजी कालबाह्य होईल",
+    "deleteConfirm": "तुम्हाला नक्की हा दस्तऐवज हटवायचा आहे का?"
   },
   "reminders": {
     "title": "स्मरणपत्रे",
@@ -158,7 +175,10 @@
     "savedToDownloads": "Downloads/ParivarVault/ मध्ये जतन झाले",
     "copiedToClipboard": "क्लिपबोर्डवर कॉपी झाले",
     "lastShared": "शेवटचे {{time}} ला {{app}} द्वारे शेअर केले",
-    "whatsappNotInstalled": "WhatsApp इन्स्टॉल नाही"
+    "whatsappNotInstalled": "WhatsApp इन्स्टॉल नाही",
+    "today": "आज",
+    "yesterday": "काल",
+    "daysAgo": "{{count}} दिवसांपूर्वी"
   },
   "settings": {
     "title": "सेटिंग्ज",
@@ -224,7 +244,11 @@
     "pinLocked": "अॅप लॉक. {{seconds}} सेकंदांनी पुन्हा प्रयत्न करा",
     "biometricSuccess": "प्रमाणीकरण यशस्वी",
     "settingSaved": "सेटिंग जतन झाली",
-    "languageUpdated": "भाषा अपडेट झाली"
+    "languageUpdated": "भाषा अपडेट झाली",
+    "authFailed": "प्रमाणीकरण अयशस्वी",
+    "usePin": "कृपया तुमचा PIN वापरा",
+    "pinMismatch": "PIN जुळत नाहीत",
+    "error": "त्रुटी"
   },
   "search": {
     "title": "शोधा",
@@ -308,7 +332,8 @@
     "backupCreated": "बॅकअप यशस्वीरित्या तयार केले",
     "moreCategories": "आणखी {{count}} श्रेण्या",
     "selectMember": "सदस्य निवडा",
-    "selectMemberSubtitle": "कोणासाठी दस्तऐवज जोडायचे ते निवडा"
+    "selectMemberSubtitle": "कोणासाठी दस्तऐवज जोडायचे ते निवडा",
+    "backupRestored": "बॅकअप रिस्टोअर केला"
   },
   "bulk": {
     "selected": "{{count}} निवडले",

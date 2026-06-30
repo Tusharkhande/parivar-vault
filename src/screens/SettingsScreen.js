@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Text, TextInput, Switch, Modal, StatusBar, Image } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Text, TextInput, Switch, Modal, StatusBar, Image, Platform, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppContext, storage } from '../store';
 import { deleteFile } from '../utils/fs';
 import { useTranslation } from 'react-i18next';
 import { createBackup, restoreBackup } from '../utils/backup';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
 import { getStorageBreakdown, findLargeAndDuplicateFiles } from '../utils/storageUtils';
-import DocumentPicker from '@react-native-documents/picker';
+import { pick } from '@react-native-documents/picker';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, SHADOWS, RADIUS } from '../constants/theme';
 import ConfirmModal from '../components/ConfirmModal';
@@ -15,14 +16,17 @@ import { showSuccess, showError, showInfo } from '../utils/toast';
 import { formatDate } from '../utils/dateUtils';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { logActivity } from '../utils/dashboardUtils';
+import Share from 'react-native-share';
 
 const SettingsScreen = ({ navigation }) => {
   const {
-    lockApp, members, documents, saveDocuments,
+    lockApp, members, saveMembers, documents, saveDocuments, verifyPin,
     isBiometricEnabled, toggleBiometric,
     emergencyPin, setEmergencyPinValue,
     lockTimeout, setLockTimeoutValue,
     language, setLanguageValue,
+    resetApp,
+    suspendLock, resumeLock,
   } = useAppContext();
   
   const { t, i18n } = useTranslation();
@@ -35,7 +39,13 @@ const SettingsScreen = ({ navigation }) => {
   const [backupModal, setBackupModal] = useState(false);
   const [backupPwd, setBackupPwd] = useState('');
   const [isRestoring, setIsRestoring] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [loadingMessage, setLoadingMessage] = useState('');
   const [clearDataModal, setClearDataModal] = useState(false);
+  const [shareBackupModalVisible, setShareBackupModalVisible] = useState(false);
+  const [generatedBackupPath, setGeneratedBackupPath] = useState('');
+  const [generatedBackupFileName, setGeneratedBackupFileName] = useState('');
 
   const [storageStats, setStorageStats] = useState(null);
   const [manageStorageModal, setManageStorageModal] = useState(false);
@@ -93,19 +103,58 @@ const SettingsScreen = ({ navigation }) => {
     setClearDataModal(false);
     for (const doc of documents) { if (doc.filePath) await deleteFile(doc.filePath); }
     for (const member of members) { if (member.avatarPath) await deleteFile(member.avatarPath); }
-    storage.clearAll();
+    resetApp();
     showInfo(t('settings.resetAll'), t('common.done'));
   };
 
   const handleCreateBackup = async () => {
-    if (!backupPwd || backupPwd.length < 4) { showError(t('common.close'), t('backup.wrongPassword')); return; }
+    if (!backupPwd || backupPwd.length < 4) { showError(t('common.error', 'Error'), t('backup.passwordLength', 'PIN must be at least 4 digits')); return; }
+    if (!verifyPin(backupPwd)) { showError(t('common.error', 'Error'), t('pin.wrongPin', 'Incorrect PIN')); return; }
+    
     try {
       setBackupModal(false);
-      showInfo(t('backup.backupStarted'));
-      await createBackup(backupPwd);
-      showSuccess(t('backup.backupSuccess'));
+      setLoadingProgress(0);
+      setLoadingMessage(t('backup.backupStarted', 'Starting backup...'));
+      setIsProcessing(true);
+      
+      // Let the Modal fully mount before starting heavy blocking tasks
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      const backupPath = await createBackup(backupPwd, (progress, message) => {
+        setLoadingProgress(progress);
+        setLoadingMessage(t(`backup.progress.${message}`, message));
+      });
+      
+      const fileName = backupPath.split('/').pop();
+      
+      if (Platform.OS === 'android') {
+        try {
+          await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
+            {
+              name: fileName,
+              parentFolder: 'ParivarVault/Backup',
+              mimeType: 'application/octet-stream'
+            },
+            'Download',
+            backupPath
+          );
+        } catch (err) {
+          console.log('Save to Downloads failed:', err);
+        }
+      }
+
+      setGeneratedBackupPath(backupPath);
+      setGeneratedBackupFileName(fileName);
+      setShareBackupModalVisible(true);
+      
       logActivity('backupCreated');
-    } catch (e) { showError(t('backup.backupFailed')); }
+    } catch (e) { 
+      if (e.message !== 'User did not share') {
+        showError(t('backup.backupFailed')); 
+      }
+    } finally {
+      setIsProcessing(false);
+    }
     setBackupPwd('');
   };
 
@@ -113,13 +162,40 @@ const SettingsScreen = ({ navigation }) => {
     if (!backupPwd) { showError(t('common.close'), t('backup.wrongPassword')); return; }
     try {
       setBackupModal(false);
-      const res = await DocumentPicker.pickSingle();
-      showInfo(t('backup.restoreStarted'));
-      await restoreBackup(res.uri, backupPwd);
+      suspendLock();
+      const res = await pick({
+        mode: 'import',
+        allowMultiSelection: false,
+        copyTo: 'cachesDirectory',
+      });
+      setLoadingProgress(0);
+      setLoadingMessage(t('backup.restoreStarted', 'Starting restore...'));
+      setIsProcessing(true);
+      
+      // Let the Modal fully mount before starting heavy blocking tasks
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      const file = res[0];
+      const filePath = file.fileCopyUri ? file.fileCopyUri.replace('file://', '') : file.uri;
+      const restoredData = await restoreBackup(filePath, backupPwd, (progress, message) => {
+        setLoadingProgress(progress);
+        setLoadingMessage(t(`backup.progress.${message}`, message));
+      });
+      
+      if (restoredData) {
+        if (restoredData.members) saveMembers(restoredData.members);
+        if (restoredData.documents) saveDocuments(restoredData.documents);
+      }
+
+      resumeLock();
+      logActivity('backupRestored');
       showSuccess(t('backup.restoreSuccess'));
     } catch (e) { 
+      resumeLock();
       if (e.message?.includes('password')) showError(t('backup.wrongPassword'));
-      else showError(t('backup.restoreFailed'));
+      else showError(t('backup.restoreFailed')); console.log(e);
+    } finally {
+      setIsProcessing(false);
     }
     setBackupPwd('');
   };
@@ -495,7 +571,53 @@ const SettingsScreen = ({ navigation }) => {
         onConfirm={executeClearData}
         onCancel={() => setClearDataModal(false)}
       />
+
+      {/* Share Backup Modal */}
+      <ConfirmModal
+        visible={shareBackupModalVisible}
+        title={t('backup.backupSuccess', 'Backup Successful')}
+        message={
+          <Text>
+            {t('backup.savedMessage1', 'Your backup has been securely saved to the ')}
+            <Text style={{ fontWeight: 'bold', color: COLORS.textPrimary }}>Downloads/ParivarVault/Backup</Text>
+            {t('backup.savedMessage2', ' folder.\n\nWould you like to share this backup file now?')}
+          </Text>
+        }
+        confirmText={t('common.yes', 'Yes, Share')}
+        cancelText={t('common.no', 'No')}
+        onConfirm={async () => {
+          setShareBackupModalVisible(false);
+          suspendLock();
+          try {
+            await Share.open({
+              url: `file://${generatedBackupPath}`,
+              title: t('backup.createBackup', 'Save Backup'),
+              filename: generatedBackupFileName,
+              saveToFiles: true
+            });
+          } catch (e) {
+            if (e.message !== 'User did not share') {
+              showError(t('backup.backupFailed'));
+            }
+          }
+          resumeLock();
+          showSuccess(t('backup.backupSuccess'));
+        }}
+        onCancel={() => {
+          setShareBackupModalVisible(false);
+          showSuccess(t('backup.backupSuccess'));
+        }}
+      />
       </ScrollView>
+
+      {/* Loading Overlay */}
+      <Modal transparent visible={isProcessing} animationType="none">
+        <View style={styles.loadingOverlay}>
+          <ActivityIndicator size="large" color={COLORS.primary} style={{ transform: [{ scale: 1.5 }] }} />
+          <Text style={[styles.loadingText, { fontFamily }]}>{loadingMessage}</Text>
+          <Text style={{ fontFamily, color: COLORS.white, marginTop: 8, fontSize: 13, opacity: 0.8 }}>{loadingProgress}%</Text>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };
@@ -550,6 +672,19 @@ const styles = StyleSheet.create({
   radioLabel: { fontSize: 15, fontWeight: '500', color: COLORS.textPrimary },
   modalCancel: { alignItems: 'center', marginTop: 12 },
   modalCancelText: { fontSize: 14, fontWeight: '600', color: COLORS.textMuted },
+  loadingOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 24,
+    fontSize: 15,
+    color: COLORS.white,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+  },
 });
 
 export default SettingsScreen;

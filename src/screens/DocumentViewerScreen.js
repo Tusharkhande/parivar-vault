@@ -68,7 +68,7 @@ const DocumentViewerScreen = ({ route, navigation }) => {
       showInfo(t('documents.deleted', { name: doc.name }));
       navigation.goBack();
     } catch (err) {
-      console.error(err);
+      if (__DEV__) console.error(err);
     }
   };
 

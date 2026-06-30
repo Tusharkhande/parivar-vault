@@ -1,6 +1,6 @@
 {
   "name": "ParivarVault",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "android": "react-native run-android",
@@ -28,6 +28,7 @@
     "react-native-date-picker": "^5.0.13",
     "react-native-document-scanner-plugin": "^2.0.4",
     "react-native-fs": "^2.20.0",
+    "react-native-get-random-values": "^2.0.0",
     "react-native-image-picker": "^8.2.1",
     "react-native-images-to-pdf": "^0.2.1",
     "react-native-linear-gradient": "^2.8.3",

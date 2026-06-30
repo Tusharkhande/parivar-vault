@@ -16,7 +16,7 @@ export const initFS = async () => {
       await RNFS.mkdir(AVATARS_DIR);
     }
   } catch (err) {
-    console.error('Error initializing FS:', err);
+    if (__DEV__) console.error('Error initializing FS:', err);
   }
 };
 
@@ -27,7 +27,7 @@ export const copyDocumentToAppStorage = async (sourceUri, fileName) => {
     await RNFS.copyFile(sourceUri, destPath);
     return `file://${destPath}`;
   } catch (err) {
-    console.error('Error copying document:', err);
+    if (__DEV__) console.error('Error copying document:', err);
     throw err;
   }
 };
@@ -38,7 +38,7 @@ export const copyAvatarToAppStorage = async (sourceUri, fileName) => {
     await RNFS.copyFile(sourceUri, destPath);
     return `file://${destPath}`;
   } catch (err) {
-    console.error('Error copying avatar:', err);
+    if (__DEV__) console.error('Error copying avatar:', err);
     throw err;
   }
 };
@@ -51,6 +51,6 @@ export const deleteFile = async (filePath) => {
       await RNFS.unlink(cleanPath);
     }
   } catch (err) {
-    console.error('Error deleting file:', err);
+    if (__DEV__) console.error('Error deleting file:', err);
   }
 };

@@ -176,6 +176,6 @@ export const logShareEvent = (document, sharedVia, memberName) => {
     // Log for dashboard recent activity
     logActivity('docShared', { doc: document.name, app: sharedVia });
   } catch (e) {
-    console.error('Failed to log share event', e);
+    if (__DEV__) console.error('Failed to log share event', e);
   }
 };
