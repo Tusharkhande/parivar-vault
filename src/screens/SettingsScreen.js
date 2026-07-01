@@ -217,7 +217,7 @@ const SettingsScreen = ({ navigation }) => {
 
   const SettingItem = ({ icon, title, subtitle, right, onPress, danger }) => (
     <TouchableOpacity style={styles.settingItem} onPress={onPress} activeOpacity={onPress ? 0.6 : 1}>
-      <View style={[styles.settingIcon, { backgroundColor: danger ? COLORS.errorSoft : COLORS.primaryLighter }]}>
+      <View style={[styles.settingIcon, { backgroundColor: danger ? COLORS.error + '10' : COLORS.primary + '10' }]}>
         <Icon name={icon} size={18} color={danger ? COLORS.error : COLORS.primary} />
       </View>
       <View style={styles.settingInfo}>
@@ -625,7 +625,7 @@ const SettingsScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   content: { padding: 16, paddingBottom: 100 },
-  sectionHeader: { fontSize: 12, fontWeight: '700', color: COLORS.textMuted, letterSpacing: 1, marginTop: 20, marginBottom: 8, marginLeft: 4 },
+  sectionHeader: { fontSize: 12, fontWeight: '700', color: COLORS.textMuted, letterSpacing: 0.5, marginTop: 24, marginBottom: 8, marginLeft: 4 },
   section: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, overflow: 'hidden' },
   settingItem: { flexDirection: 'row', alignItems: 'center', padding: 14 },
   settingIcon: { width: 36, height: 36, borderRadius: 10, justifyContent: 'center', alignItems: 'center', marginRight: 12 },

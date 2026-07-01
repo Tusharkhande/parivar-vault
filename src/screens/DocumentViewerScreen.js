@@ -143,7 +143,7 @@ const DocumentViewerScreen = ({ route, navigation }) => {
         {doc.expiryDate && (
           <View style={styles.expiryRow}>
             <Icon name="calendar-clock" size={16} color={COLORS.error} />
-            <Text style={[styles.expiryText, { fontFamily }]}>{t('documents.expiresOn', 'Expires on')} {formatDate(doc.expiryDate)}</Text>
+            <Text style={[styles.expiryText, { fontFamily }]}>{t('documents.expiresOn', { date: formatDate(doc.expiryDate), defaultValue: 'Expires on {{date}}' })}</Text>
           </View>
         )}
 

@@ -9,11 +9,11 @@ const QuickStatCard = ({ title, count, icon, bgColor, iconColor, onPress }) => {
   
   return (
     <TouchableOpacity 
-      style={[styles.card, SHADOWS.sm, { backgroundColor: bgColor || COLORS.card }]} 
+      style={[styles.card, SHADOWS.sm, { backgroundColor: COLORS.card }]} 
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <View style={[styles.iconContainer, { backgroundColor: iconColor + '20' }]}>
+      <View style={[styles.iconContainer, { backgroundColor: iconColor + '12' }]}>
         <Icon name={icon} size={24} color={iconColor} />
       </View>
       <Text style={[styles.count, { fontFamily }]}>{count}</Text>
@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
   },
   count: {
     fontSize: 22,
-    fontWeight: '800',
+    fontWeight: '700',
     color: COLORS.textPrimary,
     marginBottom: 4,
   },

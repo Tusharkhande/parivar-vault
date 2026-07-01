@@ -49,6 +49,32 @@ const SearchScreen = ({ route, navigation }) => {
 
   const inputRef = useRef(null);
   const debounceTimer = useRef(null);
+  const isNavigatingToDetail = useRef(false);
+
+  const handleNavigateToDetail = useCallback((screen, params) => {
+    isNavigatingToDetail.current = true;
+    navigation.navigate(screen, params);
+  }, [navigation]);
+
+  useEffect(() => {
+    const unsubscribeBlur = navigation.addListener('blur', () => {
+      if (!isNavigatingToDetail.current) {
+        setQuery('');
+        setResults({ members: [], documents: [] });
+        setHasSearched(false);
+        setFilters({ types: ['member', 'document'], categories: [], members: [], status: 'all', sort: 'relevance' });
+      }
+    });
+    
+    const unsubscribeFocus = navigation.addListener('focus', () => {
+      isNavigatingToDetail.current = false;
+    });
+
+    return () => {
+      unsubscribeBlur();
+      unsubscribeFocus();
+    };
+  }, [navigation]);
 
   useFocusEffect(
     useCallback(() => {
@@ -95,6 +121,11 @@ const SearchScreen = ({ route, navigation }) => {
       setTimeout(() => {
         inputRef.current?.focus();
       }, 100);
+    }
+    
+    // Clear route params so they don't re-trigger on next focus
+    if (route?.params?.category || route?.params?.filter) {
+      navigation.setParams({ category: undefined, filter: undefined });
     }
   }, [route?.params]);
 
@@ -386,7 +417,7 @@ const SearchScreen = ({ route, navigation }) => {
                     type="member" 
                     item={member} 
                     query={query} 
-                    onPress={() => navigation.navigate('MemberDetail', { memberId: member.id })}
+                    onPress={() => handleNavigateToDetail('MemberDetail', { memberId: member.id })}
                   />
                 ))}
               </View>
@@ -408,7 +439,7 @@ const SearchScreen = ({ route, navigation }) => {
                     isSelectionMode={isSelectionMode}
                     isSelected={isSelected(doc.id)}
                     onToggleSelect={toggleSelection}
-                    onPress={() => navigation.navigate('DocumentViewer', { documentId: doc.id })}
+                    onPress={() => handleNavigateToDetail('DocumentViewer', { documentId: doc.id })}
                     onLongPress={() => enterSelectionMode(doc.id)}
                   />
                 ))}
@@ -431,7 +462,7 @@ const SearchScreen = ({ route, navigation }) => {
                     isSelectionMode={isSelectionMode}
                     isSelected={isSelected(doc.id)}
                     onToggleSelect={toggleSelection}
-                    onPress={() => navigation.navigate('DocumentViewer', { documentId: doc.id })}
+                    onPress={() => handleNavigateToDetail('DocumentViewer', { documentId: doc.id })}
                     onLongPress={() => enterSelectionMode(doc.id)}
                   />
                 ))}
@@ -636,7 +667,7 @@ const styles = StyleSheet.create({
   },
   noResultsTitle: {
     fontSize: 18,
-    fontWeight: 'bold',
+    fontWeight: '600',
     color: COLORS.textPrimary,
     marginTop: 16,
     marginBottom: 8,

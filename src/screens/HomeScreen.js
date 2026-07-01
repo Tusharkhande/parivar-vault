@@ -131,9 +131,9 @@ const HomeScreen = ({ navigation }) => {
             </View>
           </View>
         ) : (
-          <LinearGradient colors={[relationColor, relationColor + 'CC']} style={styles.avatarGradient}>
-            <Text style={[styles.avatarInitials, { fontFamily }]}>{getInitials(item.name)}</Text>
-          </LinearGradient>
+          <View style={[styles.avatarGradient, { backgroundColor: relationColor + '15' }]}>
+            <Text style={[styles.avatarInitials, { fontFamily, color: relationColor }]}>{getInitials(item.name)}</Text>
+          </View>
         )}
         <Text style={[styles.memberName, { fontFamily }]} numberOfLines={1}>{item.name}</Text>
         <View style={[styles.relationPill, { backgroundColor: relationColor + '18' }]}>
@@ -156,7 +156,7 @@ const HomeScreen = ({ navigation }) => {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#3730A3']} />}
       >
         {/* SECTION A - GREETING HEADER */}
-        <LinearGradient colors={['#4F46E5', '#3730A3']} style={[styles.header, { paddingTop: insets.top + 16 }]}>
+        <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
           <View style={styles.headerTop}>
             <View>
               <Text style={[styles.greeting, { fontFamily }]}>{getGreeting(t)}</Text>
@@ -172,13 +172,16 @@ const HomeScreen = ({ navigation }) => {
             </TouchableOpacity>
           </View>
           <View style={styles.pillRow}>
-            <Text style={[styles.pillText, { fontFamily }]}>👨‍👩‍👧 {members.length}</Text>
+            <Icon name="account-group" size={16} color={COLORS.white} />
+            <Text style={[styles.pillText, { fontFamily }]}>{members.length}</Text>
             <Text style={styles.pillDiv}>|</Text>
-            <Text style={[styles.pillText, { fontFamily }]}>📄 {documents.length}</Text>
+            <Icon name="file-document-outline" size={16} color={COLORS.white} />
+            <Text style={[styles.pillText, { fontFamily }]}>{documents.length}</Text>
             <Text style={styles.pillDiv}>|</Text>
-            <Text style={[styles.pillText, { fontFamily }]}>⚠️ {stats.expiring + stats.expired}</Text>
+            <Icon name="alert-outline" size={16} color={COLORS.white} />
+            <Text style={[styles.pillText, { fontFamily }]}>{stats.expiring + stats.expired}</Text>
           </View>
-        </LinearGradient>
+        </View>
 
         <View style={styles.content}>
           {/* SECTION C - QUICK STATS ROW */}
@@ -297,7 +300,7 @@ const HomeScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
-  header: { paddingHorizontal: 20, paddingBottom: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
+  header: { backgroundColor: COLORS.primary, paddingHorizontal: 20, paddingBottom: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   greeting: { fontSize: 24, fontWeight: '700', color: COLORS.white },
   secureText: { fontSize: 14, color: 'rgba(255,255,255,0.8)', marginTop: 4 },
@@ -305,17 +308,17 @@ const styles = StyleSheet.create({
   badge: { position: 'absolute', top: 4, right: 4, backgroundColor: COLORS.error, minWidth: 18, height: 18, borderRadius: 9, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 4 },
   badgeText: { color: COLORS.white, fontSize: 10, fontWeight: '700' },
   pillRow: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.15)', alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, marginTop: 16, alignItems: 'center' },
-  pillText: { color: COLORS.white, fontSize: 13, fontWeight: '600' },
+  pillText: { color: COLORS.white, fontSize: 13, fontWeight: '600', marginLeft: 6 },
   pillDiv: { color: 'rgba(255,255,255,0.4)', marginHorizontal: 8 },
-  content: { paddingTop: 24, paddingHorizontal: 0 },
+  content: { paddingTop: 28, paddingHorizontal: 0 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 16, marginBottom: 12 },
-  sectionTitle: { fontSize: 17, fontWeight: '700', color: COLORS.textPrimary, marginHorizontal: 16, marginBottom: 12 },
+  sectionTitle: { fontSize: 17, fontWeight: '600', color: COLORS.textPrimary, marginHorizontal: 16, marginBottom: 12 },
   seeAllText: { fontSize: 13, fontWeight: '600', color: COLORS.indigo },
   statsScroll: { paddingHorizontal: 16, paddingBottom: 24 },
   alertsScroll: { paddingHorizontal: 16, paddingBottom: 24 },
   addSmallBtn: { backgroundColor: COLORS.indigo + '15', paddingHorizontal: 12, paddingVertical: 6, borderRadius: RADIUS.md },
-  addSmallBtnText: { color: COLORS.indigo, fontSize: 13, fontWeight: '700' },
-  membersGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 16, gap: 12, marginBottom: 24, justifyContent: 'space-between' },
+  addSmallBtnText: { color: COLORS.indigo, fontSize: 13, fontWeight: '600' },
+  membersGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 16, gap: 14, marginBottom: 24, justifyContent: 'space-between' },
   memberCard: { width: CARD_WIDTH, backgroundColor: COLORS.white, borderRadius: RADIUS.xl, padding: 16, alignItems: 'center' },
   healthDot: { position: 'absolute', top: 12, right: 12, width: 10, height: 10, borderRadius: 5 },
   avatarGradient: { width: 56, height: 56, borderRadius: 28, justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
@@ -323,7 +326,7 @@ const styles = StyleSheet.create({
   avatarRing: { width: 60, height: 60, borderRadius: 30, borderWidth: 2, justifyContent: 'center', alignItems: 'center' },
   avatarImageWrap: { width: 52, height: 52, borderRadius: 26, overflow: 'hidden' },
   avatarImage: { flex: 1, backgroundColor: COLORS.indigoSoft },
-  avatarInitials: { fontSize: 20, fontWeight: '700', color: COLORS.white },
+  avatarInitials: { fontSize: 20, fontWeight: '600' },
   memberName: { fontSize: 15, fontWeight: '600', color: COLORS.textPrimary },
   relationPill: { paddingHorizontal: 10, paddingVertical: 2, borderRadius: 999, marginTop: 4 },
   relationText: { fontSize: 11, fontWeight: '600' },

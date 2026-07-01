@@ -71,12 +71,14 @@ const DocCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, onLon
       {isSelectionMode && isSelected && (
         <View style={[StyleSheet.absoluteFill, styles.selectedOverlay]} />
       )}
-      <View style={[styles.docBorder, { backgroundColor: catColor }]} />
       <View style={styles.docContent}>
         <View style={styles.docRow}>
-          <Icon name={CATEGORY_ICONS[item.category] || 'file-document'} size={20} color={catColor} />
+          <Icon name={CATEGORY_ICONS[item.category] || 'file-document'} size={24} color={COLORS.textSecondary} />
           <View style={styles.docInfo}>
-            <Text style={[styles.docName, { fontFamily }]} numberOfLines={1}>{item.name}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <View style={[styles.catDot, { backgroundColor: catColor }]} />
+              <Text style={[styles.docName, { fontFamily }]} numberOfLines={1}>{item.name}</Text>
+            </View>
             <Text style={[styles.docDate, { fontFamily }]}>{formatDate(item.dateAdded)}</Text>
           </View>
           {!isSelectionMode && (
@@ -111,7 +113,7 @@ const DocCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, onLon
 }, (prev, next) => {
   return prev.isSelected === next.isSelected &&
          prev.isSelectionMode === next.isSelectionMode &&
-         prev.item.id === next.item.id;
+         prev.item === next.item;
 });
 
 const MemberDetailScreen = ({ route, navigation }) => {
@@ -182,7 +184,7 @@ const MemberDetailScreen = ({ route, navigation }) => {
       <SelectionHeader allSelectableIds={filteredDocs.map(d => d.id)} />
       
       {/* Member Banner */}
-      <LinearGradient colors={[relationColor, relationColor + 'CC']} style={[styles.banner, { paddingTop: insets.top - 20 }]}>
+      <View style={[styles.banner, { paddingTop: insets.top - 20, backgroundColor: relationColor }]}>
         <View style={styles.bannerContent}>
           <View style={styles.bannerAvatar}>
             {member.avatarPath ? (
@@ -211,7 +213,7 @@ const MemberDetailScreen = ({ route, navigation }) => {
             </TouchableOpacity>
           </View>
         </View>
-      </LinearGradient>
+      </View>
 
       {/* Category Chips */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chipContent}>
@@ -402,7 +404,7 @@ const styles = StyleSheet.create({
   list: { padding: 16, paddingBottom: 100 },
   docCard: {
     backgroundColor: COLORS.white, borderRadius: RADIUS.lg,
-    flexDirection: 'row', marginBottom: 10, overflow: 'hidden',
+    flexDirection: 'row', marginBottom: 12, overflow: 'hidden',
     borderWidth: 1, borderColor: 'transparent',
   },
   selectedOverlay: {
@@ -413,11 +415,11 @@ const styles = StyleSheet.create({
     borderColor: SELECTION.borderColor,
     zIndex: 5,
   },
-  docBorder: { width: 4 },
-  docContent: { flex: 1, padding: 14 },
+  docContent: { flex: 1, padding: 16 },
   docRow: { flexDirection: 'row', alignItems: 'center' },
-  docInfo: { marginLeft: 10, flex: 1 },
-  docName: { fontSize: 15, fontWeight: '600', color: COLORS.textPrimary },
+  docInfo: { marginLeft: 12, flex: 1 },
+  catDot: { width: 8, height: 8, borderRadius: 4, marginRight: 8 },
+  docName: { fontSize: 15, fontWeight: '600', color: COLORS.textPrimary, flex: 1 },
   docDate: { fontSize: 12, color: COLORS.textMuted, marginTop: 2 },
   docBadges: { flexDirection: 'row', marginTop: 8, gap: 6 },
   catBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },

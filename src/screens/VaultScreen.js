@@ -52,9 +52,11 @@ const DocCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, onLon
       {isSelectionMode && isSelected && (
         <View style={[StyleSheet.absoluteFill, styles.selectedOverlay]} />
       )}
-      <View style={[styles.cardBorder, { backgroundColor: catColor }]} />
       <View style={styles.cardContent}>
-        <Text style={[styles.cardTitle, { fontFamily }]} numberOfLines={1}>{item.name}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={[styles.catDot, { backgroundColor: catColor }]} />
+          <Text style={[styles.cardTitle, { fontFamily }]} numberOfLines={1}>{item.name}</Text>
+        </View>
         <View style={styles.cardMeta}>
           <View style={[styles.badge, { backgroundColor: catColor + '15' }]}>
             <Text style={[styles.badgeText, { color: catColor, fontFamily }]}>{catTranslated}</Text>
@@ -77,7 +79,7 @@ const DocCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, onLon
 }, (prev, next) => {
   return prev.isSelected === next.isSelected &&
          prev.isSelectionMode === next.isSelectionMode &&
-         prev.item.id === next.item.id;
+         prev.item === next.item;
 });
 
 const VaultScreen = ({ navigation }) => {
@@ -226,7 +228,7 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, paddingVertical: 12, paddingLeft: 8, fontSize: 15, color: COLORS.textPrimary },
   list: { padding: 16, paddingBottom: 100 },
-  card: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, flexDirection: 'row', marginBottom: 10, overflow: 'hidden', borderWidth: 1, borderColor: 'transparent' },
+  card: { backgroundColor: COLORS.white, borderRadius: RADIUS.lg, flexDirection: 'row', marginBottom: 12, overflow: 'hidden', borderWidth: 1, borderColor: 'transparent' },
   selectedOverlay: {
     backgroundColor: SELECTION.overlayColor,
     opacity: SELECTION.overlayOpacity,
@@ -235,9 +237,9 @@ const styles = StyleSheet.create({
     borderColor: SELECTION.borderColor,
     zIndex: 5,
   },
-  cardBorder: { width: 4 },
-  cardContent: { flex: 1, padding: 14 },
-  cardTitle: { fontSize: 15, fontWeight: '600', color: COLORS.textPrimary },
+  cardContent: { flex: 1, padding: 16 },
+  catDot: { width: 8, height: 8, borderRadius: 4, marginRight: 8 },
+  cardTitle: { fontSize: 15, fontWeight: '600', color: COLORS.textPrimary, flex: 1 },
   cardMeta: { flexDirection: 'row', marginTop: 6, gap: 6 },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
   badgeText: { fontSize: 11, fontWeight: '600' },

@@ -211,6 +211,6 @@ const styles = StyleSheet.create({
 export default React.memo(SearchResultCard, (prev, next) => {
   return prev.isSelected === next.isSelected &&
          prev.isSelectionMode === next.isSelectionMode &&
-         prev.item.id === next.item.id &&
+         prev.item === next.item &&
          prev.query === next.query;
 });

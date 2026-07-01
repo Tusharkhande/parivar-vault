@@ -16,7 +16,7 @@ const QuickActionCard = ({ title, subtitle, icon, color, onPress }) => {
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <View style={[styles.iconContainer, { backgroundColor: color + '15' }]}>
+      <View style={[styles.iconContainer, { backgroundColor: color + '10' }]}>
         <Icon name={icon} size={28} color={color} />
       </View>
       <Text style={[styles.title, { fontFamily }]} numberOfLines={1}>{title}</Text>
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: COLORS.textPrimary,
     marginBottom: 4,
   },

@@ -127,6 +127,22 @@ export const SPACING = {
   xxxl: 32,
 };
 
+// New minimalist constants
+export const RADIUS_CLEAN = {
+  large: 16,
+  medium: 12,
+  small: 10,
+  pill: 999,
+};
+
+export const SPACING_CLEAN = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
+};
+
 export const FONT = {
   regular: { fontWeight: '400' },
   medium: { fontWeight: '500' },

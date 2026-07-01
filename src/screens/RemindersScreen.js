@@ -52,7 +52,7 @@ const ReminderCard = React.memo(({ item, member, t, fontFamily, isSelectionMode,
 }, (prev, next) => {
   return prev.isSelected === next.isSelected &&
          prev.isSelectionMode === next.isSelectionMode &&
-         prev.item.id === next.item.id;
+         prev.item === next.item;
 });
 
 const RemindersScreen = ({ navigation }) => {
@@ -210,11 +210,11 @@ const RemindersScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
   header: { flexDirection: 'row', alignItems: 'center', padding: 20, paddingTop: 16, gap: 8 },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: COLORS.textPrimary },
+  headerTitle: { fontSize: 20, fontWeight: '600', color: COLORS.textPrimary },
   list: { paddingHorizontal: 16, paddingBottom: 100 },
   card: {
     backgroundColor: COLORS.white, borderRadius: RADIUS.lg,
-    flexDirection: 'row', alignItems: 'center', padding: 14, marginBottom: 10,
+    flexDirection: 'row', alignItems: 'center', padding: 16, marginBottom: 12,
     borderWidth: 1, borderColor: 'transparent', overflow: 'hidden'
   },
   selectedOverlay: {
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: COLORS.primary,
   },
   addBtn: {
