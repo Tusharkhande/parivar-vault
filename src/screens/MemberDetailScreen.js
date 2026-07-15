@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, StyleSheet, FlatList, TouchableOpacity, Text, ScrollView, Image, Modal, TouchableWithoutFeedback, StatusBar, BackHandler } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import RNFS from 'react-native-fs';
 import { useAppContext } from '../store';
@@ -41,7 +41,7 @@ const CATEGORY_ICONS = {
 
 const DocCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, onLongPress, onShare, t, fontFamily, navigation }) => {
   const [isLarge, setIsLarge] = useState(false);
-  
+
   useEffect(() => {
     let isMounted = true;
     if (item.filePath) {
@@ -50,7 +50,7 @@ const DocCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, onLon
           if (isMounted && parseInt(stat.size, 10) > 10 * 1024 * 1024) {
             setIsLarge(true);
           }
-        }).catch(() => {});
+        }).catch(() => { });
     }
     return () => { isMounted = false };
   }, [item.filePath]);
@@ -112,8 +112,8 @@ const DocCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, onLon
   );
 }, (prev, next) => {
   return prev.isSelected === next.isSelected &&
-         prev.isSelectionMode === next.isSelectionMode &&
-         prev.item === next.item;
+    prev.isSelectionMode === next.isSelectionMode &&
+    prev.item === next.item;
 });
 
 const MemberDetailScreen = ({ route, navigation }) => {
@@ -126,7 +126,7 @@ const MemberDetailScreen = ({ route, navigation }) => {
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   const insets = useSafeAreaInsets();
-  
+
   const { isSelectionMode, exitSelectionMode, enterSelectionMode } = useSelectionModeContext();
   const { isSelected, toggleSelection, selectedCount } = useSelectionStateContext();
   const { progress, hideProgress, handleDelete, handleShareIndividually, handleShareZip, handleDownload } = useBulkActions();
@@ -179,12 +179,13 @@ const MemberDetailScreen = ({ route, navigation }) => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      
+      <SafeAreaView edges={['top']} style={{ backgroundColor: relationColor }} />
+      <StatusBar barStyle="light-content" backgroundColor={relationColor} translucent={false} />
+
       <SelectionHeader allSelectableIds={filteredDocs.map(d => d.id)} />
-      
+
       {/* Member Banner */}
-      <View style={[styles.banner, { paddingTop: insets.top - 20, backgroundColor: relationColor }]}>
+      <View style={[styles.banner, { marginTop: - 20, backgroundColor: relationColor }]}>
         <View style={styles.bannerContent}>
           <View style={styles.bannerAvatar}>
             {member.avatarPath ? (
@@ -199,14 +200,14 @@ const MemberDetailScreen = ({ route, navigation }) => {
             <Text style={[styles.bannerDocs, { fontFamily }]}>{t('storage.documents', { count: memberDocs.length })}</Text>
           </View>
           <View style={styles.bannerActions}>
-            <TouchableOpacity 
-              style={styles.actionBtn} 
+            <TouchableOpacity
+              style={styles.actionBtn}
               onPress={() => navigation.navigate('MemberForm', { editMode: true, member })}
             >
               <Icon name="pencil" size={20} color={COLORS.white} />
             </TouchableOpacity>
-            <TouchableOpacity 
-              style={styles.actionBtn} 
+            <TouchableOpacity
+              style={styles.actionBtn}
               onPress={() => setDeleteModal(true)}
             >
               <Icon name="delete" size={20} color={COLORS.errorSoft} />
@@ -251,7 +252,7 @@ const MemberDetailScreen = ({ route, navigation }) => {
           initialNumToRender={8}
           getItemLayout={(data, index) => ({ length: 96, offset: 96 * index, index })}
           renderItem={({ item }) => (
-            <DocCard 
+            <DocCard
               item={item}
               isSelectionMode={isSelectionMode}
               isSelected={isSelected(item.id)}
@@ -311,11 +312,11 @@ const MemberDetailScreen = ({ route, navigation }) => {
                   <Icon name="pencil" size={20} color={COLORS.textPrimary} />
                   <Text style={[styles.contextItemText, { fontFamily }]}>{t('common.edit')}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.contextItem} onPress={async () => { 
-                  const d = contextMenuDoc; 
-                  setContextMenuDoc(null); 
+                <TouchableOpacity style={styles.contextItem} onPress={async () => {
+                  const d = contextMenuDoc;
+                  setContextMenuDoc(null);
                   suspendLock();
-                  await handleDirectShare(d, member.name); 
+                  await handleDirectShare(d, member.name);
                   setTimeout(() => resumeLock(), 500);
                 }}>
                   <Icon name="share-variant" size={20} color={COLORS.textPrimary} />
@@ -331,7 +332,7 @@ const MemberDetailScreen = ({ route, navigation }) => {
         </TouchableWithoutFeedback>
       </Modal>
 
-      <BulkActionBar 
+      <BulkActionBar
         showMove={false}
         onDelete={() => setDeleteModalVisible(true)}
         onShare={() => setShareSheetVisible(true)}

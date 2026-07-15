@@ -17,8 +17,10 @@ import { formatDate } from '../utils/dateUtils';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { logActivity } from '../utils/dashboardUtils';
 import Share from 'react-native-share';
+import { useIsFocused } from '@react-navigation/native';
 
 const SettingsScreen = ({ navigation }) => {
+  const isFocused = useIsFocused();
   const {
     lockApp, members, saveMembers, documents, saveDocuments, verifyPin,
     isBiometricEnabled, toggleBiometric,
@@ -234,7 +236,7 @@ const SettingsScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      {isFocused && <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />}
       <ScrollView contentContainerStyle={styles.content}>
       <SectionHeader title={t('settings.language').toUpperCase()} />
       <View style={[styles.section, SHADOWS.sm, { padding: 16 }]}>

@@ -360,5 +360,28 @@
     "saveSuccess": "{{count}} documents saved to Downloads/ParivarVault/",
     "openFolder": "Open Folder",
     "longPressHint": "Long press a document to select"
+  },
+  "ocr": {
+    "bannerTitle": "Auto-fill from image",
+    "bannerSubtitle": "Upload your document and we'll fill the fields for you",
+    "bannerCta": "Try it →",
+    "takePhoto": "Take Photo",
+    "chooseGallery": "Choose from Gallery",
+    "useUploaded": "Use Already Uploaded",
+    "reading": "Reading document... 🔍",
+    "detected": "Fields detected from document ✨",
+    "fillBtn": "Fill these fields",
+    "dismiss": "Dismiss",
+    "notDetected": "Not detected",
+    "lowConfidence": "Only {{count}} field(s) detected. Try a clearer image or fill manually.",
+    "noResults": "Couldn't read this document. Please ensure good lighting and try again.",
+    "tryAgain": "Try again",
+    "tipsTitle": "💡 Tips for better results",
+    "tip1": "Lay document flat on a surface",
+    "tip2": "Ensure good lighting, avoid shadows",
+    "tip3": "Capture the full document within frame",
+    "tip4": "Hold camera steady to avoid blur",
+    "fieldFilled": "Auto-filled",
+    "expiryFilled": "Expiry date auto-detected"
   }
 }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Keyboard, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Keyboard, ActivityIndicator, Alert, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
@@ -19,10 +19,11 @@ import BulkProgressSheet from '../components/BulkProgressSheet';
 import BulkMoveModal from '../components/BulkMoveModal';
 import ConfirmModal from '../components/ConfirmModal';
 import { useBulkActions } from '../hooks/useBulkActions';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { BackHandler } from 'react-native';
 
 const SearchScreen = ({ route, navigation }) => {
+  const isFocused = useIsFocused();
   const { t } = useTranslation();
   const { documents, members } = useAppContext();
   const fontFamily = useLanguageFont();
@@ -53,7 +54,14 @@ const SearchScreen = ({ route, navigation }) => {
 
   const handleNavigateToDetail = useCallback((screen, params) => {
     isNavigatingToDetail.current = true;
-    navigation.navigate(screen, params);
+    if (screen === 'MemberDetail' || screen === 'MemberForm') {
+      navigation.navigate('HomeTab', {
+        screen: screen,
+        params: params
+      });
+    } else {
+      navigation.navigate(screen, params);
+    }
   }, [navigation]);
 
   useEffect(() => {
@@ -67,6 +75,12 @@ const SearchScreen = ({ route, navigation }) => {
     });
     
     const unsubscribeFocus = navigation.addListener('focus', () => {
+      // Auto focus if we are not returning from a detail screen, and no filters are present
+      if (!isNavigatingToDetail.current && !route?.params?.category && !route?.params?.filter) {
+        setTimeout(() => {
+          inputRef.current?.focus();
+        }, 350);
+      }
       isNavigatingToDetail.current = false;
     });
 
@@ -74,7 +88,7 @@ const SearchScreen = ({ route, navigation }) => {
       unsubscribeBlur();
       unsubscribeFocus();
     };
-  }, [navigation]);
+  }, [navigation, route]);
 
   useFocusEffect(
     useCallback(() => {
@@ -98,12 +112,18 @@ const SearchScreen = ({ route, navigation }) => {
     if (saved) {
       setRecentSearches(JSON.parse(saved));
     }
-    
-    // Check for incoming route params
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    // Check for incoming route params dynamically
     if (route?.params?.category) {
       const cat = route.params.category;
       setFilters({ types: ['member', 'document'], categories: [cat], members: [], status: 'all', sort: 'relevance' });
       setQuery('');
+      
+      // Clear route params so they don't persist on next manual focus
+      navigation.setParams({ category: undefined, filter: undefined });
     } else if (route?.params?.filter) {
       const f = route.params.filter;
       if (f === 'Valid') {
@@ -112,22 +132,10 @@ const SearchScreen = ({ route, navigation }) => {
         setFilters({ types: ['member', 'document'], categories: [], members: [], status: 'expired', sort: 'relevance' });
       }
       setQuery('');
-    } else {
-      // Reset filters to default
-      setFilters({ types: ['member', 'document'], categories: [], members: [], status: 'all', sort: 'relevance' });
-      setQuery('');
       
-      // Auto focus with slight delay for animation if no filters
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 100);
-    }
-    
-    // Clear route params so they don't re-trigger on next focus
-    if (route?.params?.category || route?.params?.filter) {
       navigation.setParams({ category: undefined, filter: undefined });
     }
-  }, [route?.params]);
+  }, [route?.params?.category, route?.params?.filter, navigation]);
 
   const saveRecentSearch = (searchQuery) => {
     if (!searchQuery || searchQuery.trim().length < 2) return;
@@ -267,6 +275,7 @@ const SearchScreen = ({ route, navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      {isFocused && <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />}
       <SelectionHeader allSelectableIds={results.documents.map(d => d.id)} />
 
       {/* HEADER */}

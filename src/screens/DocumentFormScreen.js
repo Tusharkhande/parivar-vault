@@ -1,5 +1,6 @@
-import React, { useState, useLayoutEffect } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Text, TextInput, Switch, StatusBar } from 'react-native';
+import React, { useState, useLayoutEffect, useMemo } from 'react';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Text, TextInput, Switch, StatusBar, Image } from 'react-native';
+import Pdf from 'react-native-pdf';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { pick, types, isErrorWithCode, errorCodes } from '@react-native-documents/picker';
@@ -20,6 +21,7 @@ import { useLanguageFont } from '../hooks/useLanguageFont';
 import DateInputField from '../components/DateInputField';
 import { formatDate } from '../utils/dateUtils';
 import { logActivity } from '../utils/dashboardUtils';
+import OCRBanner from '../components/OCRBanner';
 
 const TEMPLATE_ICONS = {
   'Aadhaar': 'card-account-details', 'PAN': 'card-account-details-outline',
@@ -49,8 +51,16 @@ const DocumentFormScreen = ({ route, navigation }) => {
   const [fileReplaced, setFileReplaced] = useState(false);
   const [updateModal, setUpdateModal] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
+  const [ocrDismissed, setOcrDismissed] = useState(false);
 
   const template = DOCUMENT_TEMPLATES[category];
+
+  const hasFilledAnything = useMemo(() => {
+    if (name) return true;
+    if (expiryDate) return true;
+    if (Object.values(fieldValues).some(v => !!v)) return true;
+    return false;
+  }, [name, expiryDate, fieldValues]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -63,9 +73,17 @@ const DocumentFormScreen = ({ route, navigation }) => {
       suspendLock();
       const res = await pick({ type: [types.pdf] });
       if (res && res.length > 0) {
-        setFileUri(res[0].uri);
+        let localUri = res[0].uri;
+        // Copy content:// URIs to local cache so react-native-pdf can read them without permission denial
+        if (localUri.startsWith('content://')) {
+           const destPath = `${RNFS.CachesDirectoryPath}/temp_${Date.now()}.pdf`;
+           await RNFS.copyFile(localUri, destPath);
+           localUri = `file://${destPath}`;
+        }
+        setFileUri(localUri);
         setFileType('pdf');
         setFileReplaced(true);
+        setPageCount(1);
         if (!name) setName(res[0].name.split('.')[0]);
       }
     } catch (err) {
@@ -87,6 +105,7 @@ const DocumentFormScreen = ({ route, navigation }) => {
         setFileUri(result.assets[0].uri);
         setFileType('image');
         setFileReplaced(true);
+        setPageCount(1);
         if (!name) setName(result.assets[0].fileName?.split('.')[0] || 'Document');
       }
     } finally {
@@ -227,6 +246,54 @@ const DocumentFormScreen = ({ route, navigation }) => {
   const renderStep2 = () => (
     <View>
       <Text style={[styles.stepTitle, { fontFamily }]}>{t('documents.documentDetails', 'Document Details')}</Text>
+      
+      {!hasFilledAnything && !ocrDismissed && (
+        <OCRBanner 
+          category={category} 
+          fileUri={fileUri} 
+          fileType={fileType}
+          onDismiss={() => setOcrDismissed(true)}
+          onFillFields={async (data, ocrImages) => {
+            if (data.docName) setName(data.docName);
+            if (data.expiryDate) setExpiryDate(data.expiryDate);
+            const newFields = { ...fieldValues };
+            Object.keys(data).forEach(k => {
+              if (k !== 'docName' && k !== 'expiryDate') {
+                newFields[k] = data[k];
+              }
+            });
+            setFieldValues(newFields);
+            
+            // Cascade image to step 3 if available
+            if (ocrImages && ocrImages.length > 0) {
+              if (ocrImages.length === 1) {
+                setFileUri(ocrImages[0]);
+                setFileType('image');
+                setPageCount(1);
+                setFileReplaced(true);
+              } else {
+                try {
+                  setLoading(true);
+                  const outputPath = `${RNFS.CachesDirectoryPath}/scan_${Date.now()}.pdf`;
+                  const pages = ocrImages.map(img => ({ imagePath: img }));
+                  const pdfPath = await createPdf({ pages, outputPath });
+                  setFileUri(`file://${pdfPath}`);
+                  setFileType('pdf');
+                  setPageCount(ocrImages.length);
+                  setFileReplaced(true);
+                } catch(e) {
+                  console.error('Failed to cascade multi-page scan', e);
+                } finally {
+                  setLoading(false);
+                }
+              }
+            }
+            
+            setOcrDismissed(true);
+          }}
+        />
+      )}
+
       <View style={styles.fieldGroup}>
         <Text style={[styles.fieldLabel, { fontFamily }]}>{t('documents.name', 'Document Name')}</Text>
         <TextInput style={[styles.input, { fontFamily }]} placeholder="e.g. Papa's Aadhaar" placeholderTextColor={COLORS.textMuted} value={name} onChangeText={setName} />
@@ -329,8 +396,23 @@ const DocumentFormScreen = ({ route, navigation }) => {
             {editMode && !fileReplaced ? `Existing file kept (${fileType?.toUpperCase()})` : `File selected (${fileType?.toUpperCase()})`}
           </Text>
           {pageCount > 1 && (
-            <Text style={[styles.pageCountBadge, { fontFamily }]}>Scanned • {pageCount} pages</Text>
+            <Text style={[styles.pageCountBadge, { fontFamily }]}>{pageCount} Pages</Text>
           )}
+        </View>
+      )}
+      
+      {fileUri && (
+        <View style={styles.previewContainer}>
+           {fileType === 'pdf' ? (
+             <Pdf
+                source={{ uri: fileUri, cache: true }}
+                style={styles.previewPdf}
+                fitPolicy={2}
+                horizontal={true}
+             />
+           ) : (
+             <Image source={{ uri: fileUri }} style={styles.previewImage} resizeMode="contain" />
+           )}
         </View>
       )}
       <View style={styles.btnRow}>
@@ -402,6 +484,23 @@ const styles = StyleSheet.create({
     padding: 12, alignItems: 'center', borderWidth: 1, borderColor: COLORS.border,
   },
   templateLabel: { fontSize: 11, fontWeight: '500', textAlign: 'center', marginTop: 6 },
+  previewContainer: {
+    marginTop: 16,
+    height: 350,
+    backgroundColor: '#1E293B',
+    borderRadius: RADIUS.xl,
+    overflow: 'hidden',
+  },
+  previewPdf: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+  },
+  previewImage: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+  },
   fieldGroup: { marginBottom: 16 },
   fieldLabel: { fontSize: 12, fontWeight: '600', color: COLORS.textSecondary, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 },
   input: {

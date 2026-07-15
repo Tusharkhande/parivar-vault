@@ -15,7 +15,7 @@ import BulkShareSheet from '../components/BulkShareSheet';
 import BulkProgressSheet from '../components/BulkProgressSheet';
 import ConfirmModal from '../components/ConfirmModal';
 import { useBulkActions } from '../hooks/useBulkActions';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 
 const ReminderCard = React.memo(({ item, member, t, fontFamily, isSelectionMode, isSelected, onToggle, onLongPress, navigation }) => {
   const expiryTime = new Date(item.expiryDate).getTime();
@@ -56,6 +56,7 @@ const ReminderCard = React.memo(({ item, member, t, fontFamily, isSelectionMode,
 });
 
 const RemindersScreen = ({ navigation }) => {
+  const isFocused = useIsFocused();
   const { documents, members } = useAppContext();
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
@@ -97,7 +98,7 @@ const RemindersScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      {isFocused && <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />}
       
       <SelectionHeader allSelectableIds={expiringDocs.map(d => d.id)} />
       

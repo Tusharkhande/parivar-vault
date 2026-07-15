@@ -16,7 +16,7 @@ import BulkProgressSheet from '../components/BulkProgressSheet';
 import BulkMoveModal from '../components/BulkMoveModal';
 import ConfirmModal from '../components/ConfirmModal';
 import { useBulkActions } from '../hooks/useBulkActions';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 
 const DocCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, onLongPress, members, t, fontFamily, navigation }) => {
   const member = members.find(m => m.id === item.memberId);
@@ -83,6 +83,7 @@ const DocCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, onLon
 });
 
 const VaultScreen = ({ navigation }) => {
+  const isFocused = useIsFocused();
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   const { documents, members } = useAppContext();
@@ -118,23 +119,22 @@ const VaultScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      {isFocused && <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />}
       
       <SelectionHeader allSelectableIds={filteredDocs.map(d => d.id)} />
       
       {/* Search */}
-      {!isSelectionMode && (
-        <TouchableOpacity 
-          style={styles.searchContainer}
-          activeOpacity={0.8}
-          onPress={() => navigation.navigate('Search')}
-        >
-          <Icon name="magnify" size={20} color={COLORS.textMuted} />
-          <Text style={[styles.searchInput, { fontFamily, color: COLORS.textMuted }]}>
-            {t('common.search')}
-          </Text>
-        </TouchableOpacity>
-      )}
+      <TouchableOpacity 
+        style={[styles.searchContainer, isSelectionMode && { opacity: 0 }]}
+        activeOpacity={0.8}
+        onPress={() => !isSelectionMode && navigation.navigate('Search', { autoFocus: true })}
+        disabled={isSelectionMode}
+      >
+        <Icon name="magnify" size={20} color={COLORS.textMuted} />
+        <Text style={[styles.searchInput, { fontFamily, color: COLORS.textMuted }]}>
+          {t('common.search')}
+        </Text>
+      </TouchableOpacity>
 
       <FlatList
         data={filteredDocs}

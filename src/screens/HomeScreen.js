@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Text, Dimensions, Image, StatusBar, RefreshControl } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +30,7 @@ const getGreeting = (t) => {
 };
 
 const HomeScreen = ({ navigation }) => {
+  const isFocused = useIsFocused();
   const { members, documents } = useAppContext();
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
@@ -148,7 +149,8 @@ const HomeScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.primary }} />
+      {isFocused && <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} translucent={false} />}
       
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -156,7 +158,7 @@ const HomeScreen = ({ navigation }) => {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#3730A3']} />}
       >
         {/* SECTION A - GREETING HEADER */}
-        <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
+        <View style={[styles.header, { paddingTop: 16 }]}>
           <View style={styles.headerTop}>
             <View>
               <Text style={[styles.greeting, { fontFamily }]}>{getGreeting(t)}</Text>

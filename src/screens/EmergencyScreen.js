@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { View, StyleSheet, FlatList, TouchableOpacity, Text, StatusBar } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { useAppContext } from '../store';
 import { useTranslation } from 'react-i18next';
@@ -56,8 +56,9 @@ const EmergencyScreen = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      <LinearGradient colors={['#EF4444', '#DC2626']} style={[styles.header, { paddingTop: insets.top + 16 }]}>
+      <SafeAreaView edges={['top']} style={{ backgroundColor: '#DC2626' }} />
+      <StatusBar barStyle="light-content" backgroundColor="#DC2626" translucent={false} />
+      <LinearGradient colors={['#EF4444', '#DC2626']} style={[styles.header, { paddingTop: 16 }]}>
         <View style={styles.headerRow}>
           <View style={styles.headerLeft}>
             <Icon name="alert-decagram" size={24} color={COLORS.white} />
