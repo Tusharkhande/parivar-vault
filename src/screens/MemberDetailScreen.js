@@ -175,7 +175,7 @@ const MemberDetailScreen = ({ route, navigation }) => {
   };
 
   const relationColor = RELATION_COLORS[member.relation] || COLORS.indigo;
-  const relationTranslated = t(`member.relations.${member.relation.toLowerCase()}`, member.relation);
+  const relationTranslated = t(`relations.${member.relation.toLowerCase()}`, member.relation);
 
   return (
     <View style={styles.container}>

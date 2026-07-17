@@ -50,16 +50,17 @@ export const COLORS = {
   gray900: '#111827',
 
   // SEMANTIC
-  bg: '#F8FAFF',               // Very slight blue tint on white bg
-  background: '#F8FAFF',       
+  bg: '#F8FAFC',               // Slate 50
+  background: '#F8FAFC',       
   card: '#FFFFFF',
   surface: '#FFFFFF',
-  border: '#E5E7EB',
-  borderLight: '#F3F4F6',
-  textPrimary: '#1A3A6B',      // Navy for primary text
-  textSecondary: '#6B7280',
-  textMuted: '#9CA3AF',
-  textLight: '#9CA3AF',
+  surfaceVariant: '#F1F5F9',   // Slate 100
+  border: '#E2E8F0',           // Slate 200
+  borderLight: '#F1F5F9',
+  textPrimary: '#0F172A',      // Slate 900
+  textSecondary: '#64748B',    // Slate 500
+  textMuted: '#94A3B8',        // Slate 400
+  textLight: '#94A3B8',
   textWhite: '#FFFFFF',
 };
 
@@ -78,42 +79,43 @@ export const GRADIENTS = {
   onboarding3: ['#F0FDF4', '#DCFCE7'],
   
   // Backwards compat
-  indigo: ['#1A3A6B', '#2554A0'],
-  indigoPurple: ['#1A3A6B', '#2554A0'],
+  indigo: ['#2563EB', '#1D4ED8'],
+  indigoPurple: ['#2563EB', '#1D4ED8'],
   saffron: ['#F97316', '#EA6C00'],
-  card: ['#FFFFFF', '#F8FAFF'],
+  card: ['#FFFFFF', '#F8FAFC'],
 };
 
 export const SHADOWS = {
   sm: {
-    shadowColor: '#0F2547',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.02,
     shadowRadius: 2,
-    elevation: 1,
+    elevation: 0,
   },
   md: {
-    shadowColor: '#0F2547',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
+    elevation: 1,
   },
   lg: {
-    shadowColor: '#0F2547',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 6,
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
   },
 };
 
 export const RADIUS = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  xxl: 24,
+  xs: 4,
+  sm: 6,
+  md: 8,
+  lg: 12,
+  xl: 16,
+  xxl: 20,
   full: 999,
 };
 

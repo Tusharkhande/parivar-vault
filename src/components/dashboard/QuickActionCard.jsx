@@ -16,8 +16,8 @@ const QuickActionCard = ({ title, subtitle, icon, color, onPress }) => {
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <View style={[styles.iconContainer, { backgroundColor: color + '10' }]}>
-        <Icon name={icon} size={28} color={color} />
+      <View style={styles.iconContainer}>
+        <Icon name={icon} size={22} color={color || COLORS.textPrimary} />
       </View>
       <Text style={[styles.title, { fontFamily }]} numberOfLines={1}>{title}</Text>
       <Text style={[styles.subtitle, { fontFamily }]} numberOfLines={2}>{subtitle}</Text>
@@ -28,23 +28,21 @@ const QuickActionCard = ({ title, subtitle, icon, color, onPress }) => {
 const styles = StyleSheet.create({
   card: {
     width: CARD_WIDTH,
-    backgroundColor: COLORS.card,
-    borderRadius: RADIUS.xl,
-    padding: 16,
-    marginBottom: 16,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
+    padding: 12,
+    marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.03)',
+    borderColor: COLORS.border,
   },
   iconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 32,
+    height: 32,
     justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 8,
   },
   title: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
     color: COLORS.textPrimary,
     marginBottom: 4,

@@ -181,7 +181,13 @@ const MemberFormScreen = ({ route, navigation }) => {
                 ]}
                 onPress={() => setRelation(r)}
               >
-                <Text style={[styles.chipText, { color: isSelected ? COLORS.white : chipColor, fontFamily }]}>{t(`member.relations.${r.toLowerCase()}`, r)}</Text>
+                <Text style={[
+                  styles.chipText,
+                  { fontFamily },
+                  isSelected ? { color: COLORS.white, fontWeight: '600' } : { color: chipColor }
+                ]}>
+                  {t(`relations.${r.toLowerCase()}`, r)}
+                </Text>
               </TouchableOpacity>
             );
           })}

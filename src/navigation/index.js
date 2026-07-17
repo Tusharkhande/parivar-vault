@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -25,6 +25,8 @@ import RemindersScreen from '../screens/RemindersScreen';
 import EmergencyScreen from '../screens/EmergencyScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import SearchScreen from '../screens/SearchScreen';
+import MembersScreen from '../screens/MembersScreen';
+import MemberPickerSheet from '../components/MemberPickerSheet';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -42,6 +44,8 @@ const HomeStackNavigator = () => {
       }}
     >
       <HomeStack.Screen name="HomeMain" component={HomeScreen} options={{ headerShown: false }} />
+      <HomeStack.Screen name="Search" component={SearchScreen} options={{ headerShown: false }} />
+      <HomeStack.Screen name="Members" component={MembersScreen} options={{ headerShown: false }} />
       <HomeStack.Screen name="MemberForm" component={MemberFormScreen} options={{ title: t('member.addTitle', 'Add Member') }} />
       <HomeStack.Screen name="MemberDetail" component={MemberDetailScreen} options={{ title: t('home.documents', 'Documents') }} />
     </HomeStack.Navigator>
@@ -50,39 +54,61 @@ const HomeStackNavigator = () => {
 
 const TAB_CONFIG = {
   HomeTab: { icon: 'home', iconOutline: 'home-outline', labelKey: 'home.title' },
-  Search: { icon: 'magnify', iconOutline: 'magnify', labelKey: 'search.title' },
-  Vault: { icon: 'safe-square', iconOutline: 'safe-square-outline', labelKey: 'documents.title' },
+  Vault: { icon: 'folder-multiple', iconOutline: 'folder-multiple-outline', labelKey: 'home.documents' },
+  Add: { icon: 'plus', iconOutline: 'plus', labelKey: 'common.add' },
   Reminders: { icon: 'bell', iconOutline: 'bell-outline', labelKey: 'reminders.title' },
   Settings: { icon: 'cog', iconOutline: 'cog-outline', labelKey: 'settings.title' },
 };
 
-const MainTabNavigator = () => {
+const MainTabNavigator = ({ navigation }) => {
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   const insets = useSafeAreaInsets();
   const { isSelectionMode } = useSelectionContext();
+  const { members } = useAppContext();
+  const [pickerVisible, setPickerVisible] = useState(false);
+
+  const handleAddPress = () => {
+    if (members.length === 0) {
+      navigation.navigate('MemberForm');
+    } else if (members.length === 1) {
+      navigation.navigate('DocumentForm', { memberId: members[0].id, editMode: false });
+    } else {
+      setPickerVisible(true);
+    }
+  };
 
   return (
-    <Tab.Navigator
+    <>
+      <Tab.Navigator
       screenOptions={({ route }) => ({
         tabBarIcon: ({ focused, size }) => {
           const config = TAB_CONFIG[route.name];
           return (
-            <Icon
-              name={focused ? config.icon : config.iconOutline}
-              size={22}
-              color={focused ? COLORS.accent : COLORS.textMuted}
-            />
+            <View style={{
+              backgroundColor: focused ? COLORS.primary + '20' : 'transparent',
+              width: 64,
+              height: 32,
+              borderRadius: 16,
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginBottom: 4,
+            }}>
+              <Icon
+                name={focused ? config.icon : config.iconOutline}
+                size={24}
+                color={focused ? COLORS.primaryDark : COLORS.textSecondary}
+              />
+            </View>
           );
         },
         tabBarLabel: ({ focused }) => {
           const config = TAB_CONFIG[route.name];
           return (
             <Text style={{
-              fontSize: 11, fontWeight: focused ? '600' : '400',
-              color: focused ? COLORS.accent : COLORS.textMuted,
-              marginTop: -2,
-              fontFamily
+              fontSize: 11, fontWeight: focused ? '600' : '500',
+              color: focused ? COLORS.textPrimary : COLORS.textSecondary,
+              fontFamily,
             }}>
               {t(config.labelKey)}
             </Text>
@@ -91,25 +117,67 @@ const MainTabNavigator = () => {
         headerShown: false,
         tabBarStyle: {
           display: isSelectionMode ? 'none' : 'flex',
-          backgroundColor: COLORS.white,
+          backgroundColor: COLORS.surface,
           borderTopWidth: 0,
           elevation: 8,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: -2 },
-          shadowOpacity: 0.06,
-          shadowRadius: 8,
+          shadowColor: '#0F172A',
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.04,
+          shadowRadius: 12,
+          height: 68 + (insets.bottom || 0),
+          paddingBottom: insets.bottom || 8,
+          paddingTop: 8,
         },
         tabBarItemStyle: {
-          paddingVertical: 6,
+          paddingVertical: 2,
         },
       })}
     >
       <Tab.Screen name="HomeTab" component={HomeStackNavigator} options={{ title: t('home.title') }} />
-      <Tab.Screen name="Search" component={SearchScreen} options={{ unmountOnBlur: true }} />
       <Tab.Screen name="Vault" component={VaultScreen} />
+      <Tab.Screen 
+        name="Add" 
+        component={View} 
+        options={{
+          tabBarButton: (props) => (
+            <TouchableOpacity
+              activeOpacity={0.9}
+              onPress={handleAddPress}
+              style={{
+                top: -16,
+                justifyContent: 'center',
+                alignItems: 'center',
+                flex: 1,
+              }}
+            >
+              <View style={{
+                width: 56,
+                height: 56,
+                borderRadius: 28,
+                backgroundColor: COLORS.saffron,
+                justifyContent: 'center',
+                alignItems: 'center',
+                shadowColor: COLORS.saffron,
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.3,
+                shadowRadius: 8,
+                elevation: 5,
+              }}>
+                <Icon name="plus" size={32} color={COLORS.white} />
+              </View>
+            </TouchableOpacity>
+          )
+        }} 
+      />
       <Tab.Screen name="Reminders" component={RemindersScreen} />
       <Tab.Screen name="Settings" component={SettingsScreen} />
     </Tab.Navigator>
+    <MemberPickerSheet 
+      visible={pickerVisible} members={members} 
+      onClose={() => setPickerVisible(false)} 
+      onSelect={(member) => { setPickerVisible(false); navigation.navigate('DocumentForm', { memberId: member.id, editMode: false }); }} 
+    />
+  </>
   );
 };
 

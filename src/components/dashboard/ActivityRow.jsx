@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { COLORS, RADIUS } from '../../constants/theme';
+import { COLORS } from '../../constants/theme';
 import { useLanguageFont } from '../../hooks/useLanguageFont';
 import { useTranslation } from 'react-i18next';
 import { formatDistanceToNow } from 'date-fns';
@@ -19,12 +19,24 @@ const getActivityConfig = (type) => {
   }
 };
 
+const getActivityDetails = (type, params, t) => {
+  switch (type) {
+    case 'docAdded': return { action: t('common.add', 'Added'), target: params.doc };
+    case 'docUpdated': return { action: t('common.update', 'Updated'), target: params.doc };
+    case 'docDeleted': return { action: t('common.delete', 'Deleted'), target: params.doc };
+    case 'docShared': return { action: t('common.share', 'Shared'), target: params.doc };
+    case 'memberAdded': return { action: t('common.add', 'Added'), target: params.member };
+    case 'memberUpdated': return { action: t('common.update', 'Updated'), target: params.member };
+    case 'backupCreated': return { action: t('dashboard.backupCreated', 'Backup Created'), target: 'System' };
+    default: return { action: t(`dashboard.${type}`, params), target: null };
+  }
+};
+
 const ActivityRow = ({ activity }) => {
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   const { icon, color } = getActivityConfig(activity.type);
-
-  const text = t(`dashboard.${activity.type}`, activity.params);
+  const { action, target } = getActivityDetails(activity.type, activity.params || {}, t);
   
   let timeStr = '';
   try {
@@ -33,12 +45,13 @@ const ActivityRow = ({ activity }) => {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.iconContainer, { backgroundColor: color + '15' }]}>
-        <Icon name={icon} size={20} color={color} />
+      <View style={[styles.iconContainer, { backgroundColor: color ? color + '08' : COLORS.primary + '08' }]}>
+        <Icon name={icon} size={20} color={color || COLORS.primary} />
       </View>
       <View style={styles.content}>
-        <Text style={[styles.text, { fontFamily }]} numberOfLines={2}>{text}</Text>
-        <Text style={[styles.time, { fontFamily }]}>{timeStr}</Text>
+        <Text style={[styles.actionText, { fontFamily }]} numberOfLines={1}>{action}</Text>
+        {target && <Text style={[styles.targetText, { fontFamily }]} numberOfLines={1}>{target}</Text>}
+        <Text style={[styles.timeText, { fontFamily }]}>{timeStr}</Text>
       </View>
     </View>
   );
@@ -47,32 +60,40 @@ const ActivityRow = ({ activity }) => {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    alignItems: 'flex-start',
+    paddingVertical: 14,
+    paddingHorizontal: 4,
   },
   iconContainer: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 12,
+    backgroundColor: COLORS.primary + '08',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: 16,
   },
   content: {
     flex: 1,
+    justifyContent: 'center',
   },
-  text: {
-    fontSize: 14,
+  actionText: {
+    fontSize: 15,
     color: COLORS.textPrimary,
-    fontWeight: '500',
-    lineHeight: 20,
+    fontWeight: '600', // SemiBold
+    letterSpacing: -0.2,
+    marginBottom: 2,
   },
-  time: {
+  targetText: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    fontWeight: '500', // Medium
+    marginBottom: 4,
+  },
+  timeText: {
     fontSize: 12,
     color: COLORS.textMuted,
-    marginTop: 2,
+    fontWeight: '400', // Regular
   },
 });
 

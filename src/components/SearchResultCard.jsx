@@ -2,46 +2,51 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
-import { COLORS, SHADOWS, RADIUS, CATEGORY_COLORS, RELATION_COLORS, SELECTION } from '../constants/theme';
+import { COLORS, SHADOWS, RADIUS, CATEGORY_COLORS, RELATION_COLORS } from '../constants/theme';
 import { getCategoryTransKey } from '../constants/templates';
 import HighlightText from './HighlightText';
+import { formatDate } from '../utils/dateUtils';
+import { useLanguageFont } from '../hooks/useLanguageFont';
 
 const SearchResultCard = ({ type, item, query, onPress, onLongPress, members, isSelectionMode, isSelected, onToggleSelect }) => {
   const { t } = useTranslation();
+  const fontFamily = useLanguageFont();
   
   if (type === 'member') {
-    const relColor = RELATION_COLORS[item.relation] || COLORS.textSecondary;
-    const relTranslated = t(`members.relations.${item.relation.toLowerCase()}`, item.relation);
+    const relColor = RELATION_COLORS[item.relation] || COLORS.primary;
+    const relTranslated = t(`relations.${item.relation.toLowerCase()}`, item.relation);
     
     // Calculate doc count efficiently if not passed
     const docCount = item.docCount || 0; 
     
     return (
       <TouchableOpacity 
-        style={[styles.card, isSelectionMode && { opacity: 0.5 }]} 
+        style={[styles.tile, SHADOWS.sm, isSelectionMode && { opacity: 0.5 }]} 
         onPress={isSelectionMode ? null : onPress} 
         onLongPress={isSelectionMode ? null : onLongPress}
         delayLongPress={400}
         activeOpacity={0.7}
       >
-        <View style={[styles.avatar, { backgroundColor: relColor + '15' }]}>
+        <View style={[styles.tileAvatarFallback, { backgroundColor: relColor + '15' }]}>
           <Icon name="account" size={24} color={relColor} />
         </View>
-        <View style={styles.cardBody}>
+        <View style={styles.tileContent}>
           <HighlightText 
             text={item.name} 
             query={query} 
-            style={styles.title} 
+            style={[styles.tileName, { fontFamily }]} 
           />
-          <HighlightText 
-            text={relTranslated} 
-            query={query} 
-            style={styles.subtitle} 
-          />
+          <View style={styles.tileMeta}>
+            <HighlightText 
+              text={relTranslated} 
+              query={query} 
+              style={[styles.tileRelation, { fontFamily, color: relColor }]} 
+            />
+            <Text style={styles.metaDot}>•</Text>
+            <Text style={[styles.tileDocsCount, { fontFamily }]}>{docCount} docs</Text>
+          </View>
         </View>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{docCount}</Text>
-        </View>
+        <Icon name="chevron-right" size={20} color={COLORS.border} style={styles.chevron} />
       </TouchableOpacity>
     );
   }
@@ -51,63 +56,54 @@ const SearchResultCard = ({ type, item, query, onPress, onLongPress, members, is
     const catTransKey = getCategoryTransKey(item.category);
     const catTranslated = t(`documents.categories.${catTransKey}`, item.category);
     
-    const memberName = item.memberName || members?.find(m => m.id === item.memberId)?.name || '';
+    const memberName = item.memberName || members?.find(m => m.id === item.memberId)?.name || t('common.unknown', 'Unknown');
     
-    // Determine expiry status
-    const isExpired = item.expiryDate && new Date(item.expiryDate).getTime() < Date.now();
-    const isExpiringSoon = item.expiryDate && !isExpired && 
-        (new Date(item.expiryDate).getTime() - Date.now() < 90 * 24 * 60 * 60 * 1000);
-
     return (
       <TouchableOpacity 
-        style={styles.card} 
+        style={[styles.tile, SHADOWS.sm, isSelectionMode && isSelected && styles.tileSelected]} 
         onPress={isSelectionMode ? () => onToggleSelect?.(item.id) : onPress} 
         onLongPress={isSelectionMode ? null : onLongPress}
         delayLongPress={400}
         activeOpacity={0.7}
       >
-        {isSelectionMode && isSelected && (
-          <View style={[StyleSheet.absoluteFill, styles.selectedOverlay]} />
-        )}
-        
-        <View style={[styles.avatar, { backgroundColor: catColor + '15' }]}>
+        <View style={[styles.tileAvatarFallback, { backgroundColor: catColor + '15' }]}>
           <Icon name="file-document-outline" size={24} color={catColor} />
         </View>
-        <View style={styles.cardBody}>
+        
+        <View style={styles.tileContent}>
           <HighlightText 
             text={item.name} 
             query={query} 
-            style={styles.title} 
+            style={[styles.tileName, { fontFamily }]} 
+            numberOfLines={1}
           />
-          <View style={styles.docSubRow}>
-            <View style={[styles.catBadge, { backgroundColor: catColor + '15' }]}>
+          <View style={styles.tileMeta}>
+            <HighlightText 
+              text={memberName} 
+              query={query} 
+              style={[styles.tileDocsCount, { fontFamily }]} 
+              numberOfLines={1}
+            />
+            <Text style={styles.metaDot}>•</Text>
+            <Text style={[styles.tileDocsCount, { fontFamily }]}>{formatDate(item.dateAdded)}</Text>
+          </View>
+          <View style={styles.tileBadges}>
+            <View style={[styles.badge, { backgroundColor: catColor + '15' }]}>
               <HighlightText 
                 text={catTranslated} 
                 query={query} 
-                style={[styles.catBadgeText, { color: catColor }]} 
-              />
-            </View>
-            <View style={styles.memberBadge}>
-              <Icon name="account-circle" size={14} color={COLORS.textSecondary} style={{marginRight: 4}} />
-              <HighlightText 
-                text={memberName} 
-                query={query} 
-                style={styles.memberBadgeText} 
+                style={[styles.badgeText, { color: catColor, fontFamily }]} 
               />
             </View>
           </View>
         </View>
         
-        {isExpired && (
-          <View style={[styles.expiryBadge, { backgroundColor: COLORS.error + '15' }]}>
-            <Icon name="alert-circle" size={12} color={COLORS.error} />
-            <Text style={[styles.expiryText, { color: COLORS.error }]}>Expired</Text>
-          </View>
+        {!isSelectionMode && (
+          <Icon name="chevron-right" size={20} color={COLORS.border} style={styles.chevron} />
         )}
-        {isExpiringSoon && (
-          <View style={[styles.expiryBadge, { backgroundColor: COLORS.warning + '15' }]}>
-            <Icon name="clock-alert" size={12} color={COLORS.warning} />
-            <Text style={[styles.expiryText, { color: COLORS.warning }]}>Soon</Text>
+        {isSelectionMode && (
+          <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
+            {isSelected && <Icon name="check" size={14} color={COLORS.white} />}
           </View>
         )}
       </TouchableOpacity>
@@ -118,99 +114,87 @@ const SearchResultCard = ({ type, item, query, onPress, onLongPress, members, is
 };
 
 const styles = StyleSheet.create({
-  card: {
+  tile: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.card,
-    padding: 16,
-    borderRadius: RADIUS.lg,
+    borderRadius: RADIUS.xl,
+    padding: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: 'transparent',
-    ...SHADOWS.sm,
+    borderColor: COLORS.borderLight,
+    overflow: 'hidden',
   },
-  selectedOverlay: {
-    backgroundColor: SELECTION.overlayColor,
-    opacity: SELECTION.overlayOpacity,
-    borderRadius: RADIUS.lg,
-    borderWidth: SELECTION.borderWidth,
-    borderColor: SELECTION.borderColor,
+  tileSelected: {
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.primary + '0A',
   },
-  avatar: {
+  tileAvatarFallback: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: RADIUS.full,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 16,
   },
-  cardBody: {
+  tileContent: {
     flex: 1,
+    marginLeft: 16,
     justifyContent: 'center',
   },
-  title: {
+  tileName: {
     fontSize: 16,
     fontWeight: '600',
     color: COLORS.textPrimary,
     marginBottom: 4,
   },
-  subtitle: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
-  },
-  badge: {
-    backgroundColor: COLORS.bg,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  badgeText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-  },
-  docSubRow: {
+  tileMeta: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
-    flexWrap: 'wrap',
-    gap: 8,
   },
-  catBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  catBadgeText: {
-    fontSize: 12,
+  tileRelation: {
+    fontSize: 13,
     fontWeight: '500',
   },
-  memberBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  memberBadgeText: {
+  metaDot: {
+    color: COLORS.textMuted,
+    marginHorizontal: 6,
     fontSize: 12,
+  },
+  tileDocsCount: {
+    fontSize: 13,
     color: COLORS.textSecondary,
   },
-  expiryBadge: {
+  tileBadges: {
     flexDirection: 'row',
-    alignItems: 'center',
+    marginTop: 6,
+  },
+  badge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: RADIUS.sm,
+    marginRight: 6,
+  },
+  badgeText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  chevron: {
     marginLeft: 8,
   },
-  expiryText: {
-    fontSize: 10,
-    fontWeight: '600',
-    marginLeft: 4,
-  }
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: COLORS.border,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 12,
+  },
+  checkboxSelected: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
 });
 
-export default React.memo(SearchResultCard, (prev, next) => {
-  return prev.isSelected === next.isSelected &&
-         prev.isSelectionMode === next.isSelectionMode &&
-         prev.item === next.item &&
-         prev.query === next.query;
-});
+export default SearchResultCard;

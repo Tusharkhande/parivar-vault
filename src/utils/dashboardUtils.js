@@ -142,6 +142,13 @@ export const getRecentActivity = () => {
   return [];
 };
 
+export const getRecentDocuments = (documents) => {
+  if (!documents || !Array.isArray(documents)) return [];
+  return [...documents]
+    .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))
+    .slice(0, 3);
+};
+
 export const logActivity = (type, params = {}) => {
   try {
     const current = getRecentActivity();

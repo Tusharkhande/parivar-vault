@@ -16,8 +16,8 @@ const MemberPickerSheet = ({ visible, members, onClose, onSelect }) => {
   useEffect(() => {
     if (visible) {
       setInternalVisible(true);
-      translateY.value = withSpring(0, { damping: 20, stiffness: 200 });
-      opacity.value = withTiming(1, { duration: 200 });
+      translateY.value = withTiming(0, { duration: 250 });
+      opacity.value = withTiming(1, { duration: 250 });
     } else {
       translateY.value = withTiming(500, { duration: 250 }, (isFinished) => {
         if (isFinished) runOnJS(setInternalVisible)(false);
@@ -25,6 +25,13 @@ const MemberPickerSheet = ({ visible, members, onClose, onSelect }) => {
       opacity.value = withTiming(0, { duration: 250 });
     }
   }, [visible]);
+
+  const handleClose = () => {
+    translateY.value = withTiming(500, { duration: 250 }, (isFinished) => {
+      if (isFinished) runOnJS(onClose)();
+    });
+    opacity.value = withTiming(0, { duration: 250 });
+  };
 
   const handleSelect = (member) => {
     translateY.value = withTiming(500, { duration: 250 }, (isFinished) => {
@@ -44,9 +51,9 @@ const MemberPickerSheet = ({ visible, members, onClose, onSelect }) => {
   const getInitials = (n) => n ? n.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : '?';
 
   return (
-    <Modal visible={internalVisible || visible} transparent animationType="none">
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
       <View style={styles.overlay}>
-        <TouchableWithoutFeedback onPress={onClose}>
+        <TouchableWithoutFeedback onPress={handleClose}>
           <Animated.View style={[styles.backdrop, backdropStyle]} />
         </TouchableWithoutFeedback>
         <Animated.View style={[styles.sheet, sheetStyle]}>
@@ -81,8 +88,10 @@ const MemberPickerSheet = ({ visible, members, onClose, onSelect }) => {
                     )}
                   </View>
                   <View style={styles.memberInfo}>
-                    <Text style={[styles.memberName, { fontFamily }]}>{item.name}</Text>
-                    <Text style={[styles.memberRelation, { fontFamily }]}>{t(`member.relations.${item.relation.toLowerCase()}`, item.relation)}</Text>
+                    <Text style={[styles.memberName, { fontFamily }]} numberOfLines={1}>{item.name}</Text>
+                    <Text style={[styles.memberRelation, { fontFamily, color: relationColor }]}>
+                      {t(`relations.${item.relation.toLowerCase()}`, item.relation)}
+                    </Text>
                   </View>
                   <Icon name="chevron-right" size={20} color={COLORS.border} />
                 </TouchableOpacity>

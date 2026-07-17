@@ -17,7 +17,7 @@ export const createBackup = async (password, onProgress) => {
     const members = storage.getString('members') || '[]';
     const documents = storage.getString('documents') || '[]';
     const dataObj = {
-      members: JSON.parse(members),
+      members: JSON.parse(members).map(({ avatarPath, ...rest }) => rest),
       documents: JSON.parse(documents)
     };
     await RNFS.writeFile(`${BACKUP_DIR}/data.json`, JSON.stringify(dataObj), 'utf8');
@@ -109,7 +109,8 @@ export const restoreBackup = async (filePath, password, onProgress) => {
     if (onProgress) onProgress(60, 'Merging members...');
     for (const backupMember of dataObj.members) {
       if (!currentMembers.some(m => m.id === backupMember.id)) {
-        mergedMembers.push(backupMember);
+        const { avatarPath, ...cleanMember } = backupMember;
+        mergedMembers.push(cleanMember);
       }
     }
     

@@ -99,7 +99,10 @@
     "changePhoto": "फोटो बदला",
     "tapToAddPhoto": "फोटो जोडण्यासाठी टॅप करा",
     "updateConfirm": "या सदस्याचे बदल जतन करायचे?",
-    "fillRequired": "कृपया सर्व आवश्यक फील्ड भरा"
+    "fillRequired": "कृपया सर्व आवश्यक फील्ड भरा",
+    "emptyTitle": "कोणतेही सदस्य सापडले नाहीत",
+    "emptyDesc": "प्रारंभ करण्यासाठी तुमचा पहिला कुटुंबाचा सदस्य जोडा.",
+    "addMember": "सदस्य जोडा"
   },
   "documents": {
     "title": "दस्तऐवज",
@@ -141,7 +144,15 @@
     "updateConfirm": "या दस्तऐवजाचे बदल जतन करायचे?",
     "notFound": "दस्तऐवज सापडला नाही",
     "expiresOn": "{{date}} रोजी कालबाह्य होईल",
-    "deleteConfirm": "तुम्हाला नक्की हा दस्तऐवज हटवायचा आहे का?"
+    "deleteConfirm": "तुम्हाला नक्की हा दस्तऐवज हटवायचा आहे का?",
+    "sortBy": "यानुसार क्रमवारी लावा",
+    "sortNewest": "नुकतेच जोडलेले",
+    "sortRecentlyUpdated": "नुकतेच अपडेट केलेले",
+    "sortOldest": "सर्वात जुने",
+    "sortNameAsc": "नाव (A-Z)",
+    "sortNameDesc": "नाव (Z-A)",
+    "all": "सर्व",
+    "selectMultiple": "एकाधिक निवडा"
   },
   "reminders": {
     "title": "स्मरणपत्रे",
@@ -287,10 +298,10 @@
     "sort_expiring": "सर्वात लवकर संपणारे"
   },
   "dashboard": {
-    "goodMorning": "शुभ सकाळ 🌅",
-    "goodAfternoon": "शुभ दुपार ☀️",
-    "goodEvening": "शुभ संध्याकाळ 🌆",
-    "goodNight": "शुभ रात्री 🌙",
+    "goodMorning": "शुभ सकाळ",
+    "goodAfternoon": "शुभ दुपार",
+    "goodEvening": "शुभ संध्याकाळ",
+    "goodNight": "शुभ रात्री",
     "vaultSecure": "तुमचा परिवार व्हॉल्ट सुरक्षित आहे 🔐",
     "healthScore": "दस्तऐवज आरोग्य स्कोअर",
     "excellent": "उत्कृष्ट",
@@ -383,5 +394,19 @@
     "tip4": "अस्पष्टता टाळण्यासाठी कॅमेरा स्थिर ठेवा",
     "fieldFilled": "स्वयं-भरले",
     "expiryFilled": "समाप्ती तारीख आपोआप सापडली"
+  },
+  "relations": {
+    "self": "स्वतः",
+    "spouse": "पती/पत्नी",
+    "child": "मुलगा/मुलगी",
+    "papa": "वडील",
+    "maa": "आई",
+    "bhai": "भाऊ",
+    "behen": "बहीण",
+    "dada": "आजोबा",
+    "dadi": "आजी",
+    "nana": "आजोबा (आईचे वडील)",
+    "nani": "आजी (आईची आई)",
+    "other": "इतर"
   }
 }

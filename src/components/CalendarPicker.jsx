@@ -45,7 +45,7 @@ const CalendarPicker = forwardRef(({ initialDate, minDate, maxDate, onSelect, on
 
   useEffect(() => {
     if (visible) {
-      translateY.value = withSpring(0, { damping: 20, stiffness: 200 });
+      translateY.value = withTiming(0, { duration: 250 });
     } else {
       translateY.value = withTiming(height, { duration: 250 });
     }
@@ -134,12 +134,12 @@ const CalendarPicker = forwardRef(({ initialDate, minDate, maxDate, onSelect, on
   if (!visible) return null;
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={handleClose}>
-      <TouchableWithoutFeedback onPress={handleClose}>
-        <View style={styles.overlay} />
-      </TouchableWithoutFeedback>
-      
-      <Animated.View style={[styles.sheetContainer, animatedStyle]}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
+      <View style={styles.container}>
+        <TouchableWithoutFeedback onPress={handleClose}>
+          <View style={styles.overlay} />
+        </TouchableWithoutFeedback>
+        <Animated.View style={[styles.sheetContainer, animatedStyle]}>
         <View style={styles.indicatorContainer}>
           <View style={styles.indicator} />
         </View>
@@ -232,11 +232,16 @@ const CalendarPicker = forwardRef(({ initialDate, minDate, maxDate, onSelect, on
           </View>
         )}
       </Animated.View>
+      </View>
     </Modal>
   );
 });
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(0,0,0,0.4)',

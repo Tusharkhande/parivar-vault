@@ -1,25 +1,22 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Text, Dimensions, Image, StatusBar, RefreshControl } from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity, Text, Dimensions, Image, StatusBar, RefreshControl, Pressable } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
-import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
+import { formatDistanceToNow } from 'date-fns';
 
 import { useAppContext } from '../store';
-import { COLORS, SHADOWS, RADIUS, RELATION_COLORS } from '../constants/theme';
+import { COLORS, RELATION_COLORS } from '../constants/theme';
 import { useLanguageFont } from '../hooks/useLanguageFont';
-import { getQuickStats, getUrgentAlerts, getCategoryBreakdown, getRecentActivity } from '../utils/dashboardUtils';
+import { getQuickStats, getUrgentAlerts, getCategoryBreakdown, getRecentActivity, getRecentDocuments } from '../utils/dashboardUtils';
 
-import QuickStatCard from '../components/dashboard/QuickStatCard';
 import AlertCard from '../components/dashboard/AlertCard';
 import ActivityRow from '../components/dashboard/ActivityRow';
-import CategoryBar from '../components/dashboard/CategoryBar';
-import QuickActionCard from '../components/dashboard/QuickActionCard';
 import MemberPickerSheet from '../components/MemberPickerSheet';
 
 const { width } = Dimensions.get('window');
-const CARD_WIDTH = (width - 48 - 12) / 2;
 
 const getGreeting = (t) => {
   const hour = new Date().getHours();
@@ -28,6 +25,8 @@ const getGreeting = (t) => {
   if (hour >= 17 && hour < 21) return t('dashboard.goodEvening');
   return t('dashboard.goodNight');
 };
+
+const getInitials = (name) => name ? name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : '?';
 
 const HomeScreen = ({ navigation }) => {
   const isFocused = useIsFocused();
@@ -42,17 +41,16 @@ const HomeScreen = ({ navigation }) => {
   const [stats, setStats] = useState({ totalDocs: 0, totalMembers: 0, valid: 0, expiring: 0, expired: 0, storageStr: '0 B' });
   const [alerts, setAlerts] = useState([]);
   const [activities, setActivities] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [recentDocs, setRecentDocs] = useState([]);
   const [pickerVisible, setPickerVisible] = useState(false);
 
   const loadData = async () => {
     try {
       const statsData = await getQuickStats(members, documents);
       setStats(statsData);
-      
       setAlerts(getUrgentAlerts(documents, members));
       setActivities(getRecentActivity());
-      setCategories(getCategoryBreakdown(documents));
+      setRecentDocs(getRecentDocuments(documents));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -70,8 +68,6 @@ const HomeScreen = ({ navigation }) => {
     loadData();
   };
 
-  const expiringIn30DaysCount = alerts.filter(a => a.type === 'expiring').length;
-
   const handleAddDocument = () => {
     if (members.length === 0) {
       navigation.navigate('MemberForm');
@@ -82,137 +78,134 @@ const HomeScreen = ({ navigation }) => {
     }
   };
 
-  const getInitials = (name) => {
-    return name ? name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : '?';
-  };
-
-  const getMemberHealth = (memberId) => {
-    const memberDocs = documents.filter(d => d.memberId === memberId);
-    if (memberDocs.length === 0) return 'gray';
-    
-    const now = Date.now();
-    const DAY_MS = 24 * 60 * 60 * 1000;
-    let hasExpired = false;
-    let hasExpiring = false;
-
-    memberDocs.forEach(doc => {
-      if (!doc.expiryDate) return;
-      const days = (new Date(doc.expiryDate).getTime() - now) / DAY_MS;
-      if (days < 0) hasExpired = true;
-      else if (days <= 30) hasExpiring = true;
-    });
-
-    if (hasExpired) return 'red';
-    if (hasExpiring) return 'orange';
-    return 'green';
-  };
-
-  const MemberCard = ({ item }) => {
-    const memberDocs = documents.filter(d => d.memberId === item.id);
-    const relationColor = RELATION_COLORS[item.relation] || COLORS.indigo;
-    const relationTranslated = t(`member.relations.${item.relation.toLowerCase()}`, item.relation);
-    
-    const healthStatus = getMemberHealth(item.id);
-    const dotColor = healthStatus === 'green' ? '#16A34A' : healthStatus === 'orange' ? '#F97316' : healthStatus === 'red' ? '#DC2626' : '#9CA3AF';
+  // Sub-components
+  const ActionBtn = ({ label, icon, onPress, isPrimary }) => {
+    const bgTint = isPrimary ? COLORS.saffron : 'transparent';
+    const iconColor = isPrimary ? COLORS.white : COLORS.primary;
+    const labelColor = isPrimary ? COLORS.white : COLORS.primary;
+    const borderStyle = isPrimary ? { borderWidth: 0 } : { borderWidth: 1, borderColor: 'rgba(0,0,0,0.1)' };
 
     return (
-      <TouchableOpacity
-        style={[styles.memberCard, SHADOWS.sm]}
-        activeOpacity={0.7}
+      <Pressable 
+        style={({ pressed }) => [styles.actionBtn, { backgroundColor: bgTint, transform: [{ scale: pressed ? 0.97 : 1 }] }, borderStyle]} 
+        onPress={onPress}
+      >
+        <Icon name={icon} size={20} color={iconColor} />
+        <Text style={[styles.actionLabel, { fontFamily, color: labelColor }]} numberOfLines={1}>{label}</Text>
+      </Pressable>
+    );
+  };
+
+  const RecentDocRow = ({ doc }) => {
+    const member = members.find(m => m.id === doc.memberId);
+    let timeStr = '';
+    try { timeStr = formatDistanceToNow(doc.updatedAt || doc.createdAt, { addSuffix: true }); } catch (e) {}
+    
+    return (
+      <Pressable 
+        style={({ pressed }) => [styles.recentDocRow, { backgroundColor: pressed ? 'rgba(0,0,0,0.02)' : COLORS.white }]} 
+        onPress={() => navigation.navigate('DocumentViewer', { documentId: doc.id })}
+      >
+        <View style={styles.recentDocIcon}>
+          <Icon name="file-document-outline" size={24} color={COLORS.primary} />
+        </View>
+        <View style={styles.recentDocInfo}>
+          <Text style={[styles.recentDocName, { fontFamily }]} numberOfLines={1}>{doc.name}</Text>
+          <Text style={[styles.recentDocMeta, { fontFamily }]}>{member ? member.name : 'Unknown'} • {timeStr}</Text>
+        </View>
+        <Icon name="chevron-right" size={20} color={COLORS.textMuted} />
+      </Pressable>
+    );
+  };
+
+  const StatCell = ({ label, value, icon, isAlert }) => (
+    <View style={styles.statCell}>
+      <Icon name={icon} size={20} color={isAlert ? COLORS.saffron : COLORS.textSecondary} style={styles.statCellIcon} />
+      <Text style={[styles.statCellValue, { fontFamily, color: isAlert ? COLORS.saffron : COLORS.textPrimary }]} numberOfLines={1}>{value}</Text>
+      <Text style={[styles.statCellLabel, { fontFamily }]} numberOfLines={1}>{label}</Text>
+    </View>
+  );
+
+  const AvatarChip = ({ item }) => {
+    const relationColor = RELATION_COLORS[item.relation] || COLORS.primary;
+    const memberDocs = documents.filter(d => d.memberId === item.id);
+    return (
+      <Pressable 
+        style={({ pressed }) => [styles.avatarChip, { transform: [{ scale: pressed ? 0.97 : 1 }] }]} 
         onPress={() => navigation.navigate('MemberDetail', { memberId: item.id })}
       >
-        <View style={[styles.healthDot, { backgroundColor: dotColor }]} />
-        
         {item.avatarPath ? (
-          <View style={styles.avatarContainer}>
-            <View style={[styles.avatarRing, { borderColor: relationColor }]}>
-              <View style={styles.avatarImageWrap}>
-                <Image source={{ uri: item.avatarPath }} style={styles.avatarImage} />
-              </View>
-            </View>
-          </View>
+          <Image source={{ uri: item.avatarPath }} style={styles.avatarImageSmall} />
         ) : (
-          <View style={[styles.avatarGradient, { backgroundColor: relationColor + '15' }]}>
-            <Text style={[styles.avatarInitials, { fontFamily, color: relationColor }]}>{getInitials(item.name)}</Text>
+          <View style={[styles.avatarInitialsWrap, { backgroundColor: relationColor + '15' }]}>
+            <Text style={[styles.avatarInitialsSmall, { color: relationColor, fontFamily }]}>{getInitials(item.name)}</Text>
           </View>
         )}
-        <Text style={[styles.memberName, { fontFamily }]} numberOfLines={1}>{item.name}</Text>
-        <View style={[styles.relationPill, { backgroundColor: relationColor + '18' }]}>
-          <Text style={[styles.relationText, { color: relationColor, fontFamily }]}>{relationTranslated}</Text>
+        <View style={styles.avatarChipText}>
+          <Text style={[styles.avatarChipName, { fontFamily }]} numberOfLines={1}>{item.name}</Text>
+          <Text style={[styles.avatarChipCount, { fontFamily }]}>{memberDocs.length} docs</Text>
         </View>
-        <View style={styles.docCountBadge}>
-          <Text style={[styles.docCountText, { fontFamily }]}>{memberDocs.length} docs</Text>
-        </View>
-      </TouchableOpacity>
+      </Pressable>
     );
   };
 
   return (
     <View style={styles.container}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.primary }} />
-      {isFocused && <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} translucent={false} />}
+      <SafeAreaView edges={['top']} style={{ backgroundColor: '#111827' }} /> 
+      {isFocused && <StatusBar barStyle="light-content" backgroundColor="#111827" translucent={false} />}
       
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 40 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#3730A3']} />}
+        contentContainerStyle={{ paddingBottom: 60 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.saffron]} />}
       >
-        {/* SECTION A - GREETING HEADER */}
-        <View style={[styles.header, { paddingTop: 16 }]}>
-          <View style={styles.headerTop}>
-            <View>
-              <Text style={[styles.greeting, { fontFamily }]}>{getGreeting(t)}</Text>
-              <Text style={[styles.secureText, { fontFamily }]}>{t('dashboard.vaultSecure')}</Text>
-            </View>
-            <TouchableOpacity style={styles.bellBtn} onPress={() => navigation.navigate('Reminders')}>
-              <Icon name="bell-outline" size={24} color={COLORS.white} />
-              {expiringIn30DaysCount > 0 && (
-                <View style={styles.badge}>
-                  <Text style={[styles.badgeText, { fontFamily }]}>{expiringIn30DaysCount}</Text>
+        {/* 1. HERO HEADER */}
+        <View style={styles.headerWrapper}>
+          <LinearGradient 
+            colors={['#111827', '#1E3A8A']} 
+            style={styles.heroHeader}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+          >
+            {/* Subtle background texture */}
+            <Icon name="shield-half-full" size={200} color="rgba(255,255,255,0.04)" style={{ position: 'absolute', right: -50, top: -40, transform: [{ rotate: '15deg' }] }} />
+            
+            <View style={styles.heroTop}>
+              <View>
+                <Text style={[styles.greeting, { fontFamily }]}>{getGreeting(t)}</Text>
+                <View style={styles.vaultStatusRow}>
+                  <Icon name="shield-check" size={16} color="rgba(255,255,255,0.8)" />
+                  <Text style={[styles.vaultStatus, { fontFamily }]}>Your family's vault is secure</Text>
                 </View>
-              )}
+              </View>
+              <TouchableOpacity onPress={() => navigation.navigate('Reminders')} style={styles.bellBtn} activeOpacity={0.6}>
+                <Icon name="bell-outline" size={24} color={COLORS.white} />
+                {alerts.filter(a => a.type === 'expiring').length > 0 && <View style={styles.badge} />}
+              </TouchableOpacity>
+            </View>
+          </LinearGradient>
+          
+          {/* FLOATING SEARCH BAR */}
+          <View style={styles.searchBarWrapper}>
+            <TouchableOpacity style={styles.searchBar} onPress={() => navigation.navigate('Search')} activeOpacity={0.9}>
+              <Icon name="magnify" size={24} color={COLORS.textSecondary} />
+              <Text style={[styles.searchText, { fontFamily }]}>{t('search.placeholder', 'Search documents...')}</Text>
             </TouchableOpacity>
-          </View>
-          <View style={styles.pillRow}>
-            <Icon name="account-group" size={16} color={COLORS.white} />
-            <Text style={[styles.pillText, { fontFamily }]}>{members.length}</Text>
-            <Text style={styles.pillDiv}>|</Text>
-            <Icon name="file-document-outline" size={16} color={COLORS.white} />
-            <Text style={[styles.pillText, { fontFamily }]}>{documents.length}</Text>
-            <Text style={styles.pillDiv}>|</Text>
-            <Icon name="alert-outline" size={16} color={COLORS.white} />
-            <Text style={[styles.pillText, { fontFamily }]}>{stats.expiring + stats.expired}</Text>
           </View>
         </View>
 
-        <View style={styles.content}>
-          {/* SECTION C - QUICK STATS ROW */}
-          <Text style={[styles.sectionTitle, { fontFamily }]}>{t('dashboard.quickStats')}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.statsScroll}>
-            <QuickStatCard title={t('dashboard.totalDocuments')} count={stats.totalDocs} icon="folder-multiple" iconColor={COLORS.indigo} onPress={() => navigation.navigate('Vault')} />
-            <QuickStatCard title={t('dashboard.validDocuments')} count={stats.valid} icon="check-decagram" iconColor="#16A34A" bgColor="#F0FDF4" onPress={() => navigation.navigate('Search', { filter: 'Valid' })} />
-            <QuickStatCard title={t('home.expiringSoon')} count={stats.expiring} icon="clock-alert" iconColor="#F97316" bgColor="#FFF7ED" onPress={() => navigation.navigate('Reminders')} />
-            {stats.expired > 0 && (
-              <QuickStatCard title={t('dashboard.expiredDocuments')} count={stats.expired} icon="close-octagon" iconColor="#DC2626" bgColor="#FEF2F2" onPress={() => navigation.navigate('Search', { filter: 'Expired' })} />
-            )}
-            <QuickStatCard title={t('dashboard.storageUsed')} count={stats.storageStr} icon="database" iconColor="#0284C7" onPress={() => navigation.navigate('Settings')} />
-          </ScrollView>
-
-          {/* SECTION D - URGENT ALERTS STRIP */}
+        <View style={styles.mainContent}>
+          
+          {/* URGENT ALERTS */}
           {alerts.length > 0 && (
-            <>
+            <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: COLORS.error, marginBottom: 0, fontFamily }]}>{t('dashboard.urgentAlerts')}</Text>
-                <TouchableOpacity onPress={() => navigation.navigate('Reminders')}>
-                  <Text style={[styles.seeAllText, { fontFamily }]}>{t('dashboard.seeAll')}</Text>
-                </TouchableOpacity>
+                <Text style={[styles.sectionTitle, { color: COLORS.saffron, fontFamily }]}>{t('dashboard.urgentAlerts')}</Text>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.alertsScroll}>
                 {alerts.map(alert => (
                   <AlertCard 
-                    key={alert.id} 
-                    type={alert.type} 
-                    title={alert.title} 
+                    key={alert.id} type={alert.type} title={alert.title} 
                     subtitle={alert.type === 'nodocs' ? t('dashboard.noDocuments') : alert.subtitle} 
                     onPress={() => {
                       if (alert.type === 'nodocs') navigation.navigate('DocumentForm', { memberId: alert.memberId, editMode: false });
@@ -221,128 +214,163 @@ const HomeScreen = ({ navigation }) => {
                   />
                 ))}
               </ScrollView>
-            </>
+            </View>
           )}
 
-          {/* SECTION E - FAMILY MEMBERS GRID */}
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionTitle, { marginBottom: 0, fontFamily }]}>{t('dashboard.familyMembersSection')}</Text>
-            <TouchableOpacity style={styles.addSmallBtn} onPress={() => navigation.navigate('MemberForm')}>
-              <Text style={[styles.addSmallBtnText, { fontFamily }]}>{t('common.add')} +</Text>
-            </TouchableOpacity>
+          {/* 2. QUICK ACTIONS (COMPACT CHIPS) */}
+          <View style={[styles.section, styles.actionsSection]}>
+            <View style={styles.actionsGrid}>
+              <ActionBtn label={t('home.addDocument', 'Add Document')} icon="plus" onPress={handleAddDocument} isPrimary={true} />
+              <ActionBtn label={t('member.addTitle', 'Add Member')} icon="account-plus" onPress={() => navigation.navigate('MemberForm')} isPrimary={false} />
+            </View>
           </View>
-          
-          {members.length === 0 ? (
-            <View style={styles.emptyMembers}>
-              <Icon name="account-group" size={48} color={COLORS.border} />
-              <Text style={[styles.emptyMembersText, { fontFamily }]}>{t('home.noMembers')}</Text>
-              <TouchableOpacity style={styles.addMemberBtn} onPress={() => navigation.navigate('MemberForm')}>
-                <Text style={[styles.addMemberBtnText, { fontFamily }]}>{t('home.addMember')}</Text>
+
+          {/* 3. VAULT OVERVIEW */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { fontFamily }]}>{t('dashboard.overview', 'Overview')}</Text>
+            </View>
+            <View style={styles.overviewGrid}>
+              <View style={styles.overviewRow}>
+                <StatCell label={t('dashboard.totalDocuments')} value={stats.totalDocs} icon="file-document-multiple-outline" />
+                <StatCell label={t('dashboard.familyMembersSection')} value={stats.totalMembers} icon="account-group-outline" />
+              </View>
+              <View style={styles.overviewRow}>
+                <StatCell label={t('home.expiringSoon')} value={stats.expiring} icon="clock-alert-outline" isAlert={stats.expiring > 0} />
+                <StatCell label={t('dashboard.storageUsed')} value={stats.storageStr} icon="database-outline" />
+              </View>
+            </View>
+          </View>
+
+          {/* 4. FAMILY MEMBERS */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { fontFamily, marginBottom: 0 }]}>{t('dashboard.familyMembersSection')}</Text>
+              <TouchableOpacity onPress={() => navigation.navigate('Members')} activeOpacity={0.6}>
+                <Text style={[styles.viewAllText, { fontFamily }]}>{t('common.viewAll', 'View All')}</Text>
               </TouchableOpacity>
             </View>
-          ) : (
-            <View style={styles.membersGrid}>
-              {members.map(m => <MemberCard key={m.id} item={m} />)}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.familyScroll}>
+              {members.length === 0 ? (
+                <Text style={[styles.emptyText, { fontFamily }]}>{t('home.noMembers')}</Text>
+              ) : (
+                members.map(m => <AvatarChip key={m.id} item={m} />)
+              )}
+            </ScrollView>
+          </View>
+
+          {/* 5. RECENT DOCUMENTS (ABOVE ACTIVITY) */}
+          {recentDocs.length > 0 && (
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <Text style={[styles.sectionTitle, { fontFamily }]}>{t('home.recentDocuments', 'Recent Documents')}</Text>
+              </View>
+              <View style={styles.recentDocsContainer}>
+                {recentDocs.map((doc, index) => (
+                  <View key={doc.id}>
+                    <RecentDocRow doc={doc} />
+                    {index < recentDocs.length - 1 && <View style={styles.dividerLight} />}
+                  </View>
+                ))}
+              </View>
             </View>
           )}
 
-          {/* SECTION H - QUICK ACTIONS */}
-          <Text style={[styles.sectionTitle, { fontFamily }]}>{t('dashboard.quickActions')}</Text>
-          <View style={[styles.actionsGrid, { marginBottom: 24 }]}>
-            <QuickActionCard title={t('dashboard.addDocument')} subtitle={t('dashboard.noDocuments')} icon="plus-circle" color={COLORS.success} onPress={handleAddDocument} />
-            <QuickActionCard title={t('dashboard.searchDocuments')} subtitle={t('dashboard.findDocFast')} icon="magnify" color={COLORS.indigo} onPress={() => navigation.navigate('Search')} />
-            <QuickActionCard title={t('dashboard.shareDocument')} subtitle={t('dashboard.shareWithFamily')} icon="share-variant" color={COLORS.saffron} onPress={() => navigation.navigate('Search')} />
-            <QuickActionCard title={t('dashboard.backupVault')} subtitle={t('dashboard.keepDataSafe')} icon="cloud-upload" color="#0284C7" onPress={() => navigation.navigate('Settings')} />
+          {/* 6. RECENT ACTIVITY (LIGHTWEIGHT FEED) */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { fontFamily }]}>{t('dashboard.recentActivity')}</Text>
+            </View>
+            <View style={styles.timelineContainer}>
+              {activities.length === 0 ? (
+                <Text style={[styles.emptyText, { fontFamily, paddingHorizontal: 24 }]}>{t('dashboard.noActivity')}</Text>
+              ) : (
+                activities.slice(0, 5).map((act, idx) => (
+                  <View key={act.id}>
+                    <ActivityRow activity={act} />
+                    {idx < activities.slice(0, 5).length - 1 && <View style={styles.feedDivider} />}
+                  </View>
+                ))
+              )}
+            </View>
           </View>
 
-          {/* SECTION G - CATEGORY BREAKDOWN */}
-          {categories.length > 0 && (
-            <>
-              <Text style={[styles.sectionTitle, { fontFamily }]}>{t('dashboard.categoryBreakdown')}</Text>
-              <View style={styles.categoryCard}>
-                {categories.slice(0, 6).map((cat) => (
-                  <CategoryBar 
-                    key={cat.category} 
-                    item={cat} 
-                    maxCount={categories[0]?.count || 1} 
-                    onPress={() => navigation.navigate('Search', { category: cat.category })}
-                  />
-                ))}
-                {categories.length > 6 && (
-                  <Text style={[styles.moreCatText, { fontFamily }]}>{t('dashboard.moreCategories', { count: categories.length - 6 })}</Text>
-                )}
-              </View>
-            </>
-          )}
-
-          {/* SECTION F - RECENT ACTIVITY */}
-          <Text style={[styles.sectionTitle, { fontFamily }]}>{t('dashboard.recentActivity')}</Text>
-          <View style={styles.activityCard}>
-            {activities.length === 0 ? (
-              <Text style={[styles.emptyText, { fontFamily }]}>{t('dashboard.noActivity')}</Text>
-            ) : (
-              activities.slice(0, 5).map((act) => <ActivityRow key={act.id} activity={act} />)
-            )}
-          </View>
         </View>
       </ScrollView>
 
       <MemberPickerSheet 
-        visible={pickerVisible} 
-        members={members} 
+        visible={pickerVisible} members={members} 
         onClose={() => setPickerVisible(false)} 
-        onSelect={(member) => {
-          setPickerVisible(false);
-          navigation.navigate('DocumentForm', { memberId: member.id, editMode: false });
-        }} 
+        onSelect={(member) => { setPickerVisible(false); navigation.navigate('DocumentForm', { memberId: member.id, editMode: false }); }} 
       />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg },
-  header: { backgroundColor: COLORS.primary, paddingHorizontal: 20, paddingBottom: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
-  headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  greeting: { fontSize: 24, fontWeight: '700', color: COLORS.white },
-  secureText: { fontSize: 14, color: 'rgba(255,255,255,0.8)', marginTop: 4 },
-  bellBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center', alignItems: 'center' },
-  badge: { position: 'absolute', top: 4, right: 4, backgroundColor: COLORS.error, minWidth: 18, height: 18, borderRadius: 9, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 4 },
-  badgeText: { color: COLORS.white, fontSize: 10, fontWeight: '700' },
-  pillRow: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.15)', alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, marginTop: 16, alignItems: 'center' },
-  pillText: { color: COLORS.white, fontSize: 13, fontWeight: '600', marginLeft: 6 },
-  pillDiv: { color: 'rgba(255,255,255,0.4)', marginHorizontal: 8 },
-  content: { paddingTop: 28, paddingHorizontal: 0 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 16, marginBottom: 12 },
-  sectionTitle: { fontSize: 17, fontWeight: '600', color: COLORS.textPrimary, marginHorizontal: 16, marginBottom: 12 },
-  seeAllText: { fontSize: 13, fontWeight: '600', color: COLORS.indigo },
-  statsScroll: { paddingHorizontal: 16, paddingBottom: 24 },
-  alertsScroll: { paddingHorizontal: 16, paddingBottom: 24 },
-  addSmallBtn: { backgroundColor: COLORS.indigo + '15', paddingHorizontal: 12, paddingVertical: 6, borderRadius: RADIUS.md },
-  addSmallBtnText: { color: COLORS.indigo, fontSize: 13, fontWeight: '600' },
-  membersGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 16, gap: 14, marginBottom: 24, justifyContent: 'space-between' },
-  memberCard: { width: CARD_WIDTH, backgroundColor: COLORS.white, borderRadius: RADIUS.xl, padding: 16, alignItems: 'center' },
-  healthDot: { position: 'absolute', top: 12, right: 12, width: 10, height: 10, borderRadius: 5 },
-  avatarGradient: { width: 56, height: 56, borderRadius: 28, justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
-  avatarContainer: { marginBottom: 10 },
-  avatarRing: { width: 60, height: 60, borderRadius: 30, borderWidth: 2, justifyContent: 'center', alignItems: 'center' },
-  avatarImageWrap: { width: 52, height: 52, borderRadius: 26, overflow: 'hidden' },
-  avatarImage: { flex: 1, backgroundColor: COLORS.indigoSoft },
-  avatarInitials: { fontSize: 20, fontWeight: '600' },
-  memberName: { fontSize: 15, fontWeight: '600', color: COLORS.textPrimary },
-  relationPill: { paddingHorizontal: 10, paddingVertical: 2, borderRadius: 999, marginTop: 4 },
-  relationText: { fontSize: 11, fontWeight: '600' },
-  docCountBadge: { marginTop: 8, backgroundColor: COLORS.bg, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
-  docCountText: { fontSize: 11, fontWeight: '600', color: COLORS.textSecondary },
-  emptyMembers: { marginHorizontal: 16, backgroundColor: COLORS.white, borderRadius: RADIUS.xl, padding: 24, alignItems: 'center', marginBottom: 24 },
-  emptyMembersText: { fontSize: 15, color: COLORS.textSecondary, marginTop: 12, marginBottom: 16 },
-  addMemberBtn: { backgroundColor: COLORS.indigo, paddingHorizontal: 20, paddingVertical: 10, borderRadius: RADIUS.lg },
-  addMemberBtnText: { color: COLORS.white, fontWeight: '600' },
-  activityCard: { marginHorizontal: 16, backgroundColor: COLORS.white, borderRadius: RADIUS.xl, paddingHorizontal: 16, paddingBottom: 12, marginBottom: 24 },
-  emptyText: { textAlign: 'center', color: COLORS.textMuted, paddingVertical: 20 },
-  categoryCard: { marginHorizontal: 16, backgroundColor: COLORS.white, borderRadius: RADIUS.xl, padding: 16, marginBottom: 24 },
-  moreCatText: { textAlign: 'center', fontSize: 12, color: COLORS.textMuted, marginTop: 8 },
-  actionsGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 16, justifyContent: 'space-between' },
+  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  
+  // Hero Header & Floating Search
+  headerWrapper: { position: 'relative', marginBottom: 28 },
+  heroHeader: { paddingHorizontal: 24, paddingTop: 32, paddingBottom: 68 }, // Increased bottom padding
+  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  greeting: { fontSize: 34, fontWeight: '700', color: COLORS.white, letterSpacing: -0.5, marginBottom: 4 }, // 34 Bold
+  vaultStatusRow: { flexDirection: 'row', alignItems: 'center' },
+  vaultStatus: { fontSize: 14, color: 'rgba(255,255,255,0.9)', fontWeight: '500', marginLeft: 6 },
+  bellBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.1)', justifyContent: 'center', alignItems: 'center' },
+  badge: { position: 'absolute', top: 12, right: 12, width: 10, height: 10, borderRadius: 5, backgroundColor: COLORS.saffron, borderWidth: 2, borderColor: '#1E3A8A' },
+  
+  searchBarWrapper: { position: 'absolute', bottom: -28, left: 24, right: 24, zIndex: 10 },
+  searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.white, borderRadius: 24, paddingHorizontal: 20, height: 56, shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.04, shadowRadius: 16, elevation: 4 }, // Softer shadow, better floating
+  searchText: { marginLeft: 12, fontSize: 16, color: COLORS.textMuted, fontWeight: '400' }, // Better placeholder typography
+  
+  // Layout & Typography
+  mainContent: { paddingTop: 16 },
+  section: { marginBottom: 36 },
+  actionsSection: { marginBottom: 24, marginTop: 4 },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 24, marginBottom: 12 },
+  sectionTitle: { fontSize: 20, fontWeight: '600', color: COLORS.textPrimary, letterSpacing: -0.3 }, // 20 SemiBold
+  viewAllText: { fontSize: 14, fontWeight: '600', color: COLORS.primary },
+  
+  // Quick Actions Grid (Material 3 Chips)
+  actionsGrid: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 24, gap: 12 },
+  actionBtn: { flex: 1, height: 52, borderRadius: 26, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
+  actionLabel: { fontSize: 15, fontWeight: '600', marginLeft: 8 },
+
+  // Vault Overview
+  overviewGrid: { paddingHorizontal: 24, gap: 12 },
+  overviewRow: { flexDirection: 'row', gap: 12 },
+  statCell: { flex: 1, backgroundColor: COLORS.white, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: 'rgba(0,0,0,0.04)' },
+  statCellIcon: { marginBottom: 8, opacity: 0.8 },
+  statCellValue: { fontSize: 28, fontWeight: '700', letterSpacing: -1, marginBottom: 2 },
+  statCellLabel: { fontSize: 13, color: COLORS.textSecondary, fontWeight: '500' },
+
+  // Family Avatars
+  familyScroll: { paddingHorizontal: 24, gap: 12 }, // Better spacing
+  avatarChip: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.white, padding: 10, paddingRight: 20, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(0,0,0,0.04)' }, // Reduced chip padding
+  avatarImageSmall: { width: 48, height: 48, borderRadius: 24, backgroundColor: COLORS.bg }, // Slightly larger avatar
+  avatarInitialsWrap: { width: 48, height: 48, borderRadius: 24, justifyContent: 'center', alignItems: 'center' },
+  avatarInitialsSmall: { fontSize: 18, fontWeight: '700' },
+  avatarChipText: { marginLeft: 14 },
+  avatarChipName: { fontSize: 15, fontWeight: '700', color: COLORS.textPrimary, letterSpacing: -0.2, marginBottom: 2 }, // Bold member names
+  avatarChipCount: { fontSize: 12, color: COLORS.textSecondary, fontWeight: '400' },
+  
+  // Recent Docs
+  recentDocsContainer: { marginHorizontal: 24, backgroundColor: COLORS.white, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(0,0,0,0.04)', overflow: 'hidden' },
+  recentDocRow: { flexDirection: 'row', alignItems: 'center', padding: 16 },
+  recentDocIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: COLORS.primary + '08', justifyContent: 'center', alignItems: 'center', marginRight: 16 },
+  recentDocInfo: { flex: 1, marginRight: 16 },
+  recentDocName: { fontSize: 16, fontWeight: '600', color: COLORS.textPrimary, marginBottom: 4, letterSpacing: -0.2 },
+  recentDocMeta: { fontSize: 13, color: COLORS.textSecondary, fontWeight: '400' },
+  dividerLight: { height: 1, backgroundColor: 'rgba(0,0,0,0.03)', marginLeft: 76 },
+  
+  // Timeline Activity (Lightweight Feed)
+  timelineContainer: { marginHorizontal: 24 }, // Removed heavy border/background
+  feedDivider: { height: 1, backgroundColor: 'rgba(0,0,0,0.03)', marginVertical: 4 }, // Lighter dividers
+  
+  // Misc
+  alertsScroll: { paddingHorizontal: 24, paddingBottom: 8 },
+  emptyText: { color: COLORS.textMuted, fontSize: 14, fontWeight: '400' },
 });
 
 export default HomeScreen;

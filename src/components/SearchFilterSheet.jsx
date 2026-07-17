@@ -8,13 +8,13 @@ import { CATEGORIES, getCategoryTransKey } from '../constants/templates';
 
 const { height } = Dimensions.get('window');
 
-const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members }) => {
+const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members, hideTypes = false }) => {
   const { t } = useTranslation();
   const translateY = useSharedValue(height);
 
   useEffect(() => {
     if (visible) {
-      translateY.value = withSpring(0, { damping: 20, stiffness: 200 });
+      translateY.value = withTiming(0, { duration: 250 });
     } else {
       translateY.value = withTiming(height, { duration: 250 });
     }
@@ -66,12 +66,13 @@ const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members }) =
   if (!visible) return null;
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={handleClose}>
-      <TouchableWithoutFeedback onPress={handleClose}>
-        <View style={styles.overlay} />
-      </TouchableWithoutFeedback>
-      
-      <Animated.View style={[styles.sheetContainer, animatedStyle]}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
+      <View style={styles.container}>
+        <TouchableWithoutFeedback onPress={handleClose}>
+          <View style={styles.overlay} />
+        </TouchableWithoutFeedback>
+        
+        <Animated.View style={[styles.sheetContainer, animatedStyle]}>
         <View style={styles.header}>
           <Text style={styles.title}>{t('search.filterBy', 'Filter By')}</Text>
           <TouchableOpacity onPress={handleClose} style={styles.closeBtn}>
@@ -81,27 +82,29 @@ const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members }) =
 
         <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
           {/* TYPE */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>TYPE</Text>
-            <View style={styles.chipRow}>
-              <TouchableOpacity 
-                style={[styles.chip, filters.types.includes('member') && styles.chipActive]}
-                onPress={() => toggleType('member')}
-              >
-                <Text style={[styles.chipText, filters.types.includes('member') && styles.chipTextActive]}>
-                  {t('search.filterMembers', 'Members')}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity 
-                style={[styles.chip, filters.types.includes('document') && styles.chipActive]}
-                onPress={() => toggleType('document')}
-              >
-                <Text style={[styles.chipText, filters.types.includes('document') && styles.chipTextActive]}>
-                  {t('search.filterDocuments', 'Documents')}
-                </Text>
-              </TouchableOpacity>
+          {!hideTypes && (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>TYPE</Text>
+              <View style={styles.chipRow}>
+                <TouchableOpacity 
+                  style={[styles.chip, filters.types.includes('member') && styles.chipActive]}
+                  onPress={() => toggleType('member')}
+                >
+                  <Text style={[styles.chipText, filters.types.includes('member') && styles.chipTextActive]}>
+                    {t('search.filterMembers', 'Members')}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                  style={[styles.chip, filters.types.includes('document') && styles.chipActive]}
+                  onPress={() => toggleType('document')}
+                >
+                  <Text style={[styles.chipText, filters.types.includes('document') && styles.chipTextActive]}>
+                    {t('search.filterDocuments', 'Documents')}
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
+          )}
 
           {/* CATEGORY */}
           <View style={styles.section}>
@@ -202,11 +205,16 @@ const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members }) =
           </TouchableOpacity>
         </View>
       </Animated.View>
+      </View>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
   overlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: 'rgba(0,0,0,0.5)',

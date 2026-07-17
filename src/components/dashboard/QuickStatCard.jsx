@@ -9,45 +9,48 @@ const QuickStatCard = ({ title, count, icon, bgColor, iconColor, onPress }) => {
   
   return (
     <TouchableOpacity 
-      style={[styles.card, SHADOWS.sm, { backgroundColor: COLORS.card }]} 
+      style={[styles.card, SHADOWS.sm]} 
       onPress={onPress}
       activeOpacity={0.7}
     >
-      <View style={[styles.iconContainer, { backgroundColor: iconColor + '12' }]}>
-        <Icon name={icon} size={24} color={iconColor} />
+      <View style={styles.iconContainer}>
+        <Icon name={icon} size={20} color={iconColor || COLORS.textPrimary} />
       </View>
       <Text style={[styles.count, { fontFamily }]}>{count}</Text>
-      <Text style={[styles.title, { fontFamily }]} numberOfLines={2}>{title}</Text>
+      <Text style={[styles.title, { fontFamily }]} numberOfLines={1}>{title}</Text>
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    width: 110,
-    padding: 16,
+    width: 105,
+    padding: 12,
     borderRadius: RADIUS.lg,
     marginRight: 12,
     alignItems: 'flex-start',
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 32,
+    height: 32,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 4,
   },
   count: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '800',
     color: COLORS.textPrimary,
-    marginBottom: 4,
+    marginBottom: 2,
+    letterSpacing: -0.5,
   },
   title: {
-    fontSize: 12,
+    fontSize: 11,
     color: COLORS.textSecondary,
-    fontWeight: '500',
+    fontWeight: '600',
     lineHeight: 16,
   },
 });

@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import i18n from '../i18n';
+import RNFS from 'react-native-fs';
 
 export const storage = createMMKV();
 
@@ -39,6 +40,32 @@ export const AppProvider = ({ children }) => {
   useEffect(() => {
     isUnlockedRef.current = isUnlocked;
   }, [isUnlocked]);
+
+  // Auto-heal broken avatar paths (e.g. after restoring backup)
+  useEffect(() => {
+    const healAvatars = async () => {
+      let changed = false;
+      const healedMembers = await Promise.all(members.map(async m => {
+        if (m.avatarPath) {
+          const exists = await RNFS.exists(m.avatarPath);
+          if (!exists) {
+            changed = true;
+            const { avatarPath, ...rest } = m;
+            return rest;
+          }
+        }
+        return m;
+      }));
+      if (changed) {
+        setMembers(healedMembers);
+        storage.set('members', JSON.stringify(healedMembers));
+      }
+    };
+    if (members.length > 0) {
+      healAvatars();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {

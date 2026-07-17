@@ -25,8 +25,8 @@ const AlertCard = ({ type, title, subtitle, onPress }) => {
 
   return (
     <TouchableOpacity 
-      style={[styles.card, SHADOWS.sm]} 
-      activeOpacity={0.7}
+      style={styles.card} 
+      activeOpacity={0.6}
       onPress={onPress}
     >
       <View style={[styles.iconContainer, { backgroundColor: bgDark + '15' }]}>
@@ -46,15 +46,18 @@ const AlertCard = ({ type, title, subtitle, onPress }) => {
 
 const styles = StyleSheet.create({
   card: {
-    width: 290,
+    width: 300,
     padding: 16,
     borderRadius: RADIUS.xl,
     marginRight: 16,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: COLORS.white,
-    borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.03)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.02,
+    shadowRadius: 8,
+    elevation: 1,
   },
   iconContainer: {
     width: 44,

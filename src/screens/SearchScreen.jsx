@@ -350,7 +350,7 @@ const SearchScreen = ({ route, navigation }) => {
                         ]);
                       }}
                     >
-                      <Icon name="clock-outline" size={14} color={COLORS.textSecondary} />
+                      <Icon name="history" size={16} color={COLORS.textSecondary} />
                       <Text style={[styles.pillText, { fontFamily }]}>{sq}</Text>
                     </TouchableOpacity>
                   ))}
@@ -363,8 +363,8 @@ const SearchScreen = ({ route, navigation }) => {
               <Text style={[styles.sectionTitle, { fontFamily }]}>{t('search.quickFilters', 'Quick Filters')}</Text>
               <View style={styles.chipRow}>
                 {['Aadhaar', 'PAN', 'Passport', 'Insurance', 'Medical'].map(cat => (
-                  <TouchableOpacity key={cat} style={styles.pillChip} onPress={() => handleQuickFilter(cat)}>
-                    <Text style={[styles.pillText, { fontFamily }]}>{t(`documents.categories.${cat.toLowerCase()}`, cat)}</Text>
+                  <TouchableOpacity key={cat} style={styles.chip} onPress={() => handleQuickFilter(cat)}>
+                    <Text style={[styles.chipText, { fontFamily }]}>{t(`documents.categories.${cat.toLowerCase()}`, cat)}</Text>
                   </TouchableOpacity>
                 ))}
                 <TouchableOpacity style={[styles.pillChip, { borderColor: COLORS.warning }]} onPress={() => handleQuickFilter('expiring')}>
@@ -407,10 +407,12 @@ const SearchScreen = ({ route, navigation }) => {
 
             {/* NO RESULTS */}
             {results.members.length === 0 && results.documents.length === 0 && (
-              <View style={styles.noResultsContainer}>
-                <Icon name="magnify-close" size={64} color={COLORS.border} />
-                <Text style={[styles.noResultsTitle, { fontFamily }]}>{t('search.noResults', 'No results found')}</Text>
-                <Text style={[styles.noResultsSub, { fontFamily }]}>{t('search.noResultsSubtitle', 'Try searching by document name, member name or category')}</Text>
+              <View style={styles.emptyState}>
+                <View style={styles.emptyIconWrap}>
+                  <Icon name="magnify-close" size={48} color={COLORS.primaryLighter} />
+                </View>
+                <Text style={[styles.emptyTitle, { fontFamily }]}>{t('search.noResults', 'No results found')}</Text>
+                <Text style={[styles.emptyDesc, { fontFamily }]}>{t('search.noResultsSubtitle', 'Try searching by document name, member name or category')}</Text>
               </View>
             )}
 
@@ -555,26 +557,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
+    backgroundColor: COLORS.white,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-    backgroundColor: COLORS.card,
+    borderBottomColor: COLORS.borderLight,
   },
   backBtn: {
     padding: 8,
     marginRight: 8,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.surfaceVariant,
   },
   searchBar: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.bg,
+    backgroundColor: COLORS.surfaceVariant,
     borderRadius: RADIUS.full,
-    paddingHorizontal: 12,
-    height: 40,
+    paddingHorizontal: 16,
+    height: 48,
   },
   input: {
     flex: 1,
-    marginLeft: 8,
+    marginLeft: 12,
     fontSize: 16,
     color: COLORS.textPrimary,
     paddingVertical: 0,
@@ -583,26 +587,27 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   filterBtn: {
-    padding: 8,
+    padding: 10,
     marginLeft: 8,
-    position: 'relative',
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.surfaceVariant,
   },
   filterBadge: {
     position: 'absolute',
-    top: 4,
-    right: 4,
-    backgroundColor: COLORS.primary,
+    top: -2,
+    right: -2,
+    backgroundColor: COLORS.accent,
     borderRadius: 10,
-    minWidth: 16,
-    height: 16,
+    minWidth: 18,
+    height: 18,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: COLORS.card,
+    borderColor: COLORS.white,
   },
   filterBadgeText: {
     color: '#FFF',
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: 'bold',
   },
   scrollContent: {
@@ -616,41 +621,54 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 16,
   },
   sectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    marginBottom: 12,
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    marginBottom: 16,
   },
   linkText: {
     color: COLORS.primary,
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
   },
+  chip: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: RADIUS.full,
+    backgroundColor: COLORS.white,
+    borderWidth: 1,
+    borderColor: COLORS.borderLight,
+    ...SHADOWS.sm,
+  },
+  chipText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: COLORS.textPrimary,
+  },
   pillChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.card,
-    paddingHorizontal: 12,
+    backgroundColor: COLORS.white,
+    paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: RADIUS.full,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: COLORS.borderLight,
     ...SHADOWS.sm,
   },
   pillText: {
     fontSize: 14,
+    fontWeight: '500',
     color: COLORS.textPrimary,
-    marginLeft: 4,
+    marginLeft: 6,
   },
   centerContainer: {
     flex: 1,
@@ -661,49 +679,61 @@ const styles = StyleSheet.create({
   resultsHeader: {
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-    marginBottom: 8,
+    borderBottomColor: COLORS.borderLight,
+    marginBottom: 16,
   },
   resultsCountText: {
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '600',
     color: COLORS.textSecondary,
   },
-  noResultsContainer: {
+  emptyState: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 60,
-  },
-  noResultsTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-    marginTop: 16,
-    marginBottom: 8,
-  },
-  noResultsSub: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
     paddingHorizontal: 32,
   },
+  emptyIconWrap: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: COLORS.white,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 24,
+    ...SHADOWS.md,
+  },
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  emptyDesc: {
+    fontSize: 15,
+    color: COLORS.textSecondary,
+    textAlign: 'center',
+    lineHeight: 22,
+  },
   suggestionsContainer: {
-    backgroundColor: COLORS.card,
-    borderRadius: RADIUS.lg,
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.xl,
     padding: 8,
     ...SHADOWS.md,
   },
   suggestionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 8,
+    paddingVertical: 14,
+    paddingHorizontal: 12,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: COLORS.borderLight,
   },
   suggestionText: {
     flex: 1,
     fontSize: 15,
+    fontWeight: '500',
     color: COLORS.textPrimary,
     marginLeft: 12,
   }

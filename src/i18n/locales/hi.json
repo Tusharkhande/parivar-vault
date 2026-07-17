@@ -99,7 +99,10 @@
     "changePhoto": "फ़ोटो बदलें",
     "tapToAddPhoto": "फोटो जोड़ने के लिए टैप करें",
     "updateConfirm": "क्या इस सदस्य के बदलाव सहेजना चाहते हैं?",
-    "fillRequired": "कृपया सभी आवश्यक फ़ील्ड भरें"
+    "fillRequired": "कृपया सभी आवश्यक फ़ील्ड भरें",
+    "emptyTitle": "कोई सदस्य नहीं मिला",
+    "emptyDesc": "शुरू करने के लिए अपना पहला परिवार का सदस्य जोड़ें।",
+    "addMember": "सदस्य जोड़ें"
   },
   "documents": {
     "title": "दस्तावेज़",
@@ -141,7 +144,15 @@
     "updateConfirm": "क्या इस दस्तावेज़ के बदलाव सहेजना चाहते हैं?",
     "notFound": "दस्तावेज़ नहीं मिला",
     "expiresOn": "{{date}} को समाप्त होता है",
-    "deleteConfirm": "क्या आप वाकई इस दस्तावेज़ को हटाना चाहते हैं?"
+    "deleteConfirm": "क्या आप वाकई इस दस्तावेज़ को हटाना चाहते हैं?",
+    "sortBy": "क्रमबद्ध करें",
+    "sortNewest": "हाल ही में जोड़ा गया",
+    "sortRecentlyUpdated": "हाल ही में अद्यतित",
+    "sortOldest": "सबसे पुराना",
+    "sortNameAsc": "नाम (A-Z)",
+    "sortNameDesc": "नाम (Z-A)",
+    "all": "सभी",
+    "selectMultiple": "एकाधिक चुनें"
   },
   "reminders": {
     "title": "अनुस्मारक",
@@ -287,10 +298,10 @@
     "sort_expiring": "जल्द समाप्त होने वाले"
   },
   "dashboard": {
-    "goodMorning": "सुप्रभात 🌅",
-    "goodAfternoon": "शुभ दोपहर ☀️",
-    "goodEvening": "शुभ संध्या 🌆",
-    "goodNight": "शुभ रात्रि 🌙",
+    "goodMorning": "सुप्रभात",
+    "goodAfternoon": "शुभ दोपहर",
+    "goodEvening": "शुभ संध्या",
+    "goodNight": "शुभ रात्रि",
     "vaultSecure": "आपका परिवार वॉल्ट सुरक्षित है 🔐",
     "healthScore": "दस्तावेज़ स्वास्थ्य स्कोर",
     "excellent": "उत्कृष्ट",
@@ -383,5 +394,19 @@
     "tip4": "धुंधलापन से बचने के लिए कैमरा स्थिर रखें",
     "fieldFilled": "ऑटो-फिल किया गया",
     "expiryFilled": "समाप्ति तिथि स्वतः प्राप्त हुई"
+  },
+  "relations": {
+    "self": "स्वयं",
+    "spouse": "पति/पत्नी",
+    "child": "बच्चा",
+    "papa": "पिता",
+    "maa": "माता",
+    "bhai": "भाई",
+    "behen": "बहन",
+    "dada": "दादा",
+    "dadi": "दादी",
+    "nana": "नाना",
+    "nani": "नानी",
+    "other": "अन्य"
   }
 }
