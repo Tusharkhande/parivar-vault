@@ -279,11 +279,10 @@ const SearchScreen = ({ route, navigation }) => {
       <SelectionHeader allSelectableIds={results.documents.map(d => d.id)} />
 
       {/* HEADER */}
-      {!isSelectionMode && (
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-            <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
-          </TouchableOpacity>
+      <View style={[styles.header, isSelectionMode && { opacity: 0 }]} pointerEvents={isSelectionMode ? 'none' : 'auto'}>
+        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
+          <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
+        </TouchableOpacity>
         
         <View style={styles.searchBar}>
           <Icon name="magnify" size={20} color={COLORS.textSecondary} />
@@ -315,7 +314,6 @@ const SearchScreen = ({ route, navigation }) => {
           )}
         </TouchableOpacity>
       </View>
-      )}
 
       {/* CONTENT */}
       <ScrollView 

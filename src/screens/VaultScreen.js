@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { getCategoryTransKey, CATEGORIES } from '../constants/templates';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { useSelectionModeContext, useSelectionStateContext } from '../context/SelectionContext';
+import SelectionHeader from '../components/SelectionHeader';
 import BulkActionBar from '../components/BulkActionBar';
 import BulkShareSheet from '../components/BulkShareSheet';
 import BulkProgressSheet from '../components/BulkProgressSheet';
@@ -232,9 +233,10 @@ const VaultScreen = ({ navigation }) => {
       <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.white }} /> 
       {isFocused && <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />}
       
+      <SelectionHeader allSelectableIds={filteredDocs.map(d => d.id)} />
+
       {/* APP BAR */}
-      {!isSelectionMode && (
-        <View style={styles.appBar}>
+      <View style={[styles.appBar, isSelectionMode && { opacity: 0 }]} pointerEvents={isSelectionMode ? 'none' : 'auto'}>
           <Text style={[styles.appBarTitle, { fontFamily }]}>{t('documents.title', 'Documents')}</Text>
           <View style={styles.appBarActions}>
             <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('HomeTab', { screen: 'Search' })}>
@@ -249,13 +251,11 @@ const VaultScreen = ({ navigation }) => {
               )}
             </TouchableOpacity>
           </View>
-        </View>
-      )}
+      </View>
 
       {/* CATEGORY CHIPS */}
-      {!isSelectionMode && (
-        <View style={styles.chipsWrapper}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
+      <View style={[styles.chipsWrapper, isSelectionMode && { opacity: 0 }]} pointerEvents={isSelectionMode ? 'none' : 'auto'}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
             <TouchableOpacity 
               style={[styles.chip, filters.categories.length === 0 && styles.chipActive]}
               onPress={() => setFilters({ ...filters, categories: [] })}
@@ -285,8 +285,7 @@ const VaultScreen = ({ navigation }) => {
               )
             })}
           </ScrollView>
-        </View>
-      )}
+      </View>
 
       {/* DOCUMENT LIST */}
       <FlatList
