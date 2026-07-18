@@ -2,24 +2,46 @@ import React, { useLayoutEffect, useState } from 'react';
 import { View, StyleSheet, Image, Dimensions, ScrollView, TouchableOpacity, Text, StatusBar } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Pdf from 'react-native-pdf';
-import { useAppContext } from '../store';
+import ImageZoom from 'react-native-image-pan-zoom';
+import { useAppContext, storage } from '../store';
 import { DOCUMENT_TEMPLATES, getCategoryTransKey } from '../constants/templates';
-import { deleteFile, copyDocumentToAppStorage } from '../utils/fs';
+import { deleteFile } from '../utils/fs';
 import { handleDirectShare, saveToDownloads } from '../utils/shareUtils';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, SHADOWS, RADIUS, CATEGORY_COLORS } from '../constants/theme';
 import ConfirmModal from '../components/ConfirmModal';
+import DocumentActionSheet from '../components/DocumentActionSheet';
+import BulkMoveModal from '../components/BulkMoveModal';
 import { showInfo } from '../utils/toast';
-import { storage } from '../store';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { formatDate } from '../utils/dateUtils';
 import { logActivity } from '../utils/dashboardUtils';
 
+const CATEGORY_ICONS = {
+  aadhaar: 'card-account-details-outline',
+  pan: 'card-text-outline',
+  passport: 'passport',
+  voterId: 'badge-account-outline',
+  drivingLicence: 'card-account-details-star-outline',
+  rationCard: 'book-open-page-variant-outline',
+  propertyPapers: 'home-city-outline',
+  electricityBill: 'lightning-bolt-outline',
+  vehicleRc: 'car-info',
+  pollutionCert: 'leaf-circle-outline',
+  insurance: 'shield-car-outline',
+  schoolCert: 'school-outline',
+  medicalRecord: 'medical-bag',
+  other: 'file-document-outline'
+};
+
 const DocumentViewerScreen = ({ route, navigation }) => {
   const { documentId } = route.params;
   const { documents, saveDocuments, members, suspendLock, resumeLock } = useAppContext();
+  
   const [deleteModal, setDeleteModal] = useState(false);
+  const [actionSheetVisible, setActionSheetVisible] = useState(false);
+  const [moveModalVisible, setMoveModalVisible] = useState(false);
 
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
@@ -30,32 +52,11 @@ const DocumentViewerScreen = ({ route, navigation }) => {
   const memberName = member?.name || 'Member';
 
   useLayoutEffect(() => {
-    if (doc) {
-      navigation.setOptions({
-        headerRight: () => (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <TouchableOpacity onPress={async () => {
-              suspendLock();
-              await handleDirectShare(doc, memberName);
-              setTimeout(() => resumeLock(), 500);
-            }} style={{ padding: 8, marginRight: 8 }}>
-              <Icon name="share-variant" size={24} color={COLORS.white} />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={handleEdit} style={{ padding: 8 }}>
-              <Icon name="pencil" size={24} color={COLORS.white} />
-            </TouchableOpacity>
-          </View>
-        ),
-      });
-    }
-  }, [navigation, doc, memberName]);
+    navigation.setOptions({ headerShown: false });
+  }, [navigation]);
 
   const handleEdit = () => {
     navigation.navigate('DocumentForm', { memberId: doc.memberId, editMode: true, document: doc });
-  };
-
-  const handleDelete = () => {
-    setDeleteModal(true);
   };
 
   const executeDelete = async () => {
@@ -70,6 +71,25 @@ const DocumentViewerScreen = ({ route, navigation }) => {
     } catch (err) {
       if (__DEV__) console.error(err);
     }
+  };
+
+  const handleShare = async () => {
+    suspendLock();
+    await handleDirectShare(doc, memberName);
+    setTimeout(() => resumeLock(), 500);
+  };
+
+  const handleExecuteMove = (newMemberId) => {
+    setMoveModalVisible(false);
+    if (!doc || doc.memberId === newMemberId) return;
+
+    const newDocs = documents.map(d => 
+      d.id === doc.id ? { ...d, memberId: newMemberId } : d
+    );
+    saveDocuments(newDocs);
+    const targetMember = members.find(m => m.id === newMemberId);
+    logActivity('docMoved', { doc: doc.name, to: targetMember?.name || 'Member' });
+    showInfo(t('documents.moved', { defaultValue: 'Document moved to ' + (targetMember?.name || 'Member') }));
   };
 
   if (!doc) {
@@ -93,7 +113,7 @@ const DocumentViewerScreen = ({ route, navigation }) => {
   const catTransKey = getCategoryTransKey(doc.category);
   const catTranslated = t(`documents.categories.${catTransKey}`, doc.category);
 
-  // Find last share log
+  // Status Indicators
   let lastShareStr = null;
   const historyStr = storage.getString('shareHistory');
   if (historyStr) {
@@ -112,87 +132,142 @@ const DocumentViewerScreen = ({ route, navigation }) => {
     }
   }
 
+  const isExpiringSoon = doc.expiryDate && (new Date(doc.expiryDate).getTime() - Date.now() < 90 * 24 * 60 * 60 * 1000);
+  const isExpired = doc.expiryDate && (new Date(doc.expiryDate).getTime() < Date.now());
+
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
-      {/* Viewer */}
-      <View style={styles.viewerContainer}>
-        {doc.type === 'pdf' ? (
-          <Pdf source={{ uri: doc.filePath, cache: true }} style={styles.pdf} fitPolicy={0} />
-        ) : (
-          <Image source={{ uri: doc.filePath }} style={styles.image} resizeMode="contain" />
-        )}
+    <View style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+      
+      {/* App Bar (Overlay or fixed) */}
+      <View style={[styles.appBar, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.goBack()}>
+          <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
+        </TouchableOpacity>
+        <Text style={[styles.appBarTitle, { fontFamily }]} numberOfLines={1}>{doc.name}</Text>
+        <TouchableOpacity style={styles.iconBtn} onPress={() => setActionSheetVisible(true)}>
+          <Icon name="dots-vertical" size={24} color={COLORS.textPrimary} />
+        </TouchableOpacity>
       </View>
 
-      {/* Details Panel */}
-      <ScrollView style={styles.detailsPanel}>
-        <View style={styles.detailsHeader}>
-          <Text style={[styles.docName, { fontFamily }]}>{doc.name}</Text>
-          <View style={[styles.catBadge, { backgroundColor: catColor + '15' }]}>
-            <Text style={[styles.catBadgeText, { color: catColor, fontFamily }]}>{catTranslated}</Text>
-          </View>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        
+        {/* Preview Card */}
+        <View style={styles.previewContainer}>
+          {doc.type === 'pdf' ? (
+            <Pdf source={{ uri: doc.filePath, cache: true }} style={styles.previewMedia} fitPolicy={2} horizontal={true} />
+          ) : (
+            <View style={styles.previewMedia}>
+              <ImageZoom 
+                cropWidth={Dimensions.get('window').width - 24}
+                cropHeight={404}
+                imageWidth={Dimensions.get('window').width - 24}
+                imageHeight={404}
+                minScale={1}
+                maxScale={4}
+                enableCenterFocus={true}
+                pinchToZoom={true}
+                panToMove={true}
+                doubleClickInterval={250}
+              >
+                <Image source={{ uri: doc.filePath }} style={styles.image} resizeMode="contain" />
+              </ImageZoom>
+            </View>
+          )}
         </View>
 
-        {lastShareStr && (
-          <View style={styles.shareRow}>
-            <Icon name="share-variant" size={14} color={COLORS.textSecondary} />
-            <Text style={[styles.shareText, { fontFamily }]}>{lastShareStr}</Text>
-          </View>
-        )}
+        {/* Compact Action Row */}
+        <View style={styles.quickActionsRow}>
+          <TouchableOpacity style={styles.actionBtn} onPress={handleShare}>
+            <Icon name="share-outline" size={24} color={COLORS.textPrimary} />
+            <Text style={[styles.actionText, { fontFamily }]}>{t('common.share', 'Share')}</Text>
+          </TouchableOpacity>
 
-        {doc.expiryDate && (
-          <View style={styles.expiryRow}>
-            <Icon name="calendar-clock" size={16} color={COLORS.error} />
-            <Text style={[styles.expiryText, { fontFamily }]}>{t('documents.expiresOn', { date: formatDate(doc.expiryDate), defaultValue: 'Expires on {{date}}' })}</Text>
-          </View>
-        )}
+          <TouchableOpacity style={styles.actionBtn} onPress={handleEdit}>
+            <Icon name="pencil-outline" size={24} color={COLORS.textPrimary} />
+            <Text style={[styles.actionText, { fontFamily }]}>{t('common.edit', 'Edit')}</Text>
+          </TouchableOpacity>
 
-        {doc.fields && Object.keys(doc.fields).length > 0 && (
-          <View style={styles.fieldsSection}>
-            <View style={styles.divider} />
-            <Text style={[styles.sectionTitle, { fontFamily }]}>{t('documents.documentDetails', 'Document Details')}</Text>
-            {Object.entries(doc.fields).map(([key, value]) => (
-              <View key={key} style={styles.fieldRow}>
-                <Text style={[styles.fieldLabel, { fontFamily }]}>{getFieldLabel(key)}</Text>
-                <Text style={[styles.fieldValue, { fontFamily }]}>{value || '—'}</Text>
+          <TouchableOpacity style={styles.actionBtn} onPress={() => saveToDownloads(doc.filePath, doc.name, memberName)}>
+            <Icon name="download-outline" size={24} color={COLORS.textPrimary} />
+            <Text style={[styles.actionText, { fontFamily }]}>{t('common.save', 'Save')}</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Material 3 List Rows */}
+        <View style={styles.listContainer}>
+          
+          <View style={styles.listRow}>
+            <Text style={[styles.listLabel, { fontFamily }]}>{t('documents.category', 'Category')}</Text>
+            <View style={styles.listValueContainer}>
+              <Icon name={CATEGORY_ICONS[doc.category] || 'file-document-outline'} size={18} color={COLORS.textSecondary} style={{ marginRight: 6 }} />
+              <Text style={[styles.listValue, { fontFamily }]} numberOfLines={1}>{catTranslated}</Text>
+            </View>
+          </View>
+          <View style={styles.divider} />
+
+          <View style={styles.listRow}>
+            <Text style={[styles.listLabel, { fontFamily }]}>{t('documents.fields.owner', 'Family Member')}</Text>
+            <Text style={[styles.listValue, { fontFamily }]} numberOfLines={1}>{memberName}</Text>
+          </View>
+
+          {doc.expiryDate && (
+            <>
+              <View style={styles.divider} />
+              <View style={styles.listRow}>
+                <Text style={[styles.listLabel, { fontFamily }]}>{t('documents.expiryDate', 'Expiry Date')}</Text>
+                <View style={styles.listValueContainer}>
+                  {isExpired && <Icon name="alert-circle-outline" size={16} color={COLORS.error} style={{ marginRight: 4 }} />}
+                  {isExpiringSoon && !isExpired && <Icon name="alert-outline" size={16} color={COLORS.warning} style={{ marginRight: 4 }} />}
+                  <Text style={[styles.listValue, { fontFamily, color: isExpired ? COLORS.error : isExpiringSoon ? COLORS.warning : COLORS.textPrimary }]} numberOfLines={1}>{formatDate(doc.expiryDate)}</Text>
+                </View>
               </View>
-            ))}
-          </View>
-        )}
+            </>
+          )}
+
+          {/* Dynamic Fields */}
+          {doc.fields && Object.keys(doc.fields).length > 0 && (
+            <>
+              {Object.entries(doc.fields).map(([key, value]) => (
+                <React.Fragment key={key}>
+                  <View style={styles.divider} />
+                  <View style={styles.listRow}>
+                    <Text style={[styles.listLabel, { fontFamily }]}>{getFieldLabel(key)}</Text>
+                    <Text style={[styles.listValue, { fontFamily }]} numberOfLines={1}>{value || '—'}</Text>
+                  </View>
+                </React.Fragment>
+              ))}
+            </>
+          )}
+
+        </View>
+
+        <View style={{ height: insets.bottom + 40 }} />
       </ScrollView>
 
-      {/* Bottom Action Bar */}
-      <View style={[
-          styles.bottomBar,
-          {
-            height: 45 + (insets.bottom || 0),
-            paddingBottom: insets.bottom || 8,
-          },
-        ]}>
-        <TouchableOpacity style={styles.actionBtn} onPress={() => navigation.navigate('DocumentForm', { editMode: true, document: doc, memberId: doc.memberId })}>
-          <Icon name="pencil" size={24} color={COLORS.indigo} />
-          <Text style={[styles.actionText, { fontFamily }]}>{t('common.edit')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.actionBtn} onPress={async () => {
-          suspendLock();
-          await handleDirectShare(doc, memberName);
-          setTimeout(() => resumeLock(), 500);
-        }}>
-          <View style={[styles.actionIcon]}>
-            <Icon name="share-variant" size={24} color={COLORS.indigo} />
-          </View>
-          <Text style={[styles.actionText, { fontFamily, color: COLORS.indigo }]}>{t('common.share')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.actionBtn} onPress={() => saveToDownloads(doc.filePath, doc.name, memberName)}>
-          <Icon name="download" size={24} color={COLORS.indigo} />
-          <Text style={[styles.actionText, { fontFamily }]}>{t('common.save')}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.actionBtn} onPress={handleDelete}>
-          <Icon name="delete" size={24} color={COLORS.error} />
-          <Text style={[styles.actionText, { color: COLORS.error, fontFamily }]}>{t('common.delete')}</Text>
-        </TouchableOpacity>
-      </View>
+      {/* Overflow Menu Action Sheet */}
+      <DocumentActionSheet
+        visible={actionSheetVisible}
+        document={doc}
+        onClose={() => setActionSheetVisible(false)}
+        onShare={handleShare}
+        onEdit={handleEdit}
+        onMove={() => {
+          setActionSheetVisible(false);
+          setTimeout(() => setMoveModalVisible(true), 100);
+        }}
+        onDelete={() => setDeleteModal(true)}
+      />
 
+      {/* Move Document Modal */}
+      <BulkMoveModal
+        visible={moveModalVisible}
+        onClose={() => setMoveModalVisible(false)}
+        selectedCount={1}
+        onMove={handleExecuteMove}
+      />
+
+      {/* Delete Confirmation Modal */}
       <ConfirmModal
         visible={deleteModal}
         title={t('common.delete')}
@@ -202,43 +277,131 @@ const DocumentViewerScreen = ({ route, navigation }) => {
         onConfirm={executeDelete}
         onCancel={() => setDeleteModal(false)}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.bg },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  notFound: { fontSize: 16, color: COLORS.textMuted, marginTop: 12 },
-  viewerContainer: { flex: 2, backgroundColor: '#1E293B' },
-  pdf: { flex: 1, width: Dimensions.get('window').width },
-  image: { flex: 1, width: '100%', height: '100%' },
-  detailsPanel: {
-    flex: 1, backgroundColor: COLORS.white,
-    borderTopLeftRadius: RADIUS.xl, borderTopRightRadius: RADIUS.xl,
-    marginTop: -16, padding: 20,
+  container: { 
+    flex: 1, 
+    backgroundColor: COLORS.bg 
   },
-  detailsHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  docName: { fontSize: 18, fontWeight: '700', color: COLORS.textPrimary, flex: 1 },
-  catBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-  catBadgeText: { fontSize: 12, fontWeight: '600' },
-  shareRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4, gap: 4 },
-  shareText: { fontSize: 12, color: COLORS.textSecondary },
-  expiryRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 6 },
-  expiryText: { fontSize: 13, fontWeight: '600', color: COLORS.error },
-  fieldsSection: { marginTop: 8 },
-  divider: { height: 1, backgroundColor: COLORS.border, marginVertical: 16 },
-  sectionTitle: { fontSize: 14, fontWeight: '700', color: COLORS.textSecondary, marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.5 },
-  fieldRow: { marginBottom: 12 },
-  fieldLabel: { fontSize: 12, color: COLORS.textMuted, marginBottom: 2 },
-  fieldValue: { fontSize: 15, fontWeight: '500', color: COLORS.textPrimary },
-  bottomBar: {
-    flexDirection: 'row', justifyContent: 'space-around', backgroundColor: COLORS.white,
-    paddingVertical: 12, paddingBottom: 24, borderTopWidth: 1, borderTopColor: COLORS.border,
-     shadowColor: '#000', shadowOffset: { width: 0, height: -4 }, shadowOpacity: 0.1, shadowRadius: 12,
+  center: { 
+    flex: 1, 
+    justifyContent: 'center', 
+    alignItems: 'center' 
   },
-  actionBtn: { alignItems: 'center', justifyContent: 'center', minWidth: 64 },
-  actionText: { fontSize: 11, fontWeight: '500', color: COLORS.textSecondary, marginTop: 4 },
+  notFound: { 
+    fontSize: 16, 
+    color: COLORS.textMuted, 
+    marginTop: 12 
+  },
+  
+  // Standard App Bar
+  appBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 8,
+    paddingBottom: 12,
+    backgroundColor: COLORS.bg,
+  },
+  appBarTitle: {
+    flex: 1,
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    textAlign: 'center',
+  },
+  iconBtn: {
+    padding: 8,
+    width: 40,
+  },
+  scrollContent: {
+    paddingBottom: 40,
+  },
+  
+  // Edge-to-Edge Preview
+  previewContainer: {
+    width: '100%',
+    height: 420,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginBottom: 16,
+  },
+  previewMedia: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+    borderRadius: RADIUS.lg,
+    overflow: 'hidden',
+    backgroundColor: COLORS.surfaceVariant,
+  },
+  pdf: { 
+    flex: 1, 
+    width: Dimensions.get('window').width 
+  },
+  image: { 
+    flex: 1, 
+    width: '100%', 
+    height: '100%' 
+  },
+  
+  // Quick Actions
+  quickActionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    alignItems: 'center',
+    marginBottom: 24,
+    paddingHorizontal: 8,
+  },
+  actionBtn: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 72,
+    height: 64,
+  },
+  actionText: {
+    fontSize: 12,
+    fontWeight: '500',
+    color: COLORS.textSecondary,
+    marginTop: 4,
+  },
+  
+  // Material 3 List Rows
+  listContainer: {
+    paddingHorizontal: 8,
+  },
+  listRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    minHeight: 56,
+  },
+  listLabel: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    flex: 1,
+  },
+  listValueContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 2,
+    justifyContent: 'flex-end',
+  },
+  listValue: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.textPrimary,
+    textAlign: 'right',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: COLORS.borderLight + '80',
+    marginHorizontal: 16,
+  },
 });
 
 export default DocumentViewerScreen;

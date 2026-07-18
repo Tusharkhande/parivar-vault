@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Keyboard } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, RADIUS } from '../constants/theme';
 import { useLanguageFont } from '../hooks/useLanguageFont';
@@ -14,7 +14,7 @@ const formatReadableDate = (isoString) => {
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
-const DateInputField = ({ mode, value, onChange, label, required, error }) => {
+const DateInputField = ({ mode, value, onChange, label, required, error, hideBorder, hideLabel, hideIconLeft, hideIconRight, inputStyle }) => {
   const fontFamily = useLanguageFont();
   const { t } = useTranslation();
   const calendarRef = useRef(null);
@@ -93,30 +93,42 @@ const DateInputField = ({ mode, value, onChange, label, required, error }) => {
 
   const handleBlur = () => {
     setIsFocused(false);
+    
     if (!inputText) {
       if (required) setLocalError(t('common.pleaseSelectDate', 'Please select a date'));
       onChange(null);
       return;
     }
 
-    if (inputText.length < 14) {
-      setLocalError('Please enter a valid date');
+    const cleaned = inputText.replace(/[^0-9]/g, '');
+    
+    if (cleaned.length !== 8) {
+      setLocalError(t('common.invalidDate', 'Invalid date format'));
+      onChange(null);
       return;
     }
 
-    const parts = inputText.split(' / ');
-    if (parts.length !== 3) {
-      setLocalError('Please enter a valid date');
+    const d = parseInt(cleaned.slice(0, 2), 10);
+    const m = parseInt(cleaned.slice(2, 4), 10);
+    const y = parseInt(cleaned.slice(4, 8), 10);
+
+    const isValidDate = (day, month, year) => {
+      if (month < 1 || month > 12) return false;
+      const daysInMonth = new Date(year, month, 0).getDate();
+      if (day < 1 || day > daysInMonth) return false;
+      
+      const dt = new Date(year, month - 1, day);
+      return dt.getDate() === day && dt.getMonth() === month - 1 && dt.getFullYear() === year;
+    };
+
+    if (!isValidDate(d, m, y)) {
+      setLocalError(t('common.invalidDate', 'Invalid date format'));
+      onChange(null);
       return;
     }
 
-    const [d, m, y] = parts;
-    if (!isValidDateStr(d, m, y)) {
-      setLocalError('Invalid date');
-      return;
-    }
-
-    const dateObj = new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10));
+    const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const dateObj = new Date(y, m - 1, d);
     
     if (dateObj.getTime() < minDate.getTime()) {
       setLocalError('Date is too far in the past');
@@ -129,39 +141,36 @@ const DateInputField = ({ mode, value, onChange, label, required, error }) => {
     }
 
     setLocalError(null);
-    const isoString = `${y}-${m}-${d}`;
-    onChange(isoString);
+    onChange(dateStr);
   };
 
   const openCalendar = () => {
+    Keyboard.dismiss();
     calendarRef.current?.present();
-  };
-
-  const clearDate = () => {
-    setInputText('');
-    setLocalError(null);
-    onChange(null);
   };
 
   const displayError = error || localError;
 
   return (
     <View style={styles.container}>
-      <Text style={[styles.label, { fontFamily }]}>
-        {label} {required && <Text style={styles.requiredStar}>*</Text>}
-      </Text>
+      {!hideLabel && (
+        <Text style={[styles.label, { fontFamily }]}>
+          {label} {required && <Text style={styles.requiredStar}>*</Text>}
+        </Text>
+      )}
       
       <View style={[
-        styles.inputContainer, 
-        isFocused && styles.inputFocused,
+        styles.inputContainer,
+        hideBorder && styles.inputContainerNoBorder,
         displayError && styles.inputError,
-        value && !isFocused && !displayError && styles.inputHasValue
+        isFocused && !hideBorder && styles.inputFocused,
+        value && !isFocused && !displayError && !hideBorder && styles.inputHasValue
       ]}>
-        <Icon name="calendar-blank" size={20} color={COLORS.primary} style={styles.iconLeft} />
+        {!hideIconLeft && <Icon name="calendar-blank" size={20} color={COLORS.primary} style={styles.iconLeft} />}
         
         {isFocused ? (
           <TextInput
-            style={[styles.input, { fontFamily }]}
+            style={[styles.input, { fontFamily }, inputStyle]}
             value={inputText}
             onChangeText={handleTextChange}
             onFocus={() => setIsFocused(true)}
@@ -177,24 +186,20 @@ const DateInputField = ({ mode, value, onChange, label, required, error }) => {
             activeOpacity={1} 
             onPress={() => setIsFocused(true)}
           >
-            <Text style={[styles.inputText, !value && styles.placeholderText, { fontFamily }]}>
+            <Text style={[styles.inputText, !value && styles.placeholderText, { fontFamily }, inputStyle]}>
               {value ? formatReadableDate(value) : "DD / MM / YYYY"}
             </Text>
           </TouchableOpacity>
         )}
 
-        {value ? (
-          <TouchableOpacity style={styles.iconRight} onPress={clearDate} hitSlop={{top:10, bottom:10, left:10, right:10}}>
-            <Icon name="close-circle" size={20} color={COLORS.textMuted} />
-          </TouchableOpacity>
-        ) : (
+        {!hideIconRight && (
           <TouchableOpacity style={styles.iconRight} onPress={openCalendar} hitSlop={{top:10, bottom:10, left:10, right:10}}>
             <Icon name="calendar-month" size={20} color={COLORS.primary} />
           </TouchableOpacity>
         )}
       </View>
 
-      {displayError && (
+      {!!displayError && (
         <Text style={[styles.errorText, { fontFamily }]}>{displayError}</Text>
       )}
 
@@ -214,12 +219,11 @@ const DateInputField = ({ mode, value, onChange, label, required, error }) => {
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 20,
+    // Parent should handle spacing
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
+    fontSize: 13,
+    color: COLORS.textMuted,
     marginBottom: 8,
   },
   requiredStar: {
@@ -231,13 +235,20 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADIUS.lg,
+    borderRadius: RADIUS.md,
     paddingHorizontal: 16,
-    height: 52,
+    paddingVertical: 12,
+  },
+  inputContainerNoBorder: {
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
   inputFocused: {
     borderColor: COLORS.primary,
-    backgroundColor: COLORS.primary + '05',
+    borderWidth: 2,
+    paddingHorizontal: 15,
   },
   inputHasValue: {
     borderColor: COLORS.primary,
@@ -251,18 +262,19 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: 16,
+    fontSize: 15,
     color: COLORS.textPrimary,
     padding: 0,
+    fontWeight: '500',
   },
   mockInput: {
     flex: 1,
     justifyContent: 'center',
-    height: '100%',
   },
   inputText: {
-    fontSize: 16,
+    fontSize: 15,
     color: COLORS.textPrimary,
+    fontWeight: '500',
   },
   placeholderText: {
     color: COLORS.textMuted,

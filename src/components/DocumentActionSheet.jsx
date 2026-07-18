@@ -36,7 +36,7 @@ const DocumentActionSheet = ({ visible, document, onClose, onSelectMultiple, onS
     transform: [{ translateY: translateY.value }],
   }));
 
-  if (!visible && translateY.value === height) return null;
+  if (!visible) return null;
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={() => handleClose()}>
@@ -56,12 +56,14 @@ const DocumentActionSheet = ({ visible, document, onClose, onSelectMultiple, onS
               )}
 
               <View style={styles.actions}>
-                <TouchableOpacity style={styles.actionBtn} onPress={() => handleClose(onSelectMultiple)}>
-                  <View style={[styles.iconWrap, { backgroundColor: COLORS.primary + '15' }]}>
-                    <Icon name="checkbox-multiple-marked-outline" size={22} color={COLORS.primary} />
-                  </View>
-                  <Text style={[styles.actionText, { fontFamily }]}>{t('documents.selectMultiple', 'Select Multiple')}</Text>
-                </TouchableOpacity>
+                {onSelectMultiple && (
+                  <TouchableOpacity style={styles.actionBtn} onPress={() => handleClose(onSelectMultiple)}>
+                    <View style={[styles.iconWrap, { backgroundColor: COLORS.primary + '15' }]}>
+                      <Icon name="checkbox-multiple-marked-outline" size={22} color={COLORS.primary} />
+                    </View>
+                    <Text style={[styles.actionText, { fontFamily }]}>{t('documents.selectMultiple', 'Select Multiple')}</Text>
+                  </TouchableOpacity>
+                )}
 
                 <TouchableOpacity style={styles.actionBtn} onPress={() => handleClose(onShare)}>
                   <View style={[styles.iconWrap, { backgroundColor: COLORS.infoSoft }]}>

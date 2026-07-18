@@ -208,7 +208,7 @@ const VaultScreen = ({ navigation }) => {
 
   const handleActionEdit = () => {
     if (actionDoc) {
-      navigation.navigate('DocumentForm', { editMode: true, documentId: actionDoc.id, memberId: actionDoc.memberId });
+      navigation.navigate('DocumentForm', { editMode: true, document: actionDoc, memberId: actionDoc.memberId });
     }
   };
 

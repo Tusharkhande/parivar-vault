@@ -195,14 +195,16 @@ const MemberFormScreen = ({ route, navigation }) => {
       </View>
 
       {/* DOB */}
-      <DateInputField 
-        mode="dob" 
-        value={dob} 
-        onChange={setDob} 
-        label={t('member.dob')} 
-        required={true} 
-        error={!dob && showValidation ? t('common.pleaseSelectDate', 'Please select a date') : null}
-      />
+      <View style={{ marginBottom: 24 }}>
+        <DateInputField 
+          mode="dob" 
+          value={dob} 
+          onChange={setDob} 
+          label={t('member.dob')} 
+          required={true} 
+          error={!dob && showValidation ? t('common.pleaseSelectDate', 'Please select a date') : null}
+        />
+      </View>
 
       {/* Save Button */}
       <TouchableOpacity
