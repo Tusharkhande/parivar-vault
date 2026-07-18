@@ -15,10 +15,16 @@ import BulkActionBar from '../components/BulkActionBar';
 import BulkShareSheet from '../components/BulkShareSheet';
 import ConfirmModal from '../components/ConfirmModal';
 import ReminderFilterSheet from '../components/ReminderFilterSheet';
+import EmptyState from '../components/ui/EmptyState';
 import { useBulkActions } from '../hooks/useBulkActions';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
-
-const ReminderCard = React.memo(({ item, member, t, fontFamily, isSelectionMode, isSelected, onToggle, onLongPress, navigation }) => {
+import OverflowMenu from '../components/ui/OverflowMenu';
+import OverflowMenuItem from '../components/ui/OverflowMenuItem';
+import MemberPickerSheet from '../components/MemberPickerSheet';
+import { handleDirectShare } from '../utils/shareUtils';
+import { deleteFile } from '../utils/fs';
+import { showInfo } from '../utils/toast';
+const ReminderCard = React.memo(({ item, member, t, fontFamily, isSelectionMode, isSelected, onToggle, onLongPress, navigation, onShare, onMove, onEdit, onDelete }) => {
   const expiryTime = new Date(item.expiryDate).getTime();
   const isExpired = expiryTime < Date.now();
   const daysLeft = Math.ceil((expiryTime - Date.now()) / (1000 * 60 * 60 * 24));
@@ -61,7 +67,15 @@ const ReminderCard = React.memo(({ item, member, t, fontFamily, isSelectionMode,
       {!isSelectionMode && (
         <View style={styles.dateRight}>
           <Text style={[styles.dateText, { fontFamily }]}>{formatDate(item.expiryDate)}</Text>
-          <Icon name="chevron-right" size={20} color={COLORS.border} style={styles.chevron} />
+          <View style={styles.chevron}>
+            <OverflowMenu triggerIcon={<Icon name="dots-vertical" size={24} color={COLORS.textSecondary} />}>
+              <OverflowMenuItem icon="share-outline" title={t('common.share', 'Share')} onPress={() => onShare && onShare(item)} />
+              <OverflowMenuItem icon="folder-move" title={t('common.move', 'Move')} onPress={() => onMove && onMove(item)} />
+              <OverflowMenuItem icon="pencil" title={t('common.edit', 'Edit')} onPress={() => onEdit && onEdit(item)} />
+              <View style={{ height: 1, backgroundColor: COLORS.borderLight, marginVertical: 4 }} />
+              <OverflowMenuItem icon="delete" title={t('common.delete', 'Delete')} onPress={() => onDelete && onDelete(item)} destructive />
+            </OverflowMenu>
+          </View>
         </View>
       )}
     </SelectableCard>
@@ -81,10 +95,44 @@ const RemindersScreen = ({ navigation }) => {
   const { isSelectionMode, exitSelectionMode, enterSelectionMode } = useSelectionModeContext();
   const { isSelected, toggleSelection, selectedCount } = useSelectionStateContext();
   const { progress, hideProgress, handleDelete, handleShareIndividually, handleShareZip, handleDownload } = useBulkActions();
+  const { saveDocuments, suspendLock, resumeLock } = useAppContext();
 
   const [shareSheetVisible, setShareSheetVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [filterSheetVisible, setFilterSheetVisible] = useState(false);
+
+  const [singleMoveModalVisible, setSingleMoveModalVisible] = useState(false);
+  const [singleDeleteModalVisible, setSingleDeleteModalVisible] = useState(false);
+  const [actionDoc, setActionDoc] = useState(null);
+
+  const handleActionShare = async (doc) => {
+    if (doc) {
+      suspendLock && suspendLock();
+      const memberObj = members.find(m => m.id === doc.memberId);
+      await handleDirectShare(doc, memberObj ? memberObj.name : '');
+      setTimeout(() => resumeLock && resumeLock(), 500);
+    }
+  };
+
+  const handleActionEdit = (doc) => {
+    if (doc) {
+      navigation.navigate('DocumentForm', { editMode: true, document: doc, memberId: doc.memberId });
+    }
+  };
+
+  const handleActionMove = (doc) => {
+    if (doc) {
+      setActionDoc(doc);
+      setSingleMoveModalVisible(true);
+    }
+  };
+
+  const handleActionDelete = (doc) => {
+    if (doc) {
+      setActionDoc(doc);
+      setSingleDeleteModalVisible(true);
+    }
+  };
 
   // Local state for Quick Filters & Bottom Sheet Filters
   const [filters, setFilters] = useState({
@@ -221,25 +269,25 @@ const RemindersScreen = ({ navigation }) => {
             onToggle={toggleSelection}
             onLongPress={enterSelectionMode}
             navigation={navigation}
+            onShare={handleActionShare}
+            onMove={handleActionMove}
+            onEdit={handleActionEdit}
+            onDelete={handleActionDelete}
           />
         )}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
           filteredDocs.length === 0 && nodocsMembers.length === 0 ? (
-            <View style={styles.emptyState}>
-              <View style={styles.emptyIconWrap}>
-                <Icon name="bell-cancel-outline" size={64} color={COLORS.primaryLighter} />
-              </View>
-              <Text style={[styles.emptyTitle, { fontFamily }]}>{t('reminders.noRemindersTitle', 'No Reminders')}</Text>
-              <Text style={[styles.emptyDesc, { fontFamily }]}>{t('reminders.noRemindersDesc', 'You don’t have any upcoming or overdue document renewals.')}</Text>
-            </View>
+            <EmptyState
+              icon="bell-cancel-outline"
+              title={t('reminders.noRemindersTitle', 'No Reminders')}
+              subtitle={t('reminders.noRemindersDesc', 'You don’t have any upcoming or overdue document renewals.')}
+            />
           ) : filteredDocs.length === 0 ? (
-            <View style={styles.emptyState}>
-              <View style={styles.emptyIconWrap}>
-                <Icon name="filter-variant-remove" size={64} color={COLORS.primaryLighter} />
-              </View>
-              <Text style={[styles.emptyTitle, { fontFamily }]}>{t('search.noResults', 'No results found')}</Text>
-            </View>
+            <EmptyState
+              icon="filter-variant-remove"
+              title={t('search.noResults', 'No results found')}
+            />
           ) : null
         }
         ListFooterComponent={
@@ -304,6 +352,44 @@ const RemindersScreen = ({ navigation }) => {
           handleDelete();
         }}
         onCancel={() => setDeleteModalVisible(false)}
+      />
+
+      <MemberPickerSheet
+        visible={singleMoveModalVisible}
+        members={members}
+        title={t('bulk.moveTitle', { count: 1 })}
+        subtitle={null}
+        onClose={() => setSingleMoveModalVisible(false)}
+        onSelect={(member) => {
+          setSingleMoveModalVisible(false);
+          if (actionDoc) {
+            const updatedDocs = documents.map(d => 
+              d.id === actionDoc.id ? { ...d, memberId: member.id } : d
+            );
+            saveDocuments(updatedDocs);
+            showInfo(t('common.moved', 'Moved'));
+            setActionDoc(null);
+          }
+        }}
+      />
+
+      <ConfirmModal
+        visible={singleDeleteModalVisible}
+        title={t('common.delete')}
+        message={t('documents.deleteConfirm', 'Are you sure you want to delete this document?')}
+        confirmText={t('common.delete')}
+        danger
+        onConfirm={async () => {
+          if (actionDoc) {
+            await deleteFile(actionDoc.filePath);
+            const newDocs = documents.filter(d => d.id !== actionDoc.id);
+            saveDocuments(newDocs);
+            showInfo(t('common.deleted', 'Deleted'));
+            setSingleDeleteModalVisible(false);
+            setActionDoc(null);
+          }
+        }}
+        onCancel={() => setSingleDeleteModalVisible(false)}
       />
 
     </SafeAreaView>
@@ -466,36 +552,6 @@ const styles = StyleSheet.create({
   },
   chevron: {
     marginLeft: 8,
-  },
-  emptyState: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: 80,
-    paddingHorizontal: 32,
-  },
-  emptyIconWrap: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: COLORS.white,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 24,
-    ...SHADOWS.md,
-  },
-  emptyTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  emptyDesc: {
-    fontSize: 16,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    lineHeight: 24,
   },
   nodocsSection: {
     marginTop: 16,

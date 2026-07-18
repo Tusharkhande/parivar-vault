@@ -17,11 +17,16 @@ import SelectionHeader from '../components/SelectionHeader';
 import BulkActionBar from '../components/BulkActionBar';
 import BulkShareSheet from '../components/BulkShareSheet';
 import BulkProgressSheet from '../components/BulkProgressSheet';
+import MemberPickerSheet from '../components/MemberPickerSheet';
 import { useBulkActions } from '../hooks/useBulkActions';
 import { useFocusEffect } from '@react-navigation/native';
-import DocumentCard from '../components/DocumentCard';
 import CategoryChips from '../components/CategoryChips';
-import MemberActionSheet from '../components/MemberActionSheet';
+import OverflowMenu from '../components/ui/OverflowMenu';
+import OverflowMenuItem from '../components/ui/OverflowMenuItem';
+import EmptyState from '../components/ui/EmptyState';
+import PrimaryFAB from '../components/ui/PrimaryFAB';
+import MemberAvatar from '../components/ui/MemberAvatar';
+import DocumentCard from '../components/DocumentCard';
 
 // Replaced by components
 
@@ -38,19 +43,50 @@ const MemberDetailScreen = ({ route, navigation }) => {
 
   const { isSelectionMode, exitSelectionMode, enterSelectionMode } = useSelectionModeContext();
   const { isSelected, toggleSelection, selectedCount } = useSelectionStateContext();
-  const { progress, hideProgress, handleDelete, handleShareIndividually, handleShareZip, handleDownload } = useBulkActions();
+  const { progress, hideProgress, handleDelete, handleShareIndividually, handleShareZip, handleDownload, handleMove } = useBulkActions();
 
   const [shareSheetVisible, setShareSheetVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
-  const [memberActionSheetVisible, setMemberActionSheetVisible] = useState(false);
+  const [moveModalVisible, setMoveModalVisible] = useState(false);
+
+  const [singleMoveModalVisible, setSingleMoveModalVisible] = useState(false);
+  const [singleDeleteModalVisible, setSingleDeleteModalVisible] = useState(false);
+  const [actionDoc, setActionDoc] = useState(null);
+
+  const handleActionShare = async (doc) => {
+    if (doc) {
+      suspendLock && suspendLock();
+      const memberObj = members.find(m => m.id === doc.memberId);
+      await handleDirectShare(doc, memberObj ? memberObj.name : '');
+      setTimeout(() => resumeLock && resumeLock(), 500);
+    }
+  };
+
+  const handleActionEdit = (doc) => {
+    if (doc) {
+      navigation.navigate('DocumentForm', { editMode: true, document: doc, memberId: doc.memberId });
+    }
+  };
+
+  const handleActionMove = (doc) => {
+    if (doc) {
+      setActionDoc(doc);
+      setSingleMoveModalVisible(true);
+    }
+  };
+
+  const handleActionDelete = (doc) => {
+    if (doc) {
+      setActionDoc(doc);
+      setSingleDeleteModalVisible(true);
+    }
+  };
 
   const member = members.find(m => m.id === memberId);
   const memberDocs = documents.filter(d => d.memberId === memberId);
   const filteredDocs = selectedCategory === 'All'
     ? memberDocs
     : memberDocs.filter(d => d.category === selectedCategory);
-
-  const getInitials = (name) => name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
 
   useFocusEffect(
     useCallback(() => {
@@ -99,19 +135,22 @@ const MemberDetailScreen = ({ route, navigation }) => {
           <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
         </TouchableOpacity>
         <Text style={[styles.appBarTitle, { fontFamily }]} numberOfLines={1}>{member.name}</Text>
-        <TouchableOpacity style={styles.iconBtn} onPress={() => setMemberActionSheetVisible(true)}>
-          <Icon name="dots-vertical" size={24} color={COLORS.textPrimary} />
-        </TouchableOpacity>
+        
+        <OverflowMenu triggerIcon={
+          <View style={styles.iconBtn}>
+            <Icon name="dots-vertical" size={24} color={COLORS.textPrimary} />
+          </View>
+        }>
+          <OverflowMenuItem icon="pencil" title={t('member.editMember', 'Edit Member')} onPress={() => navigation.navigate('MemberForm', { editMode: true, member })} />
+          <View style={{ height: 1, backgroundColor: COLORS.borderLight, marginVertical: 4 }} />
+          <OverflowMenuItem icon="delete" title={t('member.deleteMember', 'Delete Member')} onPress={() => setDeleteModal(true)} destructive />
+        </OverflowMenu>
       </View>
 
       {/* Profile Header */}
       <View style={[styles.profileHeader, isSelectionMode && { opacity: 0 }]} pointerEvents={isSelectionMode ? 'none' : 'auto'}>
         <View style={styles.profileAvatarWrap}>
-          {member.avatarPath ? (
-            <Image source={{ uri: member.avatarPath }} style={styles.profileAvatar} />
-          ) : (
-            <Text style={[styles.profileInitials, { fontFamily }]}>{getInitials(member.name)}</Text>
-          )}
+          <MemberAvatar member={member} size={88} color={COLORS.primary} />
         </View>
         <Text style={[styles.profileRelation, { fontFamily }]}>{relationTranslated}</Text>
         
@@ -138,12 +177,12 @@ const MemberDetailScreen = ({ route, navigation }) => {
 
       {/* Document List */}
       {filteredDocs.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <Image source={require('../assets/images/logo_icon.png')} style={styles.watermark} resizeMode="contain" />
-          <Icon name="file-search-outline" size={48} color={COLORS.textMuted} />
-          <Text style={[styles.emptyText, { fontFamily }]}>{t('documents.noDocumentsYet', 'No documents yet')}</Text>
-          <Text style={[styles.emptySubtext, { fontFamily }]}>{t('documents.addFirstDoc', 'Use the + button to add the first document for this member.')}</Text>
-        </View>
+        <EmptyState 
+          icon="file-search-outline"
+          image={require('../assets/images/logo_icon.png')}
+          title={t('documents.noDocumentsYet', 'No documents yet')}
+          subtitle={t('documents.addFirstDoc', 'Use the + button to add the first document for this member.')}
+        />
       ) : (
         <FlatList
           data={filteredDocs}
@@ -163,6 +202,10 @@ const MemberDetailScreen = ({ route, navigation }) => {
               t={t}
               fontFamily={fontFamily}
               navigation={navigation}
+              onShare={handleActionShare}
+              onMove={handleActionMove}
+              onEdit={handleActionEdit}
+              onDelete={handleActionDelete}
             />
           )}
           contentContainerStyle={[styles.list, { paddingBottom: Math.max(insets.bottom + 88, 104) }]}
@@ -171,16 +214,11 @@ const MemberDetailScreen = ({ route, navigation }) => {
       )}
 
       {/* Floating Action Button */}
-      {!isSelectionMode && (
-        <TouchableOpacity
-          style={[styles.fab, { bottom: Math.max(insets.bottom + 48, 48) }]}
-          activeOpacity={0.8}
-          onPress={() => navigation.navigate('DocumentForm', { memberId })}
-          accessibilityLabel={t('documents.addDoc', 'Add Document')}
-        >
-          <Icon name="plus" size={28} color={COLORS.white} />
-        </TouchableOpacity>
-      )}
+      <PrimaryFAB
+        visible={!isSelectionMode}
+        onPress={() => navigation.navigate('DocumentForm', { memberId })}
+        bottomOffset={48}
+      />
 
       <ConfirmModal
         visible={deleteModal}
@@ -192,25 +230,13 @@ const MemberDetailScreen = ({ route, navigation }) => {
         onCancel={() => setDeleteModal(false)}
       />
 
-      <MemberActionSheet
-        visible={memberActionSheetVisible}
-        member={member}
-        onClose={() => setMemberActionSheetVisible(false)}
-        onView={() => {}} 
-        onEdit={() => {
-          setMemberActionSheetVisible(false);
-          navigation.navigate('MemberForm', { editMode: true, member });
-        }}
-        onDelete={() => {
-          setMemberActionSheetVisible(false);
-          setDeleteModal(true);
-        }}
-      />
+
 
       <BulkActionBar
-        showMove={false}
+        showMove={true}
         onDelete={() => setDeleteModalVisible(true)}
         onShare={() => setShareSheetVisible(true)}
+        onMove={() => setMoveModalVisible(true)}
         onDownload={handleDownload}
       />
 
@@ -232,6 +258,18 @@ const MemberDetailScreen = ({ route, navigation }) => {
         onClose={hideProgress}
       />
 
+      <MemberPickerSheet
+        visible={moveModalVisible}
+        members={members}
+        title={t('bulk.moveTitle', { count: selectedCount })}
+        subtitle={null}
+        onClose={() => setMoveModalVisible(false)}
+        onSelect={(member) => {
+          setMoveModalVisible(false);
+          handleMove(member.id);
+        }}
+      />
+
       {/* Delete confirmation for bulk delete, named differently from member deleteModal */}
       <ConfirmModal
         visible={deleteModalVisible}
@@ -244,6 +282,44 @@ const MemberDetailScreen = ({ route, navigation }) => {
           handleDelete();
         }}
         onCancel={() => setDeleteModalVisible(false)}
+      />
+
+      <MemberPickerSheet
+        visible={singleMoveModalVisible}
+        members={members}
+        title={t('bulk.moveTitle', { count: 1 })}
+        subtitle={null}
+        onClose={() => setSingleMoveModalVisible(false)}
+        onSelect={(member) => {
+          setSingleMoveModalVisible(false);
+          if (actionDoc) {
+            const updatedDocs = documents.map(d => 
+              d.id === actionDoc.id ? { ...d, memberId: member.id } : d
+            );
+            saveDocuments(updatedDocs);
+            showInfo(t('common.moved', 'Moved'));
+            setActionDoc(null);
+          }
+        }}
+      />
+
+      <ConfirmModal
+        visible={singleDeleteModalVisible}
+        title={t('common.delete')}
+        message={t('documents.deleteConfirm', 'Are you sure you want to delete this document?')}
+        confirmText={t('common.delete')}
+        danger
+        onConfirm={async () => {
+          if (actionDoc) {
+            await deleteFile(actionDoc.filePath);
+            const newDocs = documents.filter(d => d.id !== actionDoc.id);
+            saveDocuments(newDocs);
+            showInfo(t('common.deleted', 'Deleted'));
+            setSingleDeleteModalVisible(false);
+            setActionDoc(null);
+          }
+        }}
+        onCancel={() => setSingleDeleteModalVisible(false)}
       />
     </View>
   );
@@ -275,38 +351,16 @@ const styles = StyleSheet.create({
   },
   profileHeader: {
     alignItems: 'center',
-    backgroundColor: COLORS.white,
-    paddingHorizontal: 24,
-    paddingBottom: 4,
-    paddingTop: 8,
+    paddingVertical: 24,
   },
   profileAvatarWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: COLORS.primary + '15',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 6,
-    borderWidth: 1.5,
-    borderColor: COLORS.primary + '30',
-  },
-  profileAvatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-  },
-  profileInitials: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: COLORS.primary,
+    marginBottom: 16,
   },
   profileRelation: {
     fontSize: 15,
     color: COLORS.textSecondary,
     fontWeight: '500',
-    marginBottom: 6,
-    textAlign: 'center',
+    paddingBottom: 24,
   },
   profileMetaRow: {
     flexDirection: 'row',

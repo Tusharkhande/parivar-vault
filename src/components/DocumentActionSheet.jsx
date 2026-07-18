@@ -1,168 +1,121 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity, TouchableWithoutFeedback, Dimensions } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, withSpring, runOnJS } from 'react-native-reanimated';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { COLORS, RADIUS, SHADOWS } from '../constants/theme';
-import { useLanguageFont } from '../hooks/useLanguageFont';
+import { COLORS } from '../constants/theme';
+import { CATEGORY_COLORS } from '../constants/theme';
+import { getCategoryTransKey } from '../constants/templates';
+import BottomSheetContainer from './ui/BottomSheetContainer';
+import ActionSheetHeader from './ui/ActionSheetHeader';
+import ActionRow from './ui/ActionRow';
 
-const { height } = Dimensions.get('window');
+const CATEGORY_ICONS = {
+  aadhaar: 'card-account-details-outline',
+  pan: 'card-text-outline',
+  passport: 'passport',
+  voterId: 'badge-account-outline',
+  drivingLicence: 'card-account-details-star-outline',
+  rationCard: 'book-open-page-variant-outline',
+  propertyPapers: 'home-city-outline',
+  electricityBill: 'lightning-bolt-outline',
+  vehicleRc: 'car-info',
+  pollutionCert: 'leaf-circle-outline',
+  insurance: 'shield-car-outline',
+  schoolCert: 'school-outline',
+  medicalRecord: 'medical-bag',
+  other: 'file-document-outline'
+};
 
 const DocumentActionSheet = ({ visible, document, onClose, onSelectMultiple, onShare, onEdit, onMove, onDelete }) => {
   const { t } = useTranslation();
-  const fontFamily = useLanguageFont();
-  const translateY = useSharedValue(height);
 
-  useEffect(() => {
-    if (visible) {
-      translateY.value = withTiming(0, { duration: 250 });
-    } else {
-      translateY.value = withTiming(height, { duration: 250 });
-    }
-  }, [visible]);
-
-  const handleClose = (action) => {
-    translateY.value = withTiming(height, { duration: 250 }, (isFinished) => {
-      if (isFinished) {
-        runOnJS(onClose)();
-        if (action) {
-          runOnJS(action)();
-        }
-      }
-    });
+  const handleAction = (action) => {
+    if (action) action();
+    onClose();
   };
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
+  let subtitle = t('documents.documentDetails', 'Document Details');
+  let icon = 'file-document-outline';
+  let iconColor = COLORS.primary;
 
-  if (!visible) return null;
+  if (document && document.category) {
+    const catTransKey = getCategoryTransKey(document.category);
+    subtitle = t(`documents.categories.${catTransKey}`, document.category);
+    icon = CATEGORY_ICONS[document.category] || 'file-document-outline';
+    iconColor = CATEGORY_COLORS[document.category] || COLORS.primary;
+  }
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={() => handleClose()}>
-      <TouchableWithoutFeedback onPress={() => handleClose()}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback>
-            <Animated.View style={[styles.sheet, animatedStyle]}>
-              <View style={styles.handleWrap}>
-                <View style={styles.handle} />
-              </View>
-
-              {document && (
-                <View style={styles.header}>
-                  <Text style={[styles.title, { fontFamily }]} numberOfLines={1}>{document.name}</Text>
-                  <Text style={[styles.subtitle, { fontFamily }]}>{t('documents.documentDetails', 'Document Details')}</Text>
-                </View>
-              )}
-
-              <View style={styles.actions}>
-                {onSelectMultiple && (
-                  <TouchableOpacity style={styles.actionBtn} onPress={() => handleClose(onSelectMultiple)}>
-                    <View style={[styles.iconWrap, { backgroundColor: COLORS.primary + '15' }]}>
-                      <Icon name="checkbox-multiple-marked-outline" size={22} color={COLORS.primary} />
-                    </View>
-                    <Text style={[styles.actionText, { fontFamily }]}>{t('documents.selectMultiple', 'Select Multiple')}</Text>
-                  </TouchableOpacity>
-                )}
-
-                <TouchableOpacity style={styles.actionBtn} onPress={() => handleClose(onShare)}>
-                  <View style={[styles.iconWrap, { backgroundColor: COLORS.infoSoft }]}>
-                    <Icon name="share-variant" size={22} color={COLORS.info} />
-                  </View>
-                  <Text style={[styles.actionText, { fontFamily }]}>{t('common.share', 'Share')}</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity style={styles.actionBtn} onPress={() => handleClose(onEdit)}>
-                  <View style={[styles.iconWrap, { backgroundColor: COLORS.successSoft }]}>
-                    <Icon name="pencil" size={22} color={COLORS.success} />
-                  </View>
-                  <Text style={[styles.actionText, { fontFamily }]}>{t('common.edit', 'Edit')}</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity style={styles.actionBtn} onPress={() => handleClose(onMove)}>
-                  <View style={[styles.iconWrap, { backgroundColor: COLORS.warningSoft }]}>
-                    <Icon name="folder-move" size={22} color={COLORS.warning} />
-                  </View>
-                  <Text style={[styles.actionText, { fontFamily }]}>{t('common.move', 'Move')}</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity style={styles.actionBtn} onPress={() => handleClose(onDelete)}>
-                  <View style={[styles.iconWrap, { backgroundColor: COLORS.errorSoft }]}>
-                    <Icon name="delete" size={22} color={COLORS.error} />
-                  </View>
-                  <Text style={[styles.actionText, { fontFamily, color: COLORS.error }]}>{t('common.delete', 'Delete')}</Text>
-                </TouchableOpacity>
-              </View>
-
-            </Animated.View>
-          </TouchableWithoutFeedback>
+    <BottomSheetContainer visible={visible} onClose={onClose}>
+      {document && (
+        <View style={styles.headerContainer}>
+          <ActionSheetHeader 
+            title={document.name} 
+            subtitle={subtitle} 
+            icon={icon} 
+            iconColor={iconColor} 
+          />
         </View>
-      </TouchableWithoutFeedback>
-    </Modal>
+      )}
+
+      <View style={styles.actions}>
+        {onSelectMultiple && (
+          <ActionRow 
+            icon="checkbox-multiple-marked-outline" 
+            title={t('documents.selectMultiple', 'Select Multiple')} 
+            onPress={() => handleAction(onSelectMultiple)} 
+            color={COLORS.primary} 
+          />
+        )}
+
+        <ActionRow 
+          icon="share-outline" 
+          title={t('common.share', 'Share')} 
+          onPress={() => handleAction(onShare)} 
+          color={COLORS.info} 
+        />
+
+        <ActionRow 
+          icon="folder-move" 
+          title={t('common.move', 'Move')} 
+          onPress={() => handleAction(onMove)} 
+          color={COLORS.warning} 
+        />
+
+        <ActionRow 
+          icon="pencil" 
+          title={t('common.edit', 'Edit')} 
+          onPress={() => handleAction(onEdit)} 
+          color={COLORS.success} 
+        />
+
+        <View style={styles.divider} />
+
+        <ActionRow 
+          icon="delete" 
+          title={t('common.delete', 'Delete')} 
+          onPress={() => handleAction(onDelete)} 
+          destructive 
+        />
+      </View>
+    </BottomSheetContainer>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.4)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: COLORS.surface,
-    borderTopLeftRadius: RADIUS.xl,
-    borderTopRightRadius: RADIUS.xl,
-    paddingBottom: 30,
-    ...SHADOWS.lg,
-  },
-  handleWrap: {
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
-  handle: {
-    width: 36,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: COLORS.border,
-  },
-  header: {
-    paddingHorizontal: 24,
-    paddingBottom: 16,
+  headerContainer: {
     borderBottomWidth: 1,
     borderBottomColor: COLORS.borderLight,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginBottom: 4,
-  },
-  subtitle: {
-    fontSize: 13,
-    color: COLORS.textMuted,
+    marginBottom: 8,
   },
   actions: {
-    paddingTop: 8,
+    paddingBottom: 8,
   },
-  actionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-  },
-  iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  actionText: {
-    fontSize: 16,
-    color: COLORS.textPrimary,
-    fontWeight: '500',
-  },
+  divider: {
+    height: 1,
+    backgroundColor: COLORS.borderLight,
+    marginVertical: 8,
+    marginHorizontal: 24,
+  }
 });
 
 export default DocumentActionSheet;

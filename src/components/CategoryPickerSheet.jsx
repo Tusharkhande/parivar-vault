@@ -1,11 +1,11 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Modal, TouchableOpacity, TouchableWithoutFeedback, Dimensions, ScrollView } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, runOnJS } from 'react-native-reanimated';
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { COLORS, RADIUS, SHADOWS, CATEGORY_COLORS } from '../constants/theme';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { CATEGORIES, getCategoryTransKey } from '../constants/templates';
+import BottomSheetContainer from './ui/BottomSheetContainer';
 
 const TEMPLATE_ICONS = {
   'Aadhaar': 'card-account-details', 'PAN': 'card-account-details-outline',
@@ -16,49 +16,18 @@ const TEMPLATE_ICONS = {
   'School/College Certificate': 'school', 'Medical Record': 'medical-bag', 'Other': 'file-document',
 };
 
-const { height } = Dimensions.get('window');
-
 const CategoryPickerSheet = ({ visible, selectedCategory, onClose, onSelect }) => {
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
-  const translateY = useSharedValue(height);
 
-  useEffect(() => {
-    if (visible) {
-      translateY.value = withTiming(0, { duration: 250 });
-    } else {
-      translateY.value = withTiming(height, { duration: 250 });
-    }
-  }, [visible]);
-
-  const handleClose = (category) => {
-    translateY.value = withTiming(height, { duration: 250 }, (isFinished) => {
-      if (isFinished) {
-        runOnJS(onClose)();
-        if (category) {
-          runOnJS(onSelect)(category);
-        }
-      }
-    });
+  const handleSelect = (category) => {
+    onSelect(category);
+    onClose();
   };
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
-
-  if (!visible) return null;
-
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={() => handleClose()}>
-      <TouchableWithoutFeedback onPress={() => handleClose()}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback>
-            <Animated.View style={[styles.sheet, animatedStyle]}>
-              <View style={styles.handleWrap}>
-                <View style={styles.handle} />
-              </View>
-
-              <View style={styles.header}>
+    <BottomSheetContainer visible={visible} onClose={onClose}>
+      <View style={styles.header}>
                 <Text style={[styles.title, { fontFamily }]}>{t('documents.chooseType', 'Choose Document Type')}</Text>
               </View>
 
@@ -73,7 +42,7 @@ const CategoryPickerSheet = ({ visible, selectedCategory, onClose, onSelect }) =
                     <TouchableOpacity
                       key={cat}
                       style={[styles.templateCard, isSelected && { borderColor: color, borderWidth: 2, backgroundColor: color + '08' }]}
-                      onPress={() => handleClose(cat)}
+                      onPress={() => handleSelect(cat)}
                     >
                       <Icon name={TEMPLATE_ICONS[cat] || 'file-document'} size={24} color={color} />
                       <Text style={[styles.templateLabel, { color: isSelected ? color : COLORS.textPrimary, fontFamily }]} numberOfLines={2}>{catTranslated}</Text>
@@ -81,39 +50,11 @@ const CategoryPickerSheet = ({ visible, selectedCategory, onClose, onSelect }) =
                   );
                 })}
               </ScrollView>
-
-            </Animated.View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
-    </Modal>
+    </BottomSheetContainer>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: COLORS.bg,
-    borderTopLeftRadius: RADIUS['2xl'],
-    borderTopRightRadius: RADIUS['2xl'],
-    paddingBottom: 32,
-    maxHeight: height * 0.85,
-    ...SHADOWS.lg,
-  },
-  handleWrap: {
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
-  handle: {
-    width: 40,
-    height: 4,
-    backgroundColor: COLORS.border,
-    borderRadius: 2,
-  },
   header: {
     paddingHorizontal: 24,
     paddingBottom: 16,

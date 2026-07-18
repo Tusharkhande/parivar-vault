@@ -18,6 +18,8 @@ import { logActivity } from '../utils/dashboardUtils';
 import Share from 'react-native-share';
 import { useIsFocused } from '@react-navigation/native';
 import LanguagePickerSheet from '../components/LanguagePickerSheet';
+import BottomSheetContainer from '../components/ui/BottomSheetContainer';
+import EmptyState from '../components/ui/EmptyState';
 
 const SettingItem = ({ icon, title, subtitle, right, onPress, danger, fontFamily }) => (
   <TouchableOpacity style={styles.settingItem} onPress={onPress} activeOpacity={onPress ? 0.6 : 1}>
@@ -486,58 +488,39 @@ const SettingsScreen = ({ navigation }) => {
       />
 
       {/* Share History Bottom Sheet */}
-      <Modal visible={shareHistoryModal} transparent animationType="slide">
-        <View style={styles.sheetOverlay}>
-          <View style={styles.sheetContent}>
-            <View style={styles.sheetHeader}>
-              <Text style={[styles.sheetTitle, { fontFamily }]}>{t('settings.shareHistory')}</Text>
-              <TouchableOpacity onPress={() => setShareHistoryModal(false)} style={styles.closeBtn}>
-                <Icon name="close" size={24} color={COLORS.textPrimary} />
-              </TouchableOpacity>
-            </View>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetScroll}>
-              {(() => {
-                const historyStr = storage.getString('shareHistory');
-                if (!historyStr) return <Text style={[styles.emptyText, { fontFamily }]}>Empty</Text>;
-                const history = JSON.parse(historyStr);
-                if (history.length === 0) return <Text style={[styles.emptyText, { fontFamily }]}>Empty</Text>;
-                return history.map(item => (
-                  <View key={item.id} style={styles.historyCard}>
-                    <View style={styles.historyIcon}>
-                      <Icon name="share-variant" size={20} color={COLORS.primary} />
-                    </View>
-                    <View style={styles.historyInfo}>
-                      <Text style={[styles.historyTitle, { fontFamily }]}>{item.docName}</Text>
-                      <Text style={[styles.historySub, { fontFamily }]}>Shared {formatDate(item.timestamp)}</Text>
-                    </View>
-                  </View>
-                ));
-              })()}
-            </ScrollView>
-          </View>
-        </View>
-      </Modal>
+      <BottomSheetContainer visible={shareHistoryModal} onClose={() => setShareHistoryModal(false)} title={t('settings.shareHistory')}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetScroll}>
+          {(() => {
+            const historyStr = storage.getString('shareHistory');
+            const history = historyStr ? JSON.parse(historyStr) : [];
+            if (history.length === 0) return (
+              <EmptyState icon="history" title="No Share History" subtitle="Documents you share will appear here." />
+            );
+            return history.map(item => (
+              <View key={item.id} style={styles.historyCard}>
+                <View style={styles.historyIcon}>
+                  <Icon name="share-variant" size={20} color={COLORS.primary} />
+                </View>
+                <View style={styles.historyInfo}>
+                  <Text style={[styles.historyTitle, { fontFamily }]}>{item.docName}</Text>
+                  <Text style={[styles.historySub, { fontFamily }]}>Shared {formatDate(item.timestamp)}</Text>
+                </View>
+              </View>
+            ));
+          })()}
+        </ScrollView>
+      </BottomSheetContainer>
 
       {/* Manage Storage Bottom Sheet */}
-      <Modal visible={manageStorageModal} transparent animationType="slide">
-        <View style={styles.sheetOverlay}>
-          <View style={styles.sheetContent}>
-            <View style={styles.sheetHeader}>
-              <Text style={[styles.sheetTitle, { fontFamily }]}>{t('settings.manageStorage')}</Text>
-              <TouchableOpacity onPress={() => setManageStorageModal(false)} style={styles.closeBtn}>
-                <Icon name="close" size={24} color={COLORS.textPrimary} />
-              </TouchableOpacity>
-            </View>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetScroll}>
-              {missingFiles.length === 0 && largeFiles.length === 0 && duplicates.length === 0 && (
-                <View style={styles.emptyState}>
-                  <View style={styles.emptyIconWrap}>
-                    <Icon name="check-circle-outline" size={64} color={COLORS.success} />
-                  </View>
-                  <Text style={[styles.emptyTitle, { fontFamily }]}>{t('storage.optimized', 'Looking good!')}</Text>
-                  <Text style={[styles.emptyDesc, { fontFamily }]}>{t('storage.optimizedDesc', 'Your storage is fully optimized. No large or missing files found.')}</Text>
-                </View>
-              )}
+      <BottomSheetContainer visible={manageStorageModal} onClose={() => setManageStorageModal(false)} title={t('settings.manageStorage')}>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.sheetScroll}>
+          {missingFiles.length === 0 && largeFiles.length === 0 && duplicates.length === 0 && (
+            <EmptyState
+              icon="check-circle-outline"
+              title={t('storage.optimized', 'Looking good!')}
+              subtitle={t('storage.optimizedDesc', 'Your storage is fully optimized. No large or missing files found.')}
+            />
+          )}
 
               {missingFiles.length > 0 && (
                 <View style={styles.storageGroup}>
@@ -588,9 +571,7 @@ const SettingsScreen = ({ navigation }) => {
                 </View>
               )}
             </ScrollView>
-          </View>
-        </View>
-      </Modal>
+      </BottomSheetContainer>
     </SafeAreaView>
   );
 };
@@ -777,40 +758,6 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
   },
 
-  // Sheets
-  sheetOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
-  },
-  sheetContent: {
-    backgroundColor: COLORS.bg,
-    borderTopLeftRadius: RADIUS.xl,
-    borderTopRightRadius: RADIUS.xl,
-    maxHeight: '85%',
-  },
-  sheetHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderLight,
-    backgroundColor: COLORS.white,
-    borderTopLeftRadius: RADIUS.xl,
-    borderTopRightRadius: RADIUS.xl,
-  },
-  sheetTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-  },
-  closeBtn: {
-    padding: 4,
-    backgroundColor: COLORS.surfaceVariant,
-    borderRadius: RADIUS.full,
-  },
   sheetScroll: {
     padding: 20,
     paddingBottom: 40,

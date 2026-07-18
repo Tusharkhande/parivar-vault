@@ -14,6 +14,7 @@ import { useLanguageFont } from '../hooks/useLanguageFont';
 import DateInputField from '../components/DateInputField';
 import { formatDate } from '../utils/dateUtils';
 import { logActivity } from '../utils/dashboardUtils';
+import PrimaryButton from '../components/ui/PrimaryButton';
 
 const RELATIONS = ['Self', 'Spouse', 'Child', 'Papa', 'Maa', 'Bhai', 'Behen', 'Dada', 'Dadi', 'Nana', 'Nani', 'Other'];
 
@@ -207,18 +208,12 @@ const MemberFormScreen = ({ route, navigation }) => {
       </View>
 
       {/* Save Button */}
-      <TouchableOpacity
-        activeOpacity={0.8}
+      <PrimaryButton
+        title={editMode ? t('common.save') : t('member.addTitle', 'Add Member')}
         onPress={handleSave}
-        disabled={loading || !name || !relation}
-      >
-        <LinearGradient
-          colors={(!name || !relation) ? ['#94A3B8', '#64748B'] : ['#1A3A6B', '#2554A0']}
-          style={styles.saveBtn}
-        >
-          <Text style={[styles.saveBtnText, { fontFamily }]}>{loading ? t('common.loading') : (editMode ? t('common.save') : t('member.addTitle', 'Add Member'))}</Text>
-        </LinearGradient>
-      </TouchableOpacity>
+        disabled={!name || !relation}
+        loading={loading}
+      />
 
       {/* Update Modal */}
       <ConfirmModal
@@ -287,8 +282,6 @@ const styles = StyleSheet.create({
   chipsScroll: { flexDirection: 'row' },
   chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, marginRight: 8 },
   chipText: { fontSize: 14, fontWeight: '600' },
-  saveBtn: { borderRadius: RADIUS.lg, paddingVertical: 16, alignItems: 'center', marginTop: 12 },
-  saveBtnText: { fontSize: 16, fontWeight: '700', color: COLORS.white },
   actionSheetRemoveBtn: { position: 'absolute', bottom: 180, alignSelf: 'center', backgroundColor: COLORS.white, paddingHorizontal: 20, paddingVertical: 12, borderRadius: RADIUS.md, zIndex: 1000 },
   actionSheetRemoveText: { color: COLORS.error, fontWeight: '600', fontSize: 15 },
 });

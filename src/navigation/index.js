@@ -67,9 +67,7 @@ const MainTabNavigator = ({ navigation }) => {
   const [pickerVisible, setPickerVisible] = useState(false);
 
   const handleAddPress = () => {
-    if (members.length === 0) {
-      navigation.navigate('MemberForm');
-    } else if (members.length === 1) {
+    if (members.length === 1) {
       navigation.navigate('DocumentForm', { memberId: members[0].id, editMode: false });
     } else {
       setPickerVisible(true);
@@ -174,6 +172,7 @@ const MainTabNavigator = ({ navigation }) => {
       visible={pickerVisible} members={members} 
       onClose={() => setPickerVisible(false)} 
       onSelect={(member) => { setPickerVisible(false); navigation.navigate('DocumentForm', { memberId: member.id, editMode: false }); }} 
+      onAddMember={() => { setPickerVisible(false); navigation.navigate('MemberForm'); }}
     />
   </>
   );

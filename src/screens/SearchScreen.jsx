@@ -15,21 +15,26 @@ import { useSelectionModeContext, useSelectionStateContext } from '../context/Se
 import SelectionHeader from '../components/SelectionHeader';
 import BulkActionBar from '../components/BulkActionBar';
 import BulkShareSheet from '../components/BulkShareSheet';
+import EmptyState from '../components/ui/EmptyState';
 import BulkProgressSheet from '../components/BulkProgressSheet';
-import BulkMoveModal from '../components/BulkMoveModal';
+import MemberPickerSheet from '../components/MemberPickerSheet';
 import ConfirmModal from '../components/ConfirmModal';
 import { useBulkActions } from '../hooks/useBulkActions';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { BackHandler } from 'react-native';
+import { handleDirectShare } from '../utils/shareUtils';
+import { deleteFile } from '../utils/fs';
+import { showInfo } from '../utils/toast';
 
 const SearchScreen = ({ route, navigation }) => {
   const isFocused = useIsFocused();
   const { t } = useTranslation();
-  const { documents, members } = useAppContext();
+  const { documents, members, suspendLock, resumeLock } = useAppContext();
   const fontFamily = useLanguageFont();
   const { isSelectionMode, exitSelectionMode, enterSelectionMode } = useSelectionModeContext();
   const { isSelected, toggleSelection, selectedCount } = useSelectionStateContext();
   const { progress, hideProgress, handleDelete, handleShareIndividually, handleShareZip, handleDownload, handleMove } = useBulkActions();
+  const { saveDocuments } = useAppContext();
   
   const [query, setQuery] = useState('');
   const [results, setResults] = useState({ members: [], documents: [] });
@@ -37,9 +42,44 @@ const SearchScreen = ({ route, navigation }) => {
   const [hasSearched, setHasSearched] = useState(false);
   const [recentSearches, setRecentSearches] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
+  
   const [shareSheetVisible, setShareSheetVisible] = useState(false);
   const [moveModalVisible, setMoveModalVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+
+  const [singleMoveModalVisible, setSingleMoveModalVisible] = useState(false);
+  const [singleDeleteModalVisible, setSingleDeleteModalVisible] = useState(false);
+  const [actionDoc, setActionDoc] = useState(null);
+
+  const handleActionShare = async (doc) => {
+    if (doc) {
+      suspendLock();
+      const member = members.find(m => m.id === doc.memberId);
+      await handleDirectShare(doc, member ? member.name : '');
+      setTimeout(() => resumeLock(), 500);
+    }
+  };
+
+  const handleActionEdit = (doc) => {
+    if (doc) {
+      navigation.navigate('DocumentForm', { editMode: true, document: doc, memberId: doc.memberId });
+    }
+  };
+
+  const handleActionMove = (doc) => {
+    if (doc) {
+      setActionDoc(doc);
+      setSingleMoveModalVisible(true);
+    }
+  };
+
+  const handleActionDelete = (doc) => {
+    if (doc) {
+      setActionDoc(doc);
+      setSingleDeleteModalVisible(true);
+    }
+  };
+
   const [filters, setFilters] = useState({
     types: ['member', 'document'],
     categories: [],
@@ -405,13 +445,11 @@ const SearchScreen = ({ route, navigation }) => {
 
             {/* NO RESULTS */}
             {results.members.length === 0 && results.documents.length === 0 && (
-              <View style={styles.emptyState}>
-                <View style={styles.emptyIconWrap}>
-                  <Icon name="magnify-close" size={48} color={COLORS.primaryLighter} />
-                </View>
-                <Text style={[styles.emptyTitle, { fontFamily }]}>{t('search.noResults', 'No results found')}</Text>
-                <Text style={[styles.emptyDesc, { fontFamily }]}>{t('search.noResultsSubtitle', 'Try searching by document name, member name or category')}</Text>
-              </View>
+              <EmptyState
+                icon="magnify-close"
+                title={t('search.noResults', 'No results found')}
+                subtitle={t('search.noResultsSubtitle', 'Try searching by document name, member name or category')}
+              />
             )}
 
             {/* MEMBERS SECTION */}
@@ -450,6 +488,10 @@ const SearchScreen = ({ route, navigation }) => {
                     onToggleSelect={toggleSelection}
                     onPress={() => handleNavigateToDetail('DocumentViewer', { documentId: doc.id })}
                     onLongPress={() => enterSelectionMode(doc.id)}
+                    onShare={handleActionShare}
+                    onMove={handleActionMove}
+                    onEdit={handleActionEdit}
+                    onDelete={handleActionDelete}
                   />
                 ))}
               </View>
@@ -473,6 +515,10 @@ const SearchScreen = ({ route, navigation }) => {
                     onToggleSelect={toggleSelection}
                     onPress={() => handleNavigateToDetail('DocumentViewer', { documentId: doc.id })}
                     onLongPress={() => enterSelectionMode(doc.id)}
+                    onShare={handleActionShare}
+                    onMove={handleActionMove}
+                    onEdit={handleActionEdit}
+                    onDelete={handleActionDelete}
                   />
                 ))}
               </View>
@@ -519,13 +565,15 @@ const SearchScreen = ({ route, navigation }) => {
         onClose={hideProgress}
       />
 
-      <BulkMoveModal
+      <MemberPickerSheet
         visible={moveModalVisible}
+        members={members}
+        title={t('bulk.moveTitle', { count: selectedCount })}
+        subtitle={null}
         onClose={() => setMoveModalVisible(false)}
-        selectedCount={selectedCount}
-        onMove={(memberId) => {
+        onSelect={(member) => {
           setMoveModalVisible(false);
-          handleMove(memberId);
+          handleMove(member.id);
         }}
       />
 
@@ -540,6 +588,44 @@ const SearchScreen = ({ route, navigation }) => {
           handleDelete();
         }}
         onCancel={() => setDeleteModalVisible(false)}
+      />
+
+      <MemberPickerSheet
+        visible={singleMoveModalVisible}
+        members={members}
+        title={t('bulk.moveTitle', { count: 1 })}
+        subtitle={null}
+        onClose={() => setSingleMoveModalVisible(false)}
+        onSelect={(member) => {
+          setSingleMoveModalVisible(false);
+          if (actionDoc) {
+            const updatedDocs = documents.map(d => 
+              d.id === actionDoc.id ? { ...d, memberId: member.id } : d
+            );
+            saveDocuments(updatedDocs);
+            showInfo(t('common.moved', 'Moved'));
+            setActionDoc(null);
+          }
+        }}
+      />
+
+      <ConfirmModal
+        visible={singleDeleteModalVisible}
+        title={t('common.delete')}
+        message={t('documents.deleteConfirm', 'Are you sure you want to delete this document?')}
+        confirmText={t('common.delete')}
+        danger
+        onConfirm={async () => {
+          if (actionDoc) {
+            await deleteFile(actionDoc.filePath);
+            const newDocs = documents.filter(d => d.id !== actionDoc.id);
+            saveDocuments(newDocs);
+            showInfo(t('common.deleted', 'Deleted'));
+            setSingleDeleteModalVisible(false);
+            setActionDoc(null);
+          }
+        }}
+        onCancel={() => setSingleDeleteModalVisible(false)}
       />
     </SafeAreaView>
   );
@@ -669,10 +755,8 @@ const styles = StyleSheet.create({
     marginLeft: 6,
   },
   centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
+    paddingVertical: 40,
     alignItems: 'center',
-    marginTop: 100,
   },
   resultsHeader: {
     paddingBottom: 16,
@@ -684,35 +768,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: COLORS.textSecondary,
-  },
-  emptyState: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 60,
-    paddingHorizontal: 32,
-  },
-  emptyIconWrap: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: COLORS.white,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 24,
-    ...SHADOWS.md,
-  },
-  emptyTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  emptyDesc: {
-    fontSize: 15,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    lineHeight: 22,
   },
   suggestionsContainer: {
     backgroundColor: COLORS.white,

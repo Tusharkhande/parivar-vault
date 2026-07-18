@@ -10,8 +10,11 @@ import { useAppContext } from '../store';
 import { COLORS, RELATION_COLORS, SHADOWS, RADIUS } from '../constants/theme';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import ConfirmModal from '../components/ConfirmModal';
-import MemberActionSheet from '../components/MemberActionSheet';
+import OverflowMenu from '../components/ui/OverflowMenu';
+import OverflowMenuItem from '../components/ui/OverflowMenuItem';
 import { showSuccess } from '../utils/toast';
+import EmptyState from '../components/ui/EmptyState';
+import MemberAvatar from '../components/ui/MemberAvatar';
 
 const MembersScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
@@ -19,10 +22,7 @@ const MembersScreen = ({ navigation }) => {
   const fontFamily = useLanguageFont();
   const { members, documents, deleteMember } = useAppContext();
   
-  const [activeMenuMember, setActiveMenuMember] = useState(null);
   const [memberToDelete, setMemberToDelete] = useState(null);
-
-  const getInitials = (name) => name ? name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : '?';
 
   const confirmDelete = async () => {
     if (memberToDelete) {
@@ -38,17 +38,11 @@ const MembersScreen = ({ navigation }) => {
     
     return (
       <TouchableOpacity 
-        style={[styles.tile, SHADOWS.sm]} 
+        style={styles.tile} 
         activeOpacity={0.7}
         onPress={() => navigation.navigate('MemberDetail', { memberId: item.id })}
       >
-        {item.avatarPath ? (
-          <Image source={{ uri: item.avatarPath }} style={styles.tileAvatar} />
-        ) : (
-          <View style={[styles.tileAvatarFallback, { backgroundColor: relationColor + '15' }]}>
-            <Text style={[styles.tileAvatarText, { color: relationColor, fontFamily }]}>{getInitials(item.name)}</Text>
-          </View>
-        )}
+        <MemberAvatar member={item} size={48} color={relationColor} />
         
         <View style={styles.tileContent}>
           <Text style={[styles.tileName, { fontFamily }]} numberOfLines={1}>{item.name}</Text>
@@ -61,9 +55,14 @@ const MembersScreen = ({ navigation }) => {
           </View>
         </View>
         
-        <TouchableOpacity style={styles.menuBtn} onPress={() => setActiveMenuMember(item)}>
-          <Icon name="dots-vertical" size={24} color={COLORS.textSecondary} />
-        </TouchableOpacity>
+        <View style={styles.menuBtn}>
+          <OverflowMenu triggerIcon={<Icon name="dots-vertical" size={24} color={COLORS.textSecondary} />}>
+            <OverflowMenuItem icon="eye" title={t('common.view', 'View')} onPress={() => navigation.navigate('MemberDetail', { memberId: item.id })} />
+            <OverflowMenuItem icon="pencil" title={t('common.edit', 'Edit')} onPress={() => navigation.navigate('MemberForm', { editMode: true, member: item })} />
+            <View style={{ height: 1, backgroundColor: COLORS.borderLight, marginVertical: 4 }} />
+            <OverflowMenuItem icon="delete" title={t('common.delete', 'Delete')} onPress={() => setMemberToDelete(item)} destructive />
+          </OverflowMenu>
+        </View>
       </TouchableOpacity>
     );
   };
@@ -94,42 +93,24 @@ const MembersScreen = ({ navigation }) => {
         contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 100 }]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <View style={styles.emptyState}>
-            <View style={styles.emptyIconWrap}>
-              <Icon name="account-group-outline" size={64} color={COLORS.primaryLighter} />
-            </View>
-            <Text style={[styles.emptyTitle, { fontFamily }]}>{t('member.emptyTitle', 'No Members Found')}</Text>
-            <Text style={[styles.emptyDesc, { fontFamily }]}>
-              {t('member.emptyDesc', 'Add your first family member to get started.')}
-            </Text>
-            <TouchableOpacity 
-              style={styles.emptyActionBtn}
-              onPress={() => navigation.navigate('MemberForm')}
-            >
-              <Text style={[styles.emptyActionText, { fontFamily }]}>{t('member.addMember', 'Add Member')}</Text>
-            </TouchableOpacity>
-          </View>
+          <EmptyState
+            icon="account-group-outline"
+            title={t('member.emptyTitle', 'No Members Found')}
+            subtitle={t('member.emptyDesc', 'Add your first family member to get started.')}
+            actionText={t('member.addMember', 'Add Member')}
+            onAction={() => navigation.navigate('MemberForm')}
+          />
         }
-      />
-
-      {/* Member Action Sheet */}
-      <MemberActionSheet
-        visible={!!activeMenuMember}
-        member={activeMenuMember}
-        onClose={() => setActiveMenuMember(null)}
-        onView={() => navigation.navigate('MemberDetail', { memberId: activeMenuMember.id })}
-        onEdit={() => navigation.navigate('MemberForm', { editMode: true, member: activeMenuMember })}
-        onDelete={() => setMemberToDelete(activeMenuMember)}
       />
 
       {/* Delete Confirmation Modal */}
       <ConfirmModal
         visible={!!memberToDelete}
-        title={t('member.deleteTitle', 'Delete Member?')}
-        message={t('member.deleteConfirm', 'Are you sure you want to delete this member? All their documents will also be permanently deleted. This action cannot be undone.')}
+        title={t('common.delete', 'Delete')}
+        message={memberToDelete ? `${t('member.deleteConfirm', { name: memberToDelete.name })} ${t('member.deleteWarning', 'This will also delete all their documents.')}` : ''}
         confirmText={t('common.delete', 'Delete')}
         cancelText={t('common.cancel', 'Cancel')}
-        isDestructive={true}
+        danger
         onConfirm={confirmDelete}
         onCancel={() => setMemberToDelete(null)}
       />
@@ -180,22 +161,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.borderLight,
   },
-  tileAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: RADIUS.full,
-  },
-  tileAvatarFallback: {
-    width: 48,
-    height: 48,
-    borderRadius: RADIUS.full,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  tileAvatarText: {
-    fontSize: 18,
-    fontWeight: '700',
-  },
   tileContent: {
     flex: 1,
     marginLeft: 16,
@@ -225,49 +190,6 @@ const styles = StyleSheet.create({
   },
   menuBtn: {
     padding: 8,
-  },
-  emptyState: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: 80,
-    paddingHorizontal: 32,
-  },
-  emptyIconWrap: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: COLORS.white,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 24,
-    ...SHADOWS.md,
-  },
-  emptyTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  emptyDesc: {
-    fontSize: 16,
-    color: COLORS.textSecondary,
-    textAlign: 'center',
-    lineHeight: 24,
-    marginBottom: 32,
-  },
-  emptyActionBtn: {
-    backgroundColor: COLORS.primary,
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: RADIUS.lg,
-    ...SHADOWS.md,
-  },
-  emptyActionText: {
-    color: COLORS.white,
-    fontSize: 16,
-    fontWeight: '700',
   },
 });
 

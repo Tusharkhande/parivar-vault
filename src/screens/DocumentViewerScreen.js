@@ -11,12 +11,13 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, SHADOWS, RADIUS, CATEGORY_COLORS } from '../constants/theme';
 import ConfirmModal from '../components/ConfirmModal';
 import DocumentActionSheet from '../components/DocumentActionSheet';
-import BulkMoveModal from '../components/BulkMoveModal';
+import MemberPickerSheet from '../components/MemberPickerSheet';
 import { showInfo } from '../utils/toast';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { formatDate } from '../utils/dateUtils';
 import { logActivity } from '../utils/dashboardUtils';
+import DetailRow from '../components/ui/DetailRow';
 
 const CATEGORY_ICONS = {
   aadhaar: 'card-account-details-outline',
@@ -196,50 +197,39 @@ const DocumentViewerScreen = ({ route, navigation }) => {
 
         {/* Material 3 List Rows */}
         <View style={styles.listContainer}>
-          
-          <View style={styles.listRow}>
-            <Text style={[styles.listLabel, { fontFamily }]}>{t('documents.category', 'Category')}</Text>
-            <View style={styles.listValueContainer}>
-              <Icon name={CATEGORY_ICONS[doc.category] || 'file-document-outline'} size={18} color={COLORS.textSecondary} style={{ marginRight: 6 }} />
-              <Text style={[styles.listValue, { fontFamily }]} numberOfLines={1}>{catTranslated}</Text>
-            </View>
-          </View>
-          <View style={styles.divider} />
-
-          <View style={styles.listRow}>
-            <Text style={[styles.listLabel, { fontFamily }]}>{t('documents.fields.owner', 'Family Member')}</Text>
-            <Text style={[styles.listValue, { fontFamily }]} numberOfLines={1}>{memberName}</Text>
-          </View>
-
+          <DetailRow 
+            label={t('documents.category', 'Category')} 
+            value={catTranslated} 
+            icon={CATEGORY_ICONS[doc.category] || 'file-document-outline'} 
+            showDivider={true} 
+          />
+          <DetailRow 
+            label={t('documents.fields.owner', 'Family Member')} 
+            value={memberName} 
+            showDivider={!!doc.expiryDate || (doc.fields && Object.keys(doc.fields).length > 0)} 
+          />
           {doc.expiryDate && (
-            <>
-              <View style={styles.divider} />
-              <View style={styles.listRow}>
-                <Text style={[styles.listLabel, { fontFamily }]}>{t('documents.expiryDate', 'Expiry Date')}</Text>
-                <View style={styles.listValueContainer}>
-                  {isExpired && <Icon name="alert-circle-outline" size={16} color={COLORS.error} style={{ marginRight: 4 }} />}
-                  {isExpiringSoon && !isExpired && <Icon name="alert-outline" size={16} color={COLORS.warning} style={{ marginRight: 4 }} />}
-                  <Text style={[styles.listValue, { fontFamily, color: isExpired ? COLORS.error : isExpiringSoon ? COLORS.warning : COLORS.textPrimary }]} numberOfLines={1}>{formatDate(doc.expiryDate)}</Text>
-                </View>
-              </View>
-            </>
+            <DetailRow 
+              label={t('documents.expiryDate', 'Expiry Date')}
+              value={formatDate(doc.expiryDate)}
+              icon={isExpired ? 'alert-circle-outline' : isExpiringSoon ? 'alert-outline' : null}
+              valueColor={isExpired ? COLORS.error : isExpiringSoon ? COLORS.warning : undefined}
+              showDivider={doc.fields && Object.keys(doc.fields).length > 0}
+            />
           )}
-
           {/* Dynamic Fields */}
           {doc.fields && Object.keys(doc.fields).length > 0 && (
             <>
-              {Object.entries(doc.fields).map(([key, value]) => (
-                <React.Fragment key={key}>
-                  <View style={styles.divider} />
-                  <View style={styles.listRow}>
-                    <Text style={[styles.listLabel, { fontFamily }]}>{getFieldLabel(key)}</Text>
-                    <Text style={[styles.listValue, { fontFamily }]} numberOfLines={1}>{value || '—'}</Text>
-                  </View>
-                </React.Fragment>
+              {Object.entries(doc.fields).map(([key, value], idx, arr) => (
+                <DetailRow 
+                  key={key}
+                  label={getFieldLabel(key)}
+                  value={value || '—'}
+                  showDivider={idx < arr.length - 1}
+                />
               ))}
             </>
           )}
-
         </View>
 
         <View style={{ height: insets.bottom + 40 }} />
@@ -260,11 +250,15 @@ const DocumentViewerScreen = ({ route, navigation }) => {
       />
 
       {/* Move Document Modal */}
-      <BulkMoveModal
+      <MemberPickerSheet
         visible={moveModalVisible}
+        members={members}
+        title={t('bulk.moveTitle', { count: 1 })}
+        subtitle={null}
         onClose={() => setMoveModalVisible(false)}
-        selectedCount={1}
-        onMove={handleExecuteMove}
+        onSelect={(member) => {
+          handleExecuteMove(member.id);
+        }}
       />
 
       {/* Delete Confirmation Modal */}
@@ -370,38 +364,21 @@ const styles = StyleSheet.create({
   
   // Material 3 List Rows
   listContainer: {
-    paddingHorizontal: 8,
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.xl,
+    paddingHorizontal: 20,
+    ...SHADOWS.sm,
   },
-  listRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    minHeight: 56,
+  notFound: {
+    marginTop: 16,
+    fontSize: 16,
+    color: COLORS.textMuted,
   },
-  listLabel: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
+  center: {
     flex: 1,
-  },
-  listValueContainer: {
-    flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
-    flex: 2,
-    justifyContent: 'flex-end',
-  },
-  listValue: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-    textAlign: 'right',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: COLORS.borderLight + '80',
-    marginHorizontal: 16,
-  },
+  }
 });
 
 export default DocumentViewerScreen;

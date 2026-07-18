@@ -11,18 +11,20 @@ import { useLanguageFont } from '../hooks/useLanguageFont';
 import { useSelectionModeContext, useSelectionStateContext } from '../context/SelectionContext';
 import SelectionHeader from '../components/SelectionHeader';
 import BulkActionBar from '../components/BulkActionBar';
+import EmptyState from '../components/ui/EmptyState';
 import BulkShareSheet from '../components/BulkShareSheet';
 import BulkProgressSheet from '../components/BulkProgressSheet';
-import BulkMoveModal from '../components/BulkMoveModal';
+import MemberPickerSheet from '../components/MemberPickerSheet';
 import ConfirmModal from '../components/ConfirmModal';
 import { useBulkActions } from '../hooks/useBulkActions';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
-import DocumentActionSheet from '../components/DocumentActionSheet';
 import SearchFilterSheet from '../components/SearchFilterSheet';
 import { formatDate } from '../utils/dateUtils';
 import { handleDirectShare } from '../utils/shareUtils';
 import DocumentCard from '../components/DocumentCard';
 import CategoryChips from '../components/CategoryChips';
+import { deleteFile } from '../utils/fs';
+import { showInfo } from '../utils/toast';
 
 // Replaced by DocumentCard
 
@@ -35,15 +37,17 @@ const VaultScreen = ({ navigation }) => {
   const { isSelectionMode, exitSelectionMode, enterSelectionMode } = useSelectionModeContext();
   const { isSelected, toggleSelection, selectedCount } = useSelectionStateContext();
   const { progress, hideProgress, handleDelete, handleShareIndividually, handleShareZip, handleDownload, handleMove } = useBulkActions();
+  const { saveDocuments } = useAppContext();
 
   const [shareSheetVisible, setShareSheetVisible] = useState(false);
   const [moveModalVisible, setMoveModalVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
-
-  const [filterSheetVisible, setFilterSheetVisible] = useState(false);
-  const [actionSheetVisible, setActionSheetVisible] = useState(false);
+  
+  const [singleMoveModalVisible, setSingleMoveModalVisible] = useState(false);
+  const [singleDeleteModalVisible, setSingleDeleteModalVisible] = useState(false);
   const [actionDoc, setActionDoc] = useState(null);
 
+  const [filterSheetVisible, setFilterSheetVisible] = useState(false);
   const [filters, setFilters] = useState({
     types: ['document'],
     categories: [],
@@ -104,40 +108,35 @@ const VaultScreen = ({ navigation }) => {
   );
 
   const handleLongPress = useCallback((doc) => {
-    setActionDoc(doc);
-    setActionSheetVisible(true);
-  }, []);
+    enterSelectionMode(doc.id);
+  }, [enterSelectionMode]);
 
-  const handleActionSelectMultiple = () => {
-    if (actionDoc) enterSelectionMode(actionDoc.id);
-  };
-
-  const handleActionShare = async () => {
-    if (actionDoc) {
-      const member = members.find(m => m.id === actionDoc.memberId);
+  const handleActionShare = async (doc) => {
+    if (doc) {
       suspendLock();
-      await handleDirectShare(actionDoc, member ? member.name : '');
+      const member = members.find(m => m.id === doc.memberId);
+      await handleDirectShare(doc, member ? member.name : '');
       setTimeout(() => resumeLock(), 500);
     }
   };
 
-  const handleActionEdit = () => {
-    if (actionDoc) {
-      navigation.navigate('DocumentForm', { editMode: true, document: actionDoc, memberId: actionDoc.memberId });
+  const handleActionEdit = (doc) => {
+    if (doc) {
+      navigation.navigate('DocumentForm', { editMode: true, document: doc, memberId: doc.memberId });
     }
   };
 
-  const handleActionMove = () => {
-    if (actionDoc) {
-      enterSelectionMode(actionDoc.id);
-      setTimeout(() => setMoveModalVisible(true), 100);
+  const handleActionMove = (doc) => {
+    if (doc) {
+      setActionDoc(doc);
+      setSingleMoveModalVisible(true);
     }
   };
 
-  const handleActionDelete = () => {
-    if (actionDoc) {
-      enterSelectionMode(actionDoc.id);
-      setTimeout(() => setDeleteModalVisible(true), 100);
+  const handleActionDelete = (doc) => {
+    if (doc) {
+      setActionDoc(doc);
+      setSingleDeleteModalVisible(true);
     }
   };
 
@@ -199,28 +198,23 @@ const VaultScreen = ({ navigation }) => {
             t={t}
             fontFamily={fontFamily}
             navigation={navigation}
+            onShare={handleActionShare}
+            onMove={handleActionMove}
+            onEdit={handleActionEdit}
+            onDelete={handleActionDelete}
           />
         )}
         ListEmptyComponent={
-          <View style={styles.empty}>
-            <Image source={require('../assets/images/logo_icon.png')} style={styles.watermark} resizeMode="contain" />
-            <Icon name="file-search-outline" size={48} color={COLORS.textMuted} />
-            <Text style={[styles.emptyText, { fontFamily }]}>{t('documents.noDocuments')}</Text>
-          </View>
+          <EmptyState 
+            icon="file-search-outline"
+            image={require('../assets/images/logo_icon.png')}
+            title={t('documents.noDocuments')}
+          />
         }
       />
 
       {/* SHEETS & MODALS */}
-      <DocumentActionSheet
-        visible={actionSheetVisible}
-        document={actionDoc}
-        onClose={() => setActionSheetVisible(false)}
-        onSelectMultiple={handleActionSelectMultiple}
-        onShare={handleActionShare}
-        onEdit={handleActionEdit}
-        onMove={handleActionMove}
-        onDelete={handleActionDelete}
-      />
+
 
       <SearchFilterSheet
         visible={filterSheetVisible}
@@ -257,13 +251,15 @@ const VaultScreen = ({ navigation }) => {
         onClose={hideProgress}
       />
 
-      <BulkMoveModal
+      <MemberPickerSheet
         visible={moveModalVisible}
+        members={members}
+        title={t('bulk.moveTitle', { count: selectedCount })}
+        subtitle={null}
         onClose={() => setMoveModalVisible(false)}
-        selectedCount={selectedCount}
-        onMove={(memberId) => {
+        onSelect={(member) => {
           setMoveModalVisible(false);
-          handleMove(memberId);
+          handleMove(member.id);
         }}
       />
 
@@ -278,6 +274,44 @@ const VaultScreen = ({ navigation }) => {
           handleDelete();
         }}
         onCancel={() => setDeleteModalVisible(false)}
+      />
+
+      <MemberPickerSheet
+        visible={singleMoveModalVisible}
+        members={members}
+        title={t('bulk.moveTitle', { count: 1 })}
+        subtitle={null}
+        onClose={() => setSingleMoveModalVisible(false)}
+        onSelect={(member) => {
+          setSingleMoveModalVisible(false);
+          if (actionDoc) {
+            const updatedDocs = documents.map(d => 
+              d.id === actionDoc.id ? { ...d, memberId: member.id } : d
+            );
+            saveDocuments(updatedDocs);
+            showInfo(t('common.moved', 'Moved'));
+            setActionDoc(null);
+          }
+        }}
+      />
+
+      <ConfirmModal
+        visible={singleDeleteModalVisible}
+        title={t('common.delete')}
+        message={t('documents.deleteConfirm', 'Are you sure you want to delete this document?')}
+        confirmText={t('common.delete')}
+        danger
+        onConfirm={async () => {
+          if (actionDoc) {
+            await deleteFile(actionDoc.filePath);
+            const newDocs = documents.filter(d => d.id !== actionDoc.id);
+            saveDocuments(newDocs);
+            showInfo(t('common.deleted', 'Deleted'));
+            setSingleDeleteModalVisible(false);
+            setActionDoc(null);
+          }
+        }}
+        onCancel={() => setSingleDeleteModalVisible(false)}
       />
     </View>
   );
@@ -332,10 +366,11 @@ const styles = StyleSheet.create({
     fontSize: 9,
     fontWeight: '700',
   },
-// Extracted into components
-  empty: { alignItems: 'center', marginTop: 60 },
-  emptyText: { fontSize: 15, color: COLORS.textMuted, marginTop: 12 },
-  watermark: { position: 'absolute', top: 20, width: 80, height: 80, opacity: 0.05 },
+  filterBadgeText: {
+    color: COLORS.white,
+    fontSize: 9,
+    fontWeight: '700',
+  }
 });
 
 export default VaultScreen;

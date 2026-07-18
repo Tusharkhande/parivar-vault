@@ -8,8 +8,10 @@ import HighlightText from './HighlightText';
 import { formatDate } from '../utils/dateUtils';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import SelectableCard from './SelectableCard';
+import OverflowMenu from './ui/OverflowMenu';
+import OverflowMenuItem from './ui/OverflowMenuItem';
 
-const SearchResultCard = ({ type, item, query, onPress, onLongPress, members, isSelectionMode, isSelected, onToggleSelect }) => {
+const SearchResultCard = ({ type, item, query, onPress, onLongPress, members, isSelectionMode, isSelected, onToggleSelect, onShare, onMove, onEdit, onDelete }) => {
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   
@@ -100,7 +102,15 @@ const SearchResultCard = ({ type, item, query, onPress, onLongPress, members, is
         </View>
         
         {!isSelectionMode && (
-          <Icon name="chevron-right" size={20} color={COLORS.border} style={styles.chevron} />
+          <View style={styles.chevron}>
+            <OverflowMenu triggerIcon={<Icon name="dots-vertical" size={24} color={COLORS.textSecondary} />}>
+              <OverflowMenuItem icon="share-outline" title={t('common.share', 'Share')} onPress={() => onShare && onShare(item)} />
+              <OverflowMenuItem icon="folder-move" title={t('common.move', 'Move')} onPress={() => onMove && onMove(item)} />
+              <OverflowMenuItem icon="pencil" title={t('common.edit', 'Edit')} onPress={() => onEdit && onEdit(item)} />
+              <View style={{ height: 1, backgroundColor: COLORS.borderLight, marginVertical: 4 }} />
+              <OverflowMenuItem icon="delete" title={t('common.delete', 'Delete')} onPress={() => onDelete && onDelete(item)} destructive />
+            </OverflowMenu>
+          </View>
         )}
       </SelectableCard>
     );

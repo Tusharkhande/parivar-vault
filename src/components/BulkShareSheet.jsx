@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, TouchableWithoutFeedback, Vibration } from 'react-native';
-import Animated, { useAnimatedStyle, withTiming, Easing, useSharedValue } from 'react-native-reanimated';
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Vibration } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { COLORS, SHADOWS, RADIUS } from '../constants/theme';
 import { useSelectionStateContext } from '../context/SelectionContext';
+import BottomSheetContainer from './ui/BottomSheetContainer';
 
 const BulkShareSheet = ({ visible, onClose, onZip, onIndividual, onDownload }) => {
   const { t } = useTranslation();
@@ -13,42 +13,9 @@ const BulkShareSheet = ({ visible, onClose, onZip, onIndividual, onDownload }) =
   const selectionContext = useSelectionStateContext();
   const selectedCount = selectionContext ? selectionContext.selectedCount : 1;
 
-  const translateY = useSharedValue(300);
-  const bgOpacity = useSharedValue(0);
-
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    if (visible) {
-      setIsVisible(true);
-      bgOpacity.value = withTiming(1, { duration: 250 });
-      translateY.value = withTiming(0, { duration: 300, easing: Easing.out(Easing.poly(4)) });
-    } else {
-      bgOpacity.value = withTiming(0, { duration: 200 });
-      translateY.value = withTiming(300, { duration: 200, easing: Easing.in(Easing.poly(4)) });
-      const timeout = setTimeout(() => setIsVisible(false), 200);
-      return () => clearTimeout(timeout);
-    }
-  }, [visible]);
-
-  const bgStyle = useAnimatedStyle(() => ({
-    opacity: bgOpacity.value,
-  }));
-
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
-
-  if (!isVisible) return null;
-
   return (
-    <Modal visible={isVisible} transparent animationType="none" onRequestClose={onClose}>
-      <TouchableWithoutFeedback onPress={onClose}>
-        <Animated.View style={[styles.overlay, bgStyle]}>
-          <TouchableWithoutFeedback>
-            <Animated.View style={[styles.sheet, sheetStyle]}>
-              <View style={styles.handle} />
-              <View style={styles.headerContainer}>
+    <BottomSheetContainer visible={visible} onClose={onClose}>
+      <View style={styles.headerContainer}>
                 <Text style={[styles.title, { fontFamily }]}>
                   {selectedCount === 1 
                     ? t('bulk.shareOneTitle', 'Share 1 document') 
@@ -101,39 +68,14 @@ const BulkShareSheet = ({ visible, onClose, onZip, onIndividual, onDownload }) =
                 </View>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.cancelBtn} onPress={onClose} activeOpacity={0.7}>
-                <Text style={[styles.cancelBtnText, { fontFamily }]}>{t('common.cancel', 'Cancel')}</Text>
-              </TouchableOpacity>
-            </Animated.View>
-          </TouchableWithoutFeedback>
-        </Animated.View>
-      </TouchableWithoutFeedback>
-    </Modal>
+      <TouchableOpacity style={styles.cancelBtn} onPress={onClose} activeOpacity={0.7}>
+        <Text style={[styles.cancelBtnText, { fontFamily }]}>{t('common.cancel', 'Cancel')}</Text>
+      </TouchableOpacity>
+    </BottomSheetContainer>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: COLORS.white,
-    borderTopLeftRadius: RADIUS['2xl'],
-    borderTopRightRadius: RADIUS['2xl'],
-    padding: 24,
-    paddingBottom: 40,
-    ...SHADOWS.lg,
-  },
-  handle: {
-    width: 40,
-    height: 4,
-    backgroundColor: COLORS.border,
-    borderRadius: 2,
-    alignSelf: 'center',
-    marginBottom: 20,
-  },
   headerContainer: {
     marginBottom: 20,
   },

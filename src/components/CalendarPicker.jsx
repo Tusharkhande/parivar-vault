@@ -1,13 +1,13 @@
-import React, { useState, useEffect, useMemo, forwardRef, useImperativeHandle } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Dimensions, Modal, TouchableWithoutFeedback } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, withSpring, runOnJS } from 'react-native-reanimated';
+import React, { useState, useMemo, forwardRef, useImperativeHandle } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, RADIUS, SHADOWS } from '../constants/theme';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { useTranslation } from 'react-i18next';
 import MonthYearPicker from './MonthYearPicker';
+import BottomSheetContainer from './ui/BottomSheetContainer';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 const CELL_SIZE = Math.floor((width - 48) / 7);
 
 const MONTHS = [
@@ -27,8 +27,6 @@ const CalendarPicker = forwardRef(({ initialDate, minDate, maxDate, onSelect, on
   
   const [viewMode, setViewMode] = useState('calendar'); // 'calendar' | 'monthYear'
 
-  const translateY = useSharedValue(height);
-
   useImperativeHandle(ref, () => ({
     present: () => {
       setVisible(true);
@@ -43,26 +41,10 @@ const CalendarPicker = forwardRef(({ initialDate, minDate, maxDate, onSelect, on
     }
   }));
 
-  useEffect(() => {
-    if (visible) {
-      translateY.value = withTiming(0, { duration: 250 });
-    } else {
-      translateY.value = withTiming(height, { duration: 250 });
-    }
-  }, [visible]);
-
   const handleClose = () => {
-    translateY.value = withTiming(height, { duration: 250 }, (isFinished) => {
-      if (isFinished) {
-        runOnJS(setVisible)(false);
-        if (onClose) runOnJS(onClose)();
-      }
-    });
+    setVisible(false);
+    if (onClose) onClose();
   };
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
 
   const month = currentDate.getMonth();
   const year = currentDate.getFullYear();
@@ -131,18 +113,8 @@ const CalendarPicker = forwardRef(({ initialDate, minDate, maxDate, onSelect, on
 
   const daysGrid = useMemo(() => getDaysInMonth(month, year), [month, year]);
 
-  if (!visible) return null;
-
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
-      <View style={styles.container}>
-        <TouchableWithoutFeedback onPress={handleClose}>
-          <View style={styles.overlay} />
-        </TouchableWithoutFeedback>
-        <Animated.View style={[styles.sheetContainer, animatedStyle]}>
-        <View style={styles.indicatorContainer}>
-          <View style={styles.indicator} />
-        </View>
+    <BottomSheetContainer visible={visible} onClose={handleClose}>
 
         {viewMode === 'calendar' ? (
           <>
@@ -231,43 +203,11 @@ const CalendarPicker = forwardRef(({ initialDate, minDate, maxDate, onSelect, on
             />
           </View>
         )}
-      </Animated.View>
-      </View>
-    </Modal>
+    </BottomSheetContainer>
   );
 });
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-  },
-  sheetContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: COLORS.bg,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingTop: 8,
-    ...SHADOWS.lg,
-  },
-  indicatorContainer: {
-    alignItems: 'center',
-    paddingVertical: 8,
-    marginBottom: 8,
-  },
-  indicator: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: COLORS.border,
-  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

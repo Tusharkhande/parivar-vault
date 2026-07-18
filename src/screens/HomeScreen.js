@@ -69,9 +69,7 @@ const HomeScreen = ({ navigation }) => {
   };
 
   const handleAddDocument = () => {
-    if (members.length === 0) {
-      navigation.navigate('MemberForm');
-    } else if (members.length === 1) {
+    if (members.length === 1) {
       navigation.navigate('DocumentForm', { memberId: members[0].id, editMode: false });
     } else {
       setPickerVisible(true);
@@ -254,7 +252,13 @@ const HomeScreen = ({ navigation }) => {
               {members.length === 0 ? (
                 <Text style={[styles.emptyText, { fontFamily }]}>{t('home.noMembers')}</Text>
               ) : (
-                members.map(m => <AvatarChip key={m.id} item={m} />)
+                [...members]
+                  .sort((a, b) => {
+                    if (a.relation === 'Self') return -1;
+                    if (b.relation === 'Self') return 1;
+                    return 0;
+                  })
+                  .map(m => <AvatarChip key={m.id} item={m} />)
               )}
             </ScrollView>
           </View>
@@ -302,6 +306,7 @@ const HomeScreen = ({ navigation }) => {
         visible={pickerVisible} members={members} 
         onClose={() => setPickerVisible(false)} 
         onSelect={(member) => { setPickerVisible(false); navigation.navigate('DocumentForm', { memberId: member.id, editMode: false }); }} 
+        onAddMember={() => { setPickerVisible(false); navigation.navigate('MemberForm'); }}
       />
     </View>
   );

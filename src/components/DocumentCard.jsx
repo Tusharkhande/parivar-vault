@@ -6,6 +6,8 @@ import { COLORS, SHADOWS, RADIUS, CATEGORY_COLORS } from '../constants/theme';
 import { getCategoryTransKey } from '../constants/templates';
 import { formatDate } from '../utils/dateUtils';
 import SelectableCard from './SelectableCard';
+import OverflowMenu from './ui/OverflowMenu';
+import OverflowMenuItem from './ui/OverflowMenuItem';
 
 const CATEGORY_ICONS = {
   aadhaar: 'card-account-details-outline',
@@ -24,7 +26,7 @@ const CATEGORY_ICONS = {
   other: 'file-document-outline'
 };
 
-const DocumentCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, onLongPress, members, t, fontFamily, navigation, hideShare }) => {
+const DocumentCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, onLongPress, members, t, fontFamily, navigation, hideShare, onShare, onMove, onEdit, onDelete }) => {
   const member = members.find(m => m.id === item.memberId);
   const isExpired = item.expiryDate && new Date(item.expiryDate).getTime() < Date.now();
   const catColor = CATEGORY_COLORS[item.category] || COLORS.textSecondary;
@@ -86,7 +88,15 @@ const DocumentCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, 
         </View>
       </View>
       {!isSelectionMode && !hideShare && (
-        <Icon name="chevron-right" size={20} color={COLORS.border} style={styles.chevron} />
+        <View style={styles.chevron}>
+          <OverflowMenu triggerIcon={<Icon name="dots-vertical" size={24} color={COLORS.textSecondary} />}>
+            <OverflowMenuItem icon="share-outline" title={t('common.share', 'Share')} onPress={() => onShare && onShare(item)} />
+            <OverflowMenuItem icon="folder-move" title={t('common.move', 'Move')} onPress={() => onMove && onMove(item)} />
+            <OverflowMenuItem icon="pencil" title={t('common.edit', 'Edit')} onPress={() => onEdit && onEdit(item)} />
+            <View style={{ height: 1, backgroundColor: COLORS.borderLight, marginVertical: 4 }} />
+            <OverflowMenuItem icon="delete" title={t('common.delete', 'Delete')} onPress={() => onDelete && onDelete(item)} destructive />
+          </OverflowMenu>
+        </View>
       )}
     </SelectableCard>
   );

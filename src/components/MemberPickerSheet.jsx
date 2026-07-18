@@ -1,191 +1,122 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Modal, FlatList, Image, TouchableWithoutFeedback } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming, withSpring, runOnJS } from 'react-native-reanimated';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { COLORS, SHADOWS, RADIUS, RELATION_COLORS } from '../constants/theme';
-import { useLanguageFont } from '../hooks/useLanguageFont';
+import React, { useMemo, useCallback } from 'react';
+import { View, StyleSheet, FlatList, TouchableOpacity, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import BottomSheetContainer from './ui/BottomSheetContainer';
+import MemberListItem from './ui/MemberListItem';
+import EmptyState from './ui/EmptyState';
+import { COLORS } from '../constants/theme';
+import { useLanguageFont } from '../hooks/useLanguageFont';
 
-const MemberPickerSheet = ({ visible, members, onClose, onSelect }) => {
-  const [internalVisible, setInternalVisible] = useState(false);
-  const translateY = useSharedValue(500);
-  const opacity = useSharedValue(0);
+const MemberPickerSheet = ({ 
+  visible, 
+  members, 
+  onClose, 
+  onSelect, 
+  title, 
+  subtitle, 
+  onAddMember 
+}) => {
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
 
-  useEffect(() => {
-    if (visible) {
-      setInternalVisible(true);
-      translateY.value = withTiming(0, { duration: 250 });
-      opacity.value = withTiming(1, { duration: 250 });
-    } else {
-      translateY.value = withTiming(500, { duration: 250 }, (isFinished) => {
-        if (isFinished) runOnJS(setInternalVisible)(false);
-      });
-      opacity.value = withTiming(0, { duration: 250 });
-    }
-  }, [visible]);
-
-  const handleClose = () => {
-    translateY.value = withTiming(500, { duration: 250 }, (isFinished) => {
-      if (isFinished) runOnJS(onClose)();
+  const sortedMembers = useMemo(() => {
+    return [...members].sort((a, b) => {
+      if (a.relation === 'Self') return -1;
+      if (b.relation === 'Self') return 1;
+      return 0;
     });
-    opacity.value = withTiming(0, { duration: 250 });
-  };
+  }, [members]);
 
-  const handleSelect = (member) => {
-    translateY.value = withTiming(500, { duration: 250 }, (isFinished) => {
-      if (isFinished) {
-        runOnJS(setInternalVisible)(false);
-        runOnJS(onSelect)(member);
-      }
-    });
-    opacity.value = withTiming(0, { duration: 250 });
-  };
+  const handleSelect = useCallback((member) => {
+    onClose();
+    setTimeout(() => {
+      onSelect(member);
+    }, 250);
+  }, [onClose, onSelect]);
 
-  const backdropStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
-
-  if (!internalVisible && !visible) return null;
-
-  const getInitials = (n) => n ? n.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : '?';
+  const displayTitle = title || t('picker.chooseMember', 'Choose Member');
+  const displaySubtitle = subtitle !== null ? (subtitle || t('picker.whoFor', 'Who is this document for?')) : null;
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={handleClose}>
-      <View style={styles.overlay}>
-        <TouchableWithoutFeedback onPress={handleClose}>
-          <Animated.View style={[styles.backdrop, backdropStyle]} />
-        </TouchableWithoutFeedback>
-        <Animated.View style={[styles.sheet, sheetStyle]}>
-          <View style={styles.header}>
-            <View>
-              <Text style={[styles.title, { fontFamily }]}>{t('dashboard.selectMember')}</Text>
-              <Text style={[styles.subtitle, { fontFamily }]}>{t('dashboard.selectMemberSubtitle')}</Text>
-            </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Icon name="close" size={24} color={COLORS.textSecondary} />
-            </TouchableOpacity>
-          </View>
-          
-          <FlatList
-            data={members}
-            keyExtractor={item => item.id}
-            contentContainerStyle={styles.list}
-            showsVerticalScrollIndicator={false}
-            renderItem={({ item }) => {
-              const relationColor = RELATION_COLORS[item.relation] || COLORS.indigo;
-              return (
-                <TouchableOpacity 
-                  style={[styles.memberRow, SHADOWS.sm]} 
-                  onPress={() => handleSelect(item)}
-                  activeOpacity={0.7}
-                >
-                  <View style={[styles.avatar, { backgroundColor: relationColor + '20' }]}>
-                    {item.avatarPath ? (
-                      <Image source={{ uri: item.avatarPath }} style={styles.avatarImg} />
-                    ) : (
-                      <Text style={[styles.avatarText, { color: relationColor, fontFamily }]}>{getInitials(item.name)}</Text>
-                    )}
-                  </View>
-                  <View style={styles.memberInfo}>
-                    <Text style={[styles.memberName, { fontFamily }]} numberOfLines={1}>{item.name}</Text>
-                    <Text style={[styles.memberRelation, { fontFamily, color: relationColor }]}>
-                      {t(`relations.${item.relation.toLowerCase()}`, item.relation)}
-                    </Text>
-                  </View>
-                  <Icon name="chevron-right" size={20} color={COLORS.border} />
-                </TouchableOpacity>
-              );
-            }}
-          />
-        </Animated.View>
+    <BottomSheetContainer
+      visible={visible}
+      onClose={onClose}
+    >
+      <View style={styles.header}>
+        <View style={styles.headerTextWrap}>
+          <Text style={[styles.title, { fontFamily }]}>{displayTitle}</Text>
+          {displaySubtitle && (
+            <Text style={[styles.subtitle, { fontFamily }]}>{displaySubtitle}</Text>
+          )}
+        </View>
+        <TouchableOpacity onPress={onClose} style={styles.closeBtn} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+          <Icon name="close" size={24} color={COLORS.textSecondary} />
+        </TouchableOpacity>
       </View>
-    </Modal>
+
+      <View style={styles.content}>
+        {members.length === 0 ? (
+          <EmptyState
+            icon="account-group-outline"
+            title={t('picker.noMembers', 'No family members yet')}
+            subtitle={t('picker.addFirst', 'Add a family member before uploading documents.')}
+            actionText={t('picker.addBtn', 'Add Member')}
+            onAction={onAddMember}
+          />
+        ) : (
+          <FlatList
+            data={sortedMembers}
+            keyExtractor={item => item.id}
+            renderItem={({ item }) => (
+              <MemberListItem 
+                member={item} 
+                onPress={() => handleSelect(item)} 
+              />
+            )}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.listContainer}
+          />
+        )}
+      </View>
+    </BottomSheetContainer>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.4)',
-  },
-  sheet: {
-    backgroundColor: COLORS.card,
-    borderTopLeftRadius: RADIUS['2xl'],
-    borderTopRightRadius: RADIUS['2xl'],
-    paddingHorizontal: 20,
-    paddingTop: 24,
-    paddingBottom: 40,
-    maxHeight: '80%',
-  },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 20,
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  headerTextWrap: {
+    flex: 1,
+    paddingRight: 16,
   },
   title: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '700',
     color: COLORS.textPrimary,
     marginBottom: 4,
+    letterSpacing: -0.3,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: 14,
     color: COLORS.textSecondary,
+    fontWeight: '400',
   },
   closeBtn: {
     padding: 4,
     backgroundColor: COLORS.bg,
-    borderRadius: 20,
+    borderRadius: 16,
   },
-  list: {
-    paddingBottom: 20,
+  content: {
+    minHeight: 180,
   },
-  memberRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.white,
-    padding: 12,
-    borderRadius: RADIUS.lg,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.03)',
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  avatarImg: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-  },
-  avatarText: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  memberInfo: {
-    flex: 1,
-  },
-  memberName: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-    marginBottom: 2,
-  },
-  memberRelation: {
-    fontSize: 13,
-    color: COLORS.textSecondary,
-  },
+  listContainer: {
+    paddingBottom: 24,
+  }
 });
 
-export default MemberPickerSheet;
+export default React.memo(MemberPickerSheet);
