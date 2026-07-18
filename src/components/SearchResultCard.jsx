@@ -7,6 +7,7 @@ import { getCategoryTransKey } from '../constants/templates';
 import HighlightText from './HighlightText';
 import { formatDate } from '../utils/dateUtils';
 import { useLanguageFont } from '../hooks/useLanguageFont';
+import SelectableCard from './SelectableCard';
 
 const SearchResultCard = ({ type, item, query, onPress, onLongPress, members, isSelectionMode, isSelected, onToggleSelect }) => {
   const { t } = useTranslation();
@@ -59,12 +60,12 @@ const SearchResultCard = ({ type, item, query, onPress, onLongPress, members, is
     const memberName = item.memberName || members?.find(m => m.id === item.memberId)?.name || t('common.unknown', 'Unknown');
     
     return (
-      <TouchableOpacity 
-        style={[styles.tile, SHADOWS.sm, isSelectionMode && isSelected && styles.tileSelected]} 
-        onPress={isSelectionMode ? () => onToggleSelect?.(item.id) : onPress} 
-        onLongPress={isSelectionMode ? null : onLongPress}
-        delayLongPress={400}
-        activeOpacity={0.7}
+      <SelectableCard
+        isSelectionMode={isSelectionMode}
+        isSelected={isSelected}
+        onToggle={() => onToggleSelect?.(item.id)}
+        onPress={onPress}
+        onLongPress={onLongPress}
       >
         <View style={[styles.tileAvatarFallback, { backgroundColor: catColor + '15' }]}>
           <Icon name="file-document-outline" size={24} color={catColor} />
@@ -101,12 +102,7 @@ const SearchResultCard = ({ type, item, query, onPress, onLongPress, members, is
         {!isSelectionMode && (
           <Icon name="chevron-right" size={20} color={COLORS.border} style={styles.chevron} />
         )}
-        {isSelectionMode && (
-          <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
-            {isSelected && <Icon name="check" size={14} color={COLORS.white} />}
-          </View>
-        )}
-      </TouchableOpacity>
+      </SelectableCard>
     );
   }
 
@@ -124,10 +120,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.borderLight,
     overflow: 'hidden',
-  },
-  tileSelected: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.primary + '0A',
   },
   tileAvatarFallback: {
     width: 48,

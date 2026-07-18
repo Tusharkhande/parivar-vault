@@ -21,95 +21,10 @@ import DocumentActionSheet from '../components/DocumentActionSheet';
 import SearchFilterSheet from '../components/SearchFilterSheet';
 import { formatDate } from '../utils/dateUtils';
 import { handleDirectShare } from '../utils/shareUtils';
+import DocumentCard from '../components/DocumentCard';
+import CategoryChips from '../components/CategoryChips';
 
-const CATEGORY_ICONS = {
-  aadhaar: 'card-account-details-outline',
-  pan: 'card-text-outline',
-  passport: 'passport',
-  voterId: 'badge-account-outline',
-  drivingLicence: 'card-account-details-star-outline',
-  rationCard: 'book-open-page-variant-outline',
-  propertyPapers: 'home-city-outline',
-  electricityBill: 'lightning-bolt-outline',
-  vehicleRc: 'car-info',
-  pollutionCert: 'leaf-circle-outline',
-  insurance: 'shield-car-outline',
-  schoolCert: 'school-outline',
-  medicalRecord: 'medical-bag',
-  other: 'file-document-outline'
-};
-
-const DocListTile = React.memo(({ item, isSelectionMode, isSelected, onToggle, onLongPress, members, t, fontFamily, navigation }) => {
-  const member = members.find(m => m.id === item.memberId);
-  const isExpired = item.expiryDate && new Date(item.expiryDate).getTime() < Date.now();
-  const catColor = CATEGORY_COLORS[item.category] || COLORS.textSecondary;
-  const iconName = CATEGORY_ICONS[item.category] || 'file-document-outline';
-
-  const [isLarge, setIsLarge] = useState(false);
-  
-  useEffect(() => {
-    let isMounted = true;
-    if (item.filePath) {
-      RNFS.stat(item.filePath.replace('file://', ''))
-        .then(stat => {
-          if (isMounted && parseInt(stat.size, 10) > 10 * 1024 * 1024) {
-            setIsLarge(true);
-          }
-        }).catch(() => {});
-    }
-    return () => { isMounted = false };
-  }, [item.filePath]);
-
-  const catTransKey = getCategoryTransKey(item.category);
-  const catTranslated = t(`documents.categories.${catTransKey}`, item.category);
-
-  return (
-    <TouchableOpacity
-      style={[styles.listTile, isSelectionMode && isSelected && styles.listTileSelected]}
-      activeOpacity={0.7}
-      delayLongPress={400}
-      onPress={isSelectionMode ? () => onToggle(item.id) : () => navigation.navigate('DocumentViewer', { documentId: item.id })}
-      onLongPress={isSelectionMode ? null : () => onLongPress(item)}
-    >
-      <View style={[styles.tileIconWrap, { backgroundColor: catColor + '15' }]}>
-        <Icon name={iconName} size={24} color={catColor} />
-      </View>
-      <View style={styles.tileContent}>
-        <Text style={[styles.tileTitle, { fontFamily }]} numberOfLines={1}>{item.name}</Text>
-        <Text style={[styles.tileOwner, { fontFamily }]} numberOfLines={1}>
-          {member ? member.name : t('common.unknown', 'Unknown')} • {formatDate(item.dateAdded)}
-        </Text>
-        <View style={styles.tileBadges}>
-          <View style={[styles.badge, { backgroundColor: catColor + '15' }]}>
-            <Text style={[styles.badgeText, { color: catColor, fontFamily }]}>{catTranslated}</Text>
-          </View>
-          {isExpired && (
-            <View style={[styles.badge, { backgroundColor: COLORS.errorSoft }]}>
-              <Text style={[styles.badgeText, { color: COLORS.error, fontFamily }]}>Expired</Text>
-            </View>
-          )}
-          {isLarge && (
-            <View style={[styles.badge, { backgroundColor: COLORS.warningSoft }]}>
-              <Text style={[styles.badgeText, { color: COLORS.warning, fontFamily }]}>Large File</Text>
-            </View>
-          )}
-        </View>
-      </View>
-      {!isSelectionMode && (
-        <Icon name="chevron-right" size={20} color={COLORS.border} style={styles.chevron} />
-      )}
-      {isSelectionMode && (
-        <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
-          {isSelected && <Icon name="check" size={14} color={COLORS.white} />}
-        </View>
-      )}
-    </TouchableOpacity>
-  );
-}, (prev, next) => {
-  return prev.isSelected === next.isSelected &&
-         prev.isSelectionMode === next.isSelectionMode &&
-         prev.item === next.item;
-});
+// Replaced by DocumentCard
 
 const VaultScreen = ({ navigation }) => {
   const isFocused = useIsFocused();
@@ -254,38 +169,18 @@ const VaultScreen = ({ navigation }) => {
       </View>
 
       {/* CATEGORY CHIPS */}
-      <View style={[styles.chipsWrapper, isSelectionMode && { opacity: 0 }]} pointerEvents={isSelectionMode ? 'none' : 'auto'}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsScroll}>
-            <TouchableOpacity 
-              style={[styles.chip, filters.categories.length === 0 && styles.chipActive]}
-              onPress={() => setFilters({ ...filters, categories: [] })}
-            >
-              <Text style={[styles.chipText, filters.categories.length === 0 && styles.chipTextActive, { fontFamily }]}>{t('documents.all', 'All')}</Text>
-            </TouchableOpacity>
-            {CATEGORIES.map(cat => {
-              const isActive = filters.categories.includes(cat);
-              const transKey = getCategoryTransKey(cat);
-              const catColor = CATEGORY_COLORS[cat] || COLORS.textSecondary;
-              
-              return (
-                <TouchableOpacity 
-                  key={cat} 
-                  style={[styles.chip, isActive && { backgroundColor: catColor + '20', borderColor: catColor }]}
-                  onPress={() => {
-                    const newCats = isActive 
-                      ? filters.categories.filter(c => c !== cat)
-                      : [...filters.categories, cat];
-                    setFilters({ ...filters, categories: newCats });
-                  }}
-                >
-                  <Text style={[styles.chipText, isActive && { color: catColor, fontWeight: '600' }, { fontFamily }]}>
-                    {t(`documents.categories.${transKey}`, cat)}
-                  </Text>
-                </TouchableOpacity>
-              )
-            })}
-          </ScrollView>
-      </View>
+      <CategoryChips
+        selectedCategories={filters.categories}
+        isSelectionMode={isSelectionMode}
+        onCategoryPress={(cat) => {
+          const isActive = filters.categories.includes(cat);
+          const newCats = isActive 
+            ? filters.categories.filter(c => c !== cat)
+            : [...filters.categories, cat];
+          setFilters({ ...filters, categories: newCats });
+        }}
+        onClear={() => setFilters({ ...filters, categories: [] })}
+      />
 
       {/* DOCUMENT LIST */}
       <FlatList
@@ -294,7 +189,7 @@ const VaultScreen = ({ navigation }) => {
         contentContainerStyle={[styles.list, { paddingBottom: 100 + insets.bottom }]}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
-          <DocListTile
+          <DocumentCard
             item={item}
             isSelectionMode={isSelectionMode}
             isSelected={isSelected(item.id)}
@@ -437,110 +332,7 @@ const styles = StyleSheet.create({
     fontSize: 9,
     fontWeight: '700',
   },
-  chipsWrapper: {
-    backgroundColor: COLORS.white,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderLight,
-  },
-  chipsScroll: {
-    paddingHorizontal: 24,
-    gap: 8,
-  },
-  chip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: COLORS.bg,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  chipActive: {
-    backgroundColor: COLORS.primary + '15',
-    borderColor: COLORS.primary,
-  },
-  chipText: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    fontWeight: '500',
-  },
-  chipTextActive: {
-    color: COLORS.primary,
-    fontWeight: '600',
-  },
-  list: { padding: 16 },
-  listTile: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.white,
-    borderRadius: RADIUS.lg,
-    padding: 14,
-    marginBottom: 8,
-    ...SHADOWS.sm,
-    shadowOpacity: 0.04,
-  },
-  listTileSelected: {
-    backgroundColor: COLORS.primary + '0A',
-    borderColor: COLORS.primary,
-    borderWidth: 1,
-  },
-  tileIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 14,
-  },
-  tileContent: {
-    flex: 1,
-  },
-  tileTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: COLORS.textPrimary,
-    marginBottom: 2,
-  },
-  tileMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  tileOwner: {
-    fontSize: 13,
-    color: COLORS.textSecondary,
-    fontWeight: '400',
-  },
-  tileBadges: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
-  },
-  badgeText: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  chevron: {
-    marginLeft: 12,
-  },
-  checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
-    borderColor: COLORS.border,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 12,
-  },
-  checkboxSelected: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
+// Extracted into components
   empty: { alignItems: 'center', marginTop: 60 },
   emptyText: { fontSize: 15, color: COLORS.textMuted, marginTop: 12 },
   watermark: { position: 'absolute', top: 20, width: 80, height: 80, opacity: 0.05 },

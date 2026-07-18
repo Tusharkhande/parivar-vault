@@ -102,7 +102,10 @@
     "fillRequired": "Please fill all required fields",
     "emptyTitle": "No Members Found",
     "emptyDesc": "Add your first family member to get started.",
-    "addMember": "Add Member"
+    "addMember": "Add Member",
+    "editMember": "Edit Member",
+    "deleteMember": "Delete Member",
+    "deleteWarningSubtitle": "Remove this member and all associated documents."
   },
   "documents": {
     "title": "Documents",
@@ -110,6 +113,8 @@
     "editTitle": "Edit Document",
     "noDocuments": "No documents yet",
     "noDocumentsSubtitle": "Tap + to add your first document",
+    "uploadDoc": "Upload Document",
+    "addDoc": "Add Document",
     "name": "Document Name",
     "category": "Category",
     "expiryDate": "Expiry Date",
@@ -152,7 +157,9 @@
     "sortNameAsc": "Name (A-Z)",
     "sortNameDesc": "Name (Z-A)",
     "all": "All",
-    "selectMultiple": "Select Multiple"
+    "selectMultiple": "Select Multiple",
+    "count_one": "1 Document",
+    "count_other": "{{count}} Documents"
   },
   "reminders": {
     "title": "Reminders",
@@ -370,7 +377,16 @@
     "savingProgress": "Saving {{current}} of {{total}}...",
     "saveSuccess": "{{count}} documents saved to Downloads/ParivarVault/",
     "openFolder": "Open Folder",
-    "longPressHint": "Long press a document to select"
+    "longPressHint": "Long press a document to select",
+    "shareOneTitle": "Share 1 document",
+    "shareMultipleTitle": "Share {{count}} documents",
+    "shareSubtitle": "Choose how you'd like to share your selected documents.",
+    "shareAction": "Share",
+    "shareDesc": "Share the selected documents using installed apps.",
+    "zipTitle": "Create ZIP",
+    "zipDesc": "Compress the selected documents into a ZIP archive before sharing.",
+    "downloadTitle": "Download",
+    "downloadDesc": "Save the selected documents to the Downloads folder."
   },
   "ocr": {
     "bannerTitle": "Auto-fill from image",

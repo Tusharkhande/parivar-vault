@@ -102,7 +102,10 @@
     "fillRequired": "कृपया सभी आवश्यक फ़ील्ड भरें",
     "emptyTitle": "कोई सदस्य नहीं मिला",
     "emptyDesc": "शुरू करने के लिए अपना पहला परिवार का सदस्य जोड़ें।",
-    "addMember": "सदस्य जोड़ें"
+    "addMember": "सदस्य जोड़ें",
+    "editMember": "सदस्य संपादित करें",
+    "deleteMember": "सदस्य हटाएं",
+    "deleteWarningSubtitle": "इस सदस्य और सभी संबंधित दस्तावेज़ों को हटा दें।"
   },
   "documents": {
     "title": "दस्तावेज़",
@@ -152,7 +155,9 @@
     "sortNameAsc": "नाम (A-Z)",
     "sortNameDesc": "नाम (Z-A)",
     "all": "सभी",
-    "selectMultiple": "एकाधिक चुनें"
+    "selectMultiple": "एकाधिक चुनें",
+    "count_one": "1 दस्तावेज़",
+    "count_other": "{{count}} दस्तावेज़"
   },
   "reminders": {
     "title": "अनुस्मारक",
@@ -370,7 +375,16 @@
     "savingProgress": "{{total}} में से {{current}} सहेजे जा रहे हैं...",
     "saveSuccess": "{{count}} दस्तावेज़ Downloads/ParivarVault/ में सहेजे गए",
     "openFolder": "फ़ोल्डर खोलें",
-    "longPressHint": "चयन करने के लिए दस्तावेज़ पर देर तक दबाएं"
+    "longPressHint": "चयन करने के लिए दस्तावेज़ पर देर तक दबाएं",
+    "shareOneTitle": "1 दस्तावेज़ साझा करें",
+    "shareMultipleTitle": "{{count}} दस्तावेज़ साझा करें",
+    "shareSubtitle": "चुनें कि आप अपने चयनित दस्तावेज़ों को कैसे साझा करना चाहते हैं।",
+    "shareAction": "साझा करें",
+    "shareDesc": "इंस्टॉल किए गए ऐप्स का उपयोग करके चयनित दस्तावेज़ साझा करें।",
+    "zipTitle": "ZIP बनाएँ",
+    "zipDesc": "साझा करने से पहले चयनित दस्तावेज़ों को ZIP संग्रह में संपीड़ित करें।",
+    "downloadTitle": "डाउनलोड करें",
+    "downloadDesc": "चयनित दस्तावेज़ों को डाउनलोड फ़ोल्डर में सहेजें।"
   },
   "ocr": {
     "bannerTitle": "छवि से ऑटो-फिल करें",

@@ -7,6 +7,7 @@ import { COLORS, SHADOWS, RADIUS, CATEGORY_COLORS } from '../constants/theme';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { formatDate } from '../utils/dateUtils';
+import SelectableCard from '../components/SelectableCard';
 import { getCategoryTransKey } from '../constants/templates';
 import { useSelectionModeContext, useSelectionStateContext } from '../context/SelectionContext';
 import SelectionHeader from '../components/SelectionHeader';
@@ -29,12 +30,12 @@ const ReminderCard = React.memo(({ item, member, t, fontFamily, isSelectionMode,
   const statusColor = isExpired ? COLORS.error : daysLeft === 0 ? COLORS.warning : COLORS.primary;
 
   return (
-    <TouchableOpacity
-      style={[styles.tile, SHADOWS.sm, isSelectionMode && isSelected && styles.tileSelected]}
-      activeOpacity={0.7}
-      delayLongPress={400}
-      onPress={isSelectionMode ? () => onToggle(item.id) : () => navigation.navigate('DocumentViewer', { documentId: item.id })}
-      onLongPress={isSelectionMode ? null : () => onLongPress(item.id)}
+    <SelectableCard
+      isSelectionMode={isSelectionMode}
+      isSelected={isSelected}
+      onToggle={() => onToggle(item.id)}
+      onPress={() => navigation.navigate('DocumentViewer', { documentId: item.id })}
+      onLongPress={() => onLongPress(item.id)}
     >
       <View style={[styles.tileAvatarFallback, { backgroundColor: statusColor + '15' }]}>
         <Icon name={isExpired ? 'alert-circle' : 'clock-outline'} size={24} color={statusColor} />
@@ -63,13 +64,7 @@ const ReminderCard = React.memo(({ item, member, t, fontFamily, isSelectionMode,
           <Icon name="chevron-right" size={20} color={COLORS.border} style={styles.chevron} />
         </View>
       )}
-      
-      {isSelectionMode && (
-        <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
-          {isSelected && <Icon name="check" size={14} color={COLORS.white} />}
-        </View>
-      )}
-    </TouchableOpacity>
+    </SelectableCard>
   );
 }, (prev, next) => {
   return prev.isSelected === next.isSelected &&
@@ -412,10 +407,6 @@ const styles = StyleSheet.create({
     borderColor: COLORS.borderLight,
     overflow: 'hidden',
   },
-  tileSelected: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.primary + '0A',
-  },
   tileAvatarFallback: {
     width: 48,
     height: 48,
@@ -475,20 +466,6 @@ const styles = StyleSheet.create({
   },
   chevron: {
     marginLeft: 8,
-  },
-  checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
-    borderColor: COLORS.border,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 12,
-  },
-  checkboxSelected: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
   },
   emptyState: {
     flex: 1,

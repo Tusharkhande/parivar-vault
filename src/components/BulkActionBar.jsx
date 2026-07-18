@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import Animated, { useAnimatedStyle, withTiming, useSharedValue } from 'react-native-reanimated';
+import Animated, { FadeInUp, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
@@ -39,31 +39,16 @@ const BulkActionBar = ({ onDelete, onShare, onMove, onDownload, showMove = false
   const { isSelectionMode } = useSelectionModeContext();
   const { selectedCount } = useSelectionStateContext();
 
-  const translateY = useSharedValue(200);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    if (isSelectionMode) {
-      setIsVisible(true);
-      translateY.value = withTiming(0, { duration: 250 });
-    } else {
-      translateY.value = withTiming(200, { duration: 200 });
-      // Delay unmount to allow animation to complete
-      const timeout = setTimeout(() => setIsVisible(false), 200);
-      return () => clearTimeout(timeout);
-    }
-  }, [isSelectionMode]);
-
-  const barStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-  }));
-
-  if (!isVisible) return null;
+  if (!isSelectionMode) return null;
 
   const hasSelection = selectedCount > 0;
 
   return (
-    <Animated.View style={[styles.container, { paddingBottom: insets.bottom || 16 }, barStyle, SHADOWS.lg]}>
+    <Animated.View 
+      entering={FadeInUp.duration(250)}
+      exiting={FadeOutDown.duration(200)}
+      style={[styles.container, { bottom: Math.max(insets.bottom + 16, 16) }]}
+    >
       <View style={styles.row}>
         <ActionButton 
           icon="delete-outline" 
@@ -75,7 +60,7 @@ const BulkActionBar = ({ onDelete, onShare, onMove, onDownload, showMove = false
           badgeCount={selectedCount}
         />
         <ActionButton 
-          icon="share-variant-outline" 
+          icon="share-outline" 
           label={t('bulk.share')} 
           disabled={!hasSelection}
           onPress={onShare}
@@ -102,21 +87,22 @@ const BulkActionBar = ({ onDelete, onShare, onMove, onDownload, showMove = false
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
+    left: 16,
+    right: 16,
     backgroundColor: COLORS.white,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingTop: 16,
+    borderRadius: 24,
+    paddingVertical: 12,
     paddingHorizontal: 16,
     zIndex: 100,
-    borderTopWidth: 1,
-    borderColor: COLORS.borderLight,
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
   },
   row: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
   actionBtn: {

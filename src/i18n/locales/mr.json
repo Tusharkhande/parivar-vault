@@ -102,7 +102,10 @@
     "fillRequired": "कृपया सर्व आवश्यक फील्ड भरा",
     "emptyTitle": "कोणतेही सदस्य सापडले नाहीत",
     "emptyDesc": "प्रारंभ करण्यासाठी तुमचा पहिला कुटुंबाचा सदस्य जोडा.",
-    "addMember": "सदस्य जोडा"
+    "addMember": "सदस्य जोडा",
+    "editMember": "सदस्य संपादित करा",
+    "deleteMember": "सदस्य हटवा",
+    "deleteWarningSubtitle": "हा सदस्य आणि सर्व संबंधित दस्तऐवज हटवा."
   },
   "documents": {
     "title": "दस्तऐवज",
@@ -152,7 +155,9 @@
     "sortNameAsc": "नाव (A-Z)",
     "sortNameDesc": "नाव (Z-A)",
     "all": "सर्व",
-    "selectMultiple": "एकाधिक निवडा"
+    "selectMultiple": "एकाधिक निवडा",
+    "count_one": "1 दस्तऐवज",
+    "count_other": "{{count}} दस्तऐवज"
   },
   "reminders": {
     "title": "स्मरणपत्रे",
@@ -370,7 +375,16 @@
     "savingProgress": "{{total}} पैकी {{current}} सेव्ह करत आहे...",
     "saveSuccess": "{{count}} दस्तऐवज Downloads/ParivarVault/ मध्ये सेव्ह केले",
     "openFolder": "फोल्डर उघडा",
-    "longPressHint": "निवडण्यासाठी दस्तऐवजावर जास्त वेळ दाबा"
+    "longPressHint": "निवडण्यासाठी दस्तऐवजावर जास्त वेळ दाबा",
+    "shareOneTitle": "1 दस्तऐवज शेअर करा",
+    "shareMultipleTitle": "{{count}} दस्तऐवज शेअर करा",
+    "shareSubtitle": "तुम्हाला तुमचे निवडलेले दस्तऐवज कसे शेअर करायचे आहेत ते निवडा.",
+    "shareAction": "शेअर करा",
+    "shareDesc": "स्थापित केलेल्या अॅप्सचा वापर करून निवडलेले दस्तऐवज शेअर करा.",
+    "zipTitle": "ZIP तयार करा",
+    "zipDesc": "शेअर करण्यापूर्वी निवडलेले दस्तऐवज ZIP संग्रहात संकुचित करा.",
+    "downloadTitle": "डाउनलोड करा",
+    "downloadDesc": "निवडलेले दस्तऐवज डाउनलोड फोल्डरमध्ये जतन करा."
   },
   "ocr": {
     "bannerTitle": "प्रतिमेवरून स्वयं-भरा",

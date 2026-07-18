@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, BackHandler } from 'react-native';
-import Animated, { useAnimatedStyle, withTiming, useSharedValue } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
@@ -16,29 +16,7 @@ const SelectionHeader = ({ allSelectableIds }) => {
   const { isSelectionMode, exitSelectionMode } = useSelectionModeContext();
   const { selectedIds, selectedCount, selectAll, deselectAll } = useSelectionStateContext();
 
-  const translateY = useSharedValue(-100);
-  const opacity = useSharedValue(0);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    if (isSelectionMode) {
-      setIsVisible(true);
-      translateY.value = withTiming(0, { duration: 200 });
-      opacity.value = withTiming(1, { duration: 200 });
-    } else {
-      translateY.value = withTiming(-100, { duration: 200 });
-      opacity.value = withTiming(0, { duration: 200 });
-      const timeout = setTimeout(() => setIsVisible(false), 200);
-      return () => clearTimeout(timeout);
-    }
-  }, [isSelectionMode]);
-
-  const headerStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }],
-    opacity: opacity.value,
-  }));
-
-  if (!isVisible) return null;
+  if (!isSelectionMode) return null;
 
   const allSelected = allSelectableIds && allSelectableIds.length > 0 && 
                       allSelectableIds.every(id => selectedIds.has(id));
@@ -52,21 +30,28 @@ const SelectionHeader = ({ allSelectableIds }) => {
   };
 
   return (
-    <Animated.View style={[styles.header, { paddingTop: insets.top }, headerStyle]}>
-      <TouchableOpacity style={styles.btn} onPress={exitSelectionMode} activeOpacity={0.7}>
-        <Icon name="close" size={24} color={COLORS.white} />
-        <Text style={[styles.btnText, { fontFamily }]}>{t('bulk.cancel', 'Cancel')}</Text>
+    <Animated.View 
+      entering={FadeInDown.duration(200)}
+      exiting={FadeOutUp.duration(200)}
+      style={[styles.header, { paddingTop: Math.max(insets.top, 16) }]}
+    >
+      <TouchableOpacity style={styles.iconBtn} onPress={exitSelectionMode} activeOpacity={0.7}>
+        <Icon name="close" size={24} color={COLORS.textPrimary} />
       </TouchableOpacity>
       
       <Text style={[styles.title, { fontFamily }]}>
         {t('bulk.selected', { count: selectedCount })}
       </Text>
       
-      <TouchableOpacity style={styles.btn} onPress={handleSelectToggle} activeOpacity={0.7}>
-        <Text style={[styles.btnText, { fontFamily, fontWeight: '600' }]}>
-          {allSelected ? t('bulk.deselectAll', 'Deselect All') : t('bulk.selectAll', 'Select All')}
-        </Text>
-      </TouchableOpacity>
+      {allSelectableIds && allSelectableIds.length > 1 ? (
+        <TouchableOpacity style={styles.textBtn} onPress={handleSelectToggle} activeOpacity={0.7}>
+          <Text style={[styles.btnText, { fontFamily }]}>
+            {allSelected ? t('bulk.deselectAll', 'Deselect All') : t('bulk.selectAll', 'Select All')}
+          </Text>
+        </TouchableOpacity>
+      ) : (
+        <View style={{ width: 40 }} />
+      )}
     </Animated.View>
   );
 };
@@ -77,31 +62,36 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.white,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingBottom: 16,
     zIndex: 100,
-    elevation: 10,
-    height: 60 + 44, // rough approx matching normal header + safe area
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
   },
   title: {
-    color: COLORS.white,
-    fontSize: 18,
+    color: COLORS.textPrimary,
+    fontSize: 20,
     fontWeight: '600',
   },
-  btn: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  iconBtn: {
     padding: 8,
     marginHorizontal: -8,
   },
+  textBtn: {
+    padding: 8,
+    marginRight: -8,
+  },
   btnText: {
-    color: COLORS.white,
+    color: COLORS.primary,
     fontSize: 15,
-    marginLeft: 4,
+    fontWeight: '600',
   }
 });
 

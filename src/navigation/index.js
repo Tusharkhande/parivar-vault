@@ -46,8 +46,6 @@ const HomeStackNavigator = () => {
       <HomeStack.Screen name="HomeMain" component={HomeScreen} options={{ headerShown: false }} />
       <HomeStack.Screen name="Search" component={SearchScreen} options={{ headerShown: false }} />
       <HomeStack.Screen name="Members" component={MembersScreen} options={{ headerShown: false }} />
-      <HomeStack.Screen name="MemberForm" component={MemberFormScreen} options={{ title: t('member.addTitle', 'Add Member') }} />
-      <HomeStack.Screen name="MemberDetail" component={MemberDetailScreen} options={{ title: t('home.documents', 'Documents') }} />
     </HomeStack.Navigator>
   );
 };
@@ -211,6 +209,8 @@ const RootNavigator = () => {
           headerTitleStyle: { fontWeight: '600', fontFamily },
         }}>
           <Stack.Screen name="Main" component={MainTabNavigator} options={{ headerShown: false }} />
+          <Stack.Screen name="MemberDetail" component={MemberDetailScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="MemberForm" component={MemberFormScreen} options={{ title: t('member.addTitle', 'Add Member') }} />
           <Stack.Screen name="DocumentViewer" component={DocumentViewerScreen} options={{ title: t('common.view', 'View Document') }} />
           <Stack.Screen name="DocumentForm" component={DocumentFormScreen} options={{ title: t('documents.uploadFile', 'Upload Document') }} />
         </Stack.Navigator>
