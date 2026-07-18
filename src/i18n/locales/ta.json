@@ -429,5 +429,7 @@
     "noMembers": "No family members yet",
     "addFirst": "Add a family member before uploading documents.",
     "addBtn": "Add Member"
-  }
+  },
+  "dashboard.statusWarningTitle": "{{count}} செயல்கள் நிலுவையில் உள்ளன",
+  "dashboard.statusWarningSub": "நினைவூட்டல்களைப் பார்க்க தட்டவும்"
 }

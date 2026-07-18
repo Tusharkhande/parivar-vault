@@ -429,5 +429,7 @@
     "noMembers": "No family members yet",
     "addFirst": "Add a family member before uploading documents.",
     "addBtn": "Add Member"
-  }
+  },
+  "dashboard.statusWarningTitle": "{{count}} कार्य लंबित हैं",
+  "dashboard.statusWarningSub": "रिमाइंडर देखने के लिए टैप करें"
 }

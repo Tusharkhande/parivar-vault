@@ -429,5 +429,7 @@
     "noMembers": "No family members yet",
     "addFirst": "Add a family member before uploading documents.",
     "addBtn": "Add Member"
-  }
+  },
+  "dashboard.statusWarningTitle": "{{count}} చర్యలు పెండింగ్‌లో ఉన్నాయి",
+  "dashboard.statusWarningSub": "రిమైండర్లను చూడటానికి ట్యాప్ చేయండి"
 }

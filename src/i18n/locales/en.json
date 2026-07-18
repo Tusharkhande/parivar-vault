@@ -431,5 +431,7 @@
     "noMembers": "No family members yet",
     "addFirst": "Add a family member before uploading documents.",
     "addBtn": "Add Member"
-  }
+  },
+  "dashboard.statusWarningTitle": "{{count}} actions pending",
+  "dashboard.statusWarningSub": "Tap to review reminders"
 }

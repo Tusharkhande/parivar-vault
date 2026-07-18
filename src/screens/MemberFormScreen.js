@@ -1,20 +1,20 @@
-import React, { useState, useLayoutEffect } from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity, Text, TextInput, Image, StatusBar } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import LinearGradient from 'react-native-linear-gradient';
+import React, { useState, useEffect } from 'react';
+import { View, StyleSheet, TouchableOpacity, Text, TextInput, StatusBar, ScrollView } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { useAppContext } from '../store';
 import { copyAvatarToAppStorage, deleteFile } from '../utils/fs';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { COLORS, SHADOWS, RADIUS, RELATION_COLORS } from '../constants/theme';
+import { COLORS, SHADOWS, RADIUS } from '../constants/theme';
 import ConfirmModal from '../components/ConfirmModal';
 import { showSuccess, showError, showInfo } from '../utils/toast';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import DateInputField from '../components/DateInputField';
-import { formatDate } from '../utils/dateUtils';
 import { logActivity } from '../utils/dashboardUtils';
 import PrimaryButton from '../components/ui/PrimaryButton';
+import MemberAvatar from '../components/ui/MemberAvatar';
 
 const RELATIONS = ['Self', 'Spouse', 'Child', 'Papa', 'Maa', 'Bhai', 'Behen', 'Dada', 'Dadi', 'Nana', 'Nani', 'Other'];
 
@@ -23,6 +23,7 @@ const MemberFormScreen = ({ route, navigation }) => {
   const { members, saveMembers, suspendLock, resumeLock } = useAppContext();
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
+  const insets = useSafeAreaInsets();
 
   const [name, setName] = useState(editMode ? existingMember.name : '');
   const [relation, setRelation] = useState(editMode ? existingMember.relation : '');
@@ -35,11 +36,9 @@ const MemberFormScreen = ({ route, navigation }) => {
   const [actionSheetVisible, setActionSheetVisible] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
 
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      title: editMode ? t('member.editTitle', 'Edit Member') : t('member.addTitle', 'Add Member')
-    });
-  }, [navigation, editMode, t]);
+  useEffect(() => {
+    navigation.setOptions({ headerShown: false });
+  }, [navigation]);
 
   const handlePickImage = async () => {
     if (avatarUri) {
@@ -128,92 +127,124 @@ const MemberFormScreen = ({ route, navigation }) => {
     }
   };
 
-  const getInitials = (n) => n ? n.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : '?';
+  // Create a mock member object for the MemberAvatar component
+  const mockMember = { name, avatarPath: avatarUri };
 
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.container}>
+    <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
-      <ScrollView contentContainerStyle={styles.content}>
-      {/* Avatar */}
-      <TouchableOpacity style={styles.avatarSection} onPress={handlePickImage}>
-        <LinearGradient
-          colors={relation ? [RELATION_COLORS[relation] || COLORS.indigo, (RELATION_COLORS[relation] || COLORS.indigo) + 'BB'] : ['#94A3B8', '#64748B']}
-          style={styles.avatarCircle}
-        >
-          {avatarUri ? (
-            <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
-          ) : name ? (
-            <Text style={[styles.avatarText, { fontFamily }]}>{getInitials(name)}</Text>
-          ) : (
-            <Icon name="camera-plus" size={28} color="rgba(255,255,255,0.8)" />
-          )}
-          <View style={styles.editBadge}>
-            <Icon name="camera" size={14} color={COLORS.white} />
+      
+      {/* Standard App Bar */}
+      <View style={[styles.appBar, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.goBack()}>
+          <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
+        </TouchableOpacity>
+        <Text style={[styles.appBarTitle, { fontFamily }]} numberOfLines={1}>
+          {editMode ? t('member.editTitle', 'Edit Member') : t('member.addTitle', 'Add Member')}
+        </Text>
+        <View style={styles.iconBtn} />
+      </View>
+
+      <KeyboardAwareScrollView 
+        style={{ flex: 1 }} 
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        enableOnAndroid={true}
+        extraScrollHeight={24}
+        keyboardOpeningTime={0}
+      >
+        {/* Avatar Section */}
+        <View style={styles.avatarSection}>
+          <TouchableOpacity onPress={handlePickImage} activeOpacity={0.8} style={styles.avatarWrapper}>
+            <MemberAvatar member={mockMember} size={96} />
+            <View style={styles.editBadge}>
+              <Icon name="camera-outline" size={14} color={COLORS.white} />
+            </View>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.formContainer}>
+          {/* Full Name */}
+          <View style={styles.fieldContainer}>
+            <Text style={[styles.fieldLabel, { fontFamily }]}>
+              {t('member.name', 'Full Name')} *
+            </Text>
+            <TextInput
+              style={[
+                styles.outlinedValueContainer, 
+                { fontFamily }, 
+                (!name && showValidation) && styles.inputError
+              ]}
+              placeholder="e.g. Rajesh Kumar"
+              placeholderTextColor={COLORS.textMuted}
+              value={name}
+              onChangeText={setName}
+            />
+            {(!name && showValidation) && (
+              <Text style={[styles.errorText, { fontFamily }]}>{t('member.fillRequired', 'Please fill this field')}</Text>
+            )}
           </View>
-        </LinearGradient>
-        <Text style={[styles.avatarLabel, { fontFamily }]}>{avatarUri ? t('member.changePhoto', 'Change Photo') : t('member.tapToAddPhoto', 'Tap to add photo')}</Text>
-      </TouchableOpacity>
 
-      {/* Name */}
-      <View style={styles.fieldGroup}>
-        <Text style={[styles.fieldLabel, { fontFamily }]}>{t('member.name', 'Full Name')}</Text>
-        <TextInput
-          style={[styles.input, { fontFamily }]}
-          placeholder="e.g. Rajesh Kumar"
-          placeholderTextColor={COLORS.textMuted}
-          value={name}
-          onChangeText={setName}
-        />
-      </View>
+          {/* Relation Chips */}
+          <View style={styles.fieldContainer}>
+            <Text style={[styles.fieldLabel, { fontFamily }]}>
+              {t('member.relation', 'Relation')} *
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsScroll}>
+              {RELATIONS.map(r => {
+                const isSelected = relation === r;
+                return (
+                  <TouchableOpacity
+                    key={r}
+                    style={[
+                      styles.chip,
+                      isSelected ? styles.chipSelected : styles.chipUnselected,
+                    ]}
+                    onPress={() => setRelation(r)}
+                  >
+                    <Text style={[
+                      styles.chipText,
+                      { fontFamily },
+                      isSelected ? styles.chipTextSelected : styles.chipTextUnselected
+                    ]}>
+                      {t(`relations.${r.toLowerCase()}`, r)}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+            {(!relation && showValidation) && (
+              <Text style={[styles.errorText, { fontFamily }]}>{t('member.fillRequired', 'Please select a relation')}</Text>
+            )}
+          </View>
 
-      {/* Relation Chips */}
-      <View style={styles.fieldGroup}>
-        <Text style={[styles.fieldLabel, { fontFamily }]}>{t('member.relation')}</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsScroll}>
-          {RELATIONS.map(r => {
-            const isSelected = relation === r;
-            const chipColor = RELATION_COLORS[r] || COLORS.indigo;
-            return (
-              <TouchableOpacity
-                key={r}
-                style={[
-                  styles.chip,
-                  isSelected ? { backgroundColor: chipColor } : { backgroundColor: chipColor + '12', borderColor: chipColor + '30', borderWidth: 1 },
-                ]}
-                onPress={() => setRelation(r)}
-              >
-                <Text style={[
-                  styles.chipText,
-                  { fontFamily },
-                  isSelected ? { color: COLORS.white, fontWeight: '600' } : { color: chipColor }
-                ]}>
-                  {t(`relations.${r.toLowerCase()}`, r)}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
+          {/* DOB */}
+          <View style={styles.fieldContainer}>
+            <Text style={[styles.fieldLabel, { fontFamily }]}>
+              {t('member.dob', 'Date of Birth')} *
+            </Text>
+            <DateInputField 
+              mode="dob" 
+              value={dob} 
+              onChange={setDob} 
+              hideLabel={true}
+              required={false} 
+              error={!dob && showValidation ? t('common.pleaseSelectDate', 'Please select a date') : null}
+            />
+          </View>
+        </View>
 
-      {/* DOB */}
-      <View style={{ marginBottom: 24 }}>
-        <DateInputField 
-          mode="dob" 
-          value={dob} 
-          onChange={setDob} 
-          label={t('member.dob')} 
-          required={true} 
-          error={!dob && showValidation ? t('common.pleaseSelectDate', 'Please select a date') : null}
-        />
-      </View>
-
-      {/* Save Button */}
-      <PrimaryButton
-        title={editMode ? t('common.save') : t('member.addTitle', 'Add Member')}
-        onPress={handleSave}
-        disabled={!name || !relation}
-        loading={loading}
-      />
+        {/* Save Button */}
+        <View style={styles.buttonContainer}>
+          <PrimaryButton
+            style={{ paddingVertical: 14, borderRadius: RADIUS.md }}
+            title={editMode ? t('common.update', 'Update') : t('member.addTitle', 'Add Member')}
+            onPress={handleSave}
+            disabled={!name || !relation || !dob}
+            loading={loading}
+          />
+        </View>
+      </KeyboardAwareScrollView>
 
       {/* Update Modal */}
       <ConfirmModal
@@ -235,55 +266,145 @@ const MemberFormScreen = ({ route, navigation }) => {
         onConfirm={launchGallery}
         onCancel={() => setActionSheetVisible(false)}
       />
-      {actionSheetVisible && (
+      {actionSheetVisible && avatarUri && (
         <TouchableOpacity style={styles.actionSheetRemoveBtn} onPress={removePhoto}>
-          <Text style={[styles.actionSheetRemoveText, { fontFamily }]}>{t('common.delete')}</Text>
+          <Text style={[styles.actionSheetRemoveText, { fontFamily }]}>{t('common.delete', 'Delete')}</Text>
         </TouchableOpacity>
       )}
-      </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.bg },
-  content: { padding: 20, paddingBottom: 40 },
-  avatarSection: { alignItems: 'center', marginBottom: 28 },
-  avatarCircle: { width: 88, height: 88, borderRadius: 44, justifyContent: 'center', alignItems: 'center' },
-  avatarImage: { width: 88, height: 88, borderRadius: 44 },
-  avatarText: { fontSize: 32, fontWeight: '700', color: COLORS.white },
+  appBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 8,
+    paddingBottom: 16,
+    backgroundColor: COLORS.white,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  appBarTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  iconBtn: {
+    padding: 12,
+    width: 48,
+    height: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  content: { paddingBottom: 40 },
+  avatarSection: { 
+    alignItems: 'center', 
+    marginTop: 16,
+    marginBottom: 24,
+  },
+  avatarWrapper: {
+    position: 'relative',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 48,
+  },
   editBadge: {
-    position: 'absolute', bottom: 0, right: 0,
-    backgroundColor: COLORS.indigo, width: 26, height: 26, borderRadius: 13,
-    justifyContent: 'center', alignItems: 'center',
-    borderWidth: 2, borderColor: COLORS.white,
+    position: 'absolute', 
+    bottom: 0, 
+    right: -4,
+    backgroundColor: COLORS.primary, 
+    width: 28, 
+    height: 28, 
+    borderRadius: 14,
+    justifyContent: 'center', 
+    alignItems: 'center',
+    borderWidth: 2, 
+    borderColor: COLORS.bg,
+    ...SHADOWS.sm,
   },
-  avatarLabel: { fontSize: 13, color: COLORS.textMuted, marginTop: 8 },
-  fieldGroup: { marginBottom: 20 },
-  fieldLabel: { fontSize: 13, fontWeight: '600', color: COLORS.textSecondary, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
-  input: {
-    backgroundColor: COLORS.white, borderRadius: RADIUS.md,
-    paddingHorizontal: 16, paddingVertical: 14,
-    fontSize: 15, color: COLORS.textPrimary,
-    borderWidth: 1, borderColor: COLORS.border,
+  formContainer: {
+    paddingHorizontal: 24,
   },
-  dateInput: {
-    backgroundColor: COLORS.white, borderRadius: RADIUS.md,
-    paddingHorizontal: 16, paddingVertical: 14,
-    flexDirection: 'row', alignItems: 'center',
-    borderWidth: 1, borderColor: COLORS.border,
+  fieldContainer: { 
+    marginBottom: 16 
   },
-  dateIconLeft: { marginRight: 10 },
-  dateIconRight: { marginLeft: 10 },
-  dateText: { flex: 1, fontSize: 15, color: COLORS.textPrimary },
-  datePlaceholder: { color: COLORS.textMuted },
-  inputError: { borderColor: COLORS.error },
-  errorText: { color: COLORS.error, fontSize: 12, marginTop: 6 },
-  chipsScroll: { flexDirection: 'row' },
-  chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, marginRight: 8 },
-  chipText: { fontSize: 14, fontWeight: '600' },
-  actionSheetRemoveBtn: { position: 'absolute', bottom: 180, alignSelf: 'center', backgroundColor: COLORS.white, paddingHorizontal: 20, paddingVertical: 12, borderRadius: RADIUS.md, zIndex: 1000 },
-  actionSheetRemoveText: { color: COLORS.error, fontWeight: '600', fontSize: 15 },
+  fieldLabel: { 
+    fontSize: 14, 
+    fontWeight: '600', 
+    color: COLORS.textPrimary, 
+    marginBottom: 8, 
+  },
+  outlinedValueContainer: {
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 16,
+    color: COLORS.textPrimary,
+  },
+  inputError: { 
+    borderColor: COLORS.error,
+    borderWidth: 2,
+  },
+  errorText: { 
+    color: COLORS.error, 
+    fontSize: 12, 
+    marginTop: 6 
+  },
+  chipsScroll: { 
+    flexDirection: 'row',
+    marginHorizontal: -4,
+  },
+  chip: { 
+    paddingHorizontal: 12, 
+    paddingVertical: 8, 
+    borderRadius: 999, 
+    marginHorizontal: 4,
+    borderWidth: 1,
+  },
+  chipSelected: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  chipUnselected: {
+    backgroundColor: COLORS.white,
+    borderColor: COLORS.border,
+  },
+  chipText: { 
+    fontSize: 14, 
+    fontWeight: '500' 
+  },
+  chipTextSelected: {
+    color: COLORS.white,
+    fontWeight: '600'
+  },
+  chipTextUnselected: {
+    color: COLORS.textSecondary,
+  },
+  buttonContainer: {
+    paddingHorizontal: 24,
+    marginTop: 16,
+  },
+  actionSheetRemoveBtn: { 
+    position: 'absolute', 
+    bottom: 180, 
+    alignSelf: 'center', 
+    backgroundColor: COLORS.white, 
+    paddingHorizontal: 20, 
+    paddingVertical: 12, 
+    borderRadius: RADIUS.md, 
+    zIndex: 1000 
+  },
+  actionSheetRemoveText: { 
+    color: COLORS.error, 
+    fontWeight: '600', 
+    fontSize: 15 
+  },
 });
 
 export default MemberFormScreen;

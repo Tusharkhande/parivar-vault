@@ -12,7 +12,6 @@ import { COLORS, RELATION_COLORS } from '../constants/theme';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { getQuickStats, getUrgentAlerts, getCategoryBreakdown, getRecentActivity, getRecentDocuments } from '../utils/dashboardUtils';
 
-import AlertCard from '../components/dashboard/AlertCard';
 import ActivityRow from '../components/dashboard/ActivityRow';
 import MemberPickerSheet from '../components/MemberPickerSheet';
 
@@ -194,24 +193,55 @@ const HomeScreen = ({ navigation }) => {
 
         <View style={styles.mainContent}>
           
-          {/* URGENT ALERTS */}
+          {/* DASHBOARD STATUS CARD */}
           {alerts.length > 0 && (
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { color: COLORS.saffron, fontFamily }]}>{t('dashboard.urgentAlerts')}</Text>
-              </View>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.alertsScroll}>
-                {alerts.map(alert => (
-                  <AlertCard 
-                    key={alert.id} type={alert.type} title={alert.title} 
-                    subtitle={alert.type === 'nodocs' ? t('dashboard.noDocuments') : alert.subtitle} 
-                    onPress={() => {
-                      if (alert.type === 'nodocs') navigation.navigate('DocumentForm', { memberId: alert.memberId, editMode: false });
-                      else navigation.navigate('DocumentViewer', { documentId: alert.docId });
-                    }} 
-                  />
-                ))}
-              </ScrollView>
+            <View style={[styles.section, styles.statusSection]}>
+              {(() => {
+                const hasError = alerts.some(a => a.type === 'expired' || a.type === 'nodocs');
+                const statusState = hasError ? 'error' : 'warning';
+                
+                let config = {};
+                if (statusState === 'error') {
+                  config = {
+                    cardStyle: styles.statusCardError,
+                    iconWrapStyle: styles.statusIconWrapError,
+                    icon: 'alert-circle',
+                    iconColor: '#DC2626',
+                    title: t('dashboard.statusWarningTitle', { count: alerts.length }, `${alerts.length} actions pending`),
+                    subtitle: t('dashboard.statusWarningSub', 'Tap to review reminders'),
+                  };
+                } else {
+                  config = {
+                    cardStyle: styles.statusCardWarning,
+                    iconWrapStyle: styles.statusIconWrapWarning,
+                    icon: 'alert',
+                    iconColor: '#D97706',
+                    title: t('dashboard.statusWarningTitle', { count: alerts.length }, `${alerts.length} actions pending`),
+                    subtitle: t('dashboard.statusWarningSub', 'Tap to review reminders'),
+                  };
+                }
+                
+                return (
+                  <TouchableOpacity 
+                    activeOpacity={0.8}
+                    style={[styles.statusCard, config.cardStyle]}
+                    onPress={() => navigation.navigate('Reminders')}
+                  >
+                    <View style={[styles.statusIconWrap, config.iconWrapStyle]}>
+                      <Icon name={config.icon} size={20} color={config.iconColor} />
+                    </View>
+                    <View style={styles.statusContent}>
+                      <Text style={[styles.statusTitle, { fontFamily, color: COLORS.textPrimary }]}>
+                        {config.title}
+                      </Text>
+                      <Text style={[styles.statusSubtitle, { fontFamily }]}>
+                        {config.subtitle}
+                      </Text>
+                    </View>
+                    <Icon name="chevron-right" size={20} color={COLORS.textMuted} style={styles.statusChevron} />
+                  </TouchableOpacity>
+                );
+              })()}
             </View>
           )}
 
@@ -316,7 +346,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F8FAFC' },
   
   // Hero Header & Floating Search
-  headerWrapper: { position: 'relative', marginBottom: 28 },
+  headerWrapper: { position: 'relative', marginBottom: 36 },
   heroHeader: { paddingHorizontal: 24, paddingTop: 32, paddingBottom: 68 }, // Increased bottom padding
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   greeting: { fontSize: 34, fontWeight: '700', color: COLORS.white, letterSpacing: -0.5, marginBottom: 4 }, // 34 Bold
@@ -374,8 +404,20 @@ const styles = StyleSheet.create({
   feedDivider: { height: 1, backgroundColor: 'rgba(0,0,0,0.03)', marginVertical: 4 }, // Lighter dividers
   
   // Misc
-  alertsScroll: { paddingHorizontal: 24, paddingBottom: 8 },
   emptyText: { color: COLORS.textMuted, fontSize: 14, fontWeight: '400' },
+  
+  // Dashboard Status Card
+  statusSection: { paddingHorizontal: 24, marginBottom: 32 },
+  statusCard: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
+  statusCardError: { backgroundColor: 'rgba(220, 38, 38, 0.06)', borderColor: 'rgba(220, 38, 38, 0.12)' },
+  statusCardWarning: { backgroundColor: 'rgba(217, 119, 6, 0.06)', borderColor: 'rgba(217, 119, 6, 0.12)' },
+  statusIconWrap: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', marginRight: 16 },
+  statusIconWrapError: { backgroundColor: 'rgba(220, 38, 38, 0.12)' },
+  statusIconWrapWarning: { backgroundColor: 'rgba(217, 119, 6, 0.12)' },
+  statusContent: { flex: 1 },
+  statusTitle: { fontSize: 15, fontWeight: '700', marginBottom: 2, letterSpacing: -0.2 },
+  statusSubtitle: { fontSize: 13, color: COLORS.textMuted, fontWeight: '400' },
+  statusChevron: { marginLeft: 12, opacity: 0.6 },
 });
 
 export default HomeScreen;

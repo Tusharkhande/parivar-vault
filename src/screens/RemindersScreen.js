@@ -295,23 +295,26 @@ const RemindersScreen = ({ navigation }) => {
             <View style={styles.nodocsSection}>
               {filteredDocs.length > 0 && <View style={styles.divider} />}
               <View style={styles.sectionHeader}>
-                <Icon name="folder-alert" size={20} color={COLORS.warning} />
-                <Text style={[styles.sectionTitle, { fontFamily, color: COLORS.warning }]}>{t('dashboard.urgentAlerts', 'Needs Attention')}</Text>
+                <Icon name="alert-circle-outline" size={20} color={COLORS.textPrimary} />
+                <Text style={[styles.sectionTitle, { fontFamily, color: COLORS.textPrimary }]}>{t('dashboard.urgentAlerts', 'Needs Attention')}</Text>
               </View>
               {nodocsMembers.map(member => (
                 <TouchableOpacity
                   key={member.id}
-                  style={[styles.tile, SHADOWS.sm, { borderColor: COLORS.warning + '30', backgroundColor: COLORS.warning + '05' }]}
+                  style={[styles.attentionCard, { backgroundColor: 'rgba(217, 119, 6, 0.04)', borderColor: 'rgba(217, 119, 6, 0.15)' }]}
                   onPress={() => navigation.navigate('MemberDetail', { memberId: member.id })}
+                  activeOpacity={0.7}
                 >
-                  <View style={[styles.tileAvatarFallback, { backgroundColor: COLORS.warning + '15' }]}>
-                    <Icon name="alert-circle-outline" size={24} color={COLORS.warning} />
+                  <View style={[styles.attentionIconWrap, { backgroundColor: 'rgba(217, 119, 6, 0.1)' }]}>
+                    <Icon name="alert-circle-outline" size={20} color="#D97706" />
                   </View>
-                  <View style={styles.tileContent}>
-                    <Text style={[styles.tileName, { fontFamily }]} numberOfLines={1}>{member.name}</Text>
-                    <Text style={[styles.tileMember, { fontFamily, color: COLORS.warning }]}>{t('dashboard.noDocumentsText', 'No documents uploaded')}</Text>
+                  <View style={styles.attentionContent}>
+                    <Text style={[styles.attentionName, { fontFamily }]} numberOfLines={1}>{member.name}</Text>
+                    <Text style={[styles.attentionSub, { fontFamily }]}>{t('dashboard.noDocumentsText', 'Missing required documents')}</Text>
                   </View>
-                  <Icon name="chevron-right" size={20} color={COLORS.border} style={styles.chevron} />
+                  <View style={styles.reviewBtn}>
+                    <Text style={[styles.reviewBtnText, { fontFamily }]}>{t('common.review', 'Review')}</Text>
+                  </View>
                 </TouchableOpacity>
               ))}
             </View>
@@ -555,21 +558,64 @@ const styles = StyleSheet.create({
   },
   nodocsSection: {
     marginTop: 16,
+    paddingHorizontal: 20,
+    paddingBottom: 24,
   },
   divider: {
     height: 1,
     backgroundColor: COLORS.borderLight,
-    marginBottom: 24,
+    marginBottom: 16,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 12,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     marginLeft: 8,
+  },
+  attentionCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: RADIUS.lg,
+    padding: 12,
+    marginBottom: 8,
+    borderWidth: 1,
+  },
+  attentionIconWrap: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  attentionContent: {
+    flex: 1,
+  },
+  attentionName: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    marginBottom: 2,
+  },
+  attentionSub: {
+    fontSize: 13,
+    color: '#D97706',
+    fontWeight: '500',
+  },
+  reviewBtn: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    backgroundColor: 'rgba(217, 119, 6, 0.1)',
+    borderRadius: 999,
+  },
+  reviewBtnText: {
+    color: '#D97706',
+    fontSize: 13,
+    fontWeight: '600',
   },
 });
 
