@@ -61,7 +61,7 @@
     "biometricPrompt": "Would you like to use your fingerprint/face to unlock the app?"
   },
   "home": {
-    "title": "ParivarVault",
+    "title": "Home",
     "members": "Members",
     "documents": "Documents",
     "expiringSoon": "Expiring Soon",

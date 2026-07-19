@@ -177,7 +177,13 @@ const HomeScreen = ({ navigation }) => {
               </View>
               <TouchableOpacity onPress={() => navigation.navigate('Reminders')} style={styles.bellBtn} activeOpacity={0.6}>
                 <Icon name="bell-outline" size={24} color={COLORS.white} />
-                {alerts.filter(a => a.type === 'expiring').length > 0 && <View style={styles.badge} />}
+                {alerts.length > 0 && (
+                  <View style={styles.badge}>
+                    <Text style={[styles.badgeText, { fontFamily }]}>
+                      {alerts.length > 9 ? '9+' : alerts.length}
+                    </Text>
+                  </View>
+                )}
               </TouchableOpacity>
             </View>
           </LinearGradient>
@@ -193,58 +199,6 @@ const HomeScreen = ({ navigation }) => {
 
         <View style={styles.mainContent}>
           
-          {/* DASHBOARD STATUS CARD */}
-          {alerts.length > 0 && (
-            <View style={[styles.section, styles.statusSection]}>
-              {(() => {
-                const hasError = alerts.some(a => a.type === 'expired' || a.type === 'nodocs');
-                const statusState = hasError ? 'error' : 'warning';
-                
-                let config = {};
-                if (statusState === 'error') {
-                  config = {
-                    cardStyle: styles.statusCardError,
-                    iconWrapStyle: styles.statusIconWrapError,
-                    icon: 'alert-circle',
-                    iconColor: '#DC2626',
-                    title: t('dashboard.statusWarningTitle', { count: alerts.length }, `${alerts.length} actions pending`),
-                    subtitle: t('dashboard.statusWarningSub', 'Tap to review reminders'),
-                  };
-                } else {
-                  config = {
-                    cardStyle: styles.statusCardWarning,
-                    iconWrapStyle: styles.statusIconWrapWarning,
-                    icon: 'alert',
-                    iconColor: '#D97706',
-                    title: t('dashboard.statusWarningTitle', { count: alerts.length }, `${alerts.length} actions pending`),
-                    subtitle: t('dashboard.statusWarningSub', 'Tap to review reminders'),
-                  };
-                }
-                
-                return (
-                  <TouchableOpacity 
-                    activeOpacity={0.8}
-                    style={[styles.statusCard, config.cardStyle]}
-                    onPress={() => navigation.navigate('Reminders')}
-                  >
-                    <View style={[styles.statusIconWrap, config.iconWrapStyle]}>
-                      <Icon name={config.icon} size={20} color={config.iconColor} />
-                    </View>
-                    <View style={styles.statusContent}>
-                      <Text style={[styles.statusTitle, { fontFamily, color: COLORS.textPrimary }]}>
-                        {config.title}
-                      </Text>
-                      <Text style={[styles.statusSubtitle, { fontFamily }]}>
-                        {config.subtitle}
-                      </Text>
-                    </View>
-                    <Icon name="chevron-right" size={20} color={COLORS.textMuted} style={styles.statusChevron} />
-                  </TouchableOpacity>
-                );
-              })()}
-            </View>
-          )}
-
           {/* 2. QUICK ACTIONS (COMPACT CHIPS) */}
           <View style={[styles.section, styles.actionsSection]}>
             <View style={styles.actionsGrid}>
@@ -353,7 +307,8 @@ const styles = StyleSheet.create({
   vaultStatusRow: { flexDirection: 'row', alignItems: 'center' },
   vaultStatus: { fontSize: 14, color: 'rgba(255,255,255,0.9)', fontWeight: '500', marginLeft: 6 },
   bellBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.1)', justifyContent: 'center', alignItems: 'center' },
-  badge: { position: 'absolute', top: 12, right: 12, width: 10, height: 10, borderRadius: 5, backgroundColor: COLORS.saffron, borderWidth: 2, borderColor: '#1E3A8A' },
+  badge: { position: 'absolute', top: 8, right: 6, backgroundColor: COLORS.saffron, borderRadius: 10, minWidth: 20, height: 20, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: '#1E3A8A', paddingHorizontal: 4 },
+  badgeText: { color: COLORS.white, fontSize: 10, fontWeight: '700', textAlign: 'center' },
   
   searchBarWrapper: { position: 'absolute', bottom: -28, left: 24, right: 24, zIndex: 10 },
   searchBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.white, borderRadius: 24, paddingHorizontal: 20, height: 56, shadowColor: '#000', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.04, shadowRadius: 16, elevation: 4 }, // Softer shadow, better floating
@@ -405,19 +360,6 @@ const styles = StyleSheet.create({
   
   // Misc
   emptyText: { color: COLORS.textMuted, fontSize: 14, fontWeight: '400' },
-  
-  // Dashboard Status Card
-  statusSection: { paddingHorizontal: 24, marginBottom: 32 },
-  statusCard: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
-  statusCardError: { backgroundColor: 'rgba(220, 38, 38, 0.06)', borderColor: 'rgba(220, 38, 38, 0.12)' },
-  statusCardWarning: { backgroundColor: 'rgba(217, 119, 6, 0.06)', borderColor: 'rgba(217, 119, 6, 0.12)' },
-  statusIconWrap: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', marginRight: 16 },
-  statusIconWrapError: { backgroundColor: 'rgba(220, 38, 38, 0.12)' },
-  statusIconWrapWarning: { backgroundColor: 'rgba(217, 119, 6, 0.12)' },
-  statusContent: { flex: 1 },
-  statusTitle: { fontSize: 15, fontWeight: '700', marginBottom: 2, letterSpacing: -0.2 },
-  statusSubtitle: { fontSize: 13, color: COLORS.textMuted, fontWeight: '400' },
-  statusChevron: { marginLeft: 12, opacity: 0.6 },
 });
 
 export default HomeScreen;

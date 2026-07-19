@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -50,6 +50,9 @@ const HomeStackNavigator = () => {
   );
 };
 
+import BottomNavigationItem from '../components/ui/BottomNavigationItem';
+import FloatingActionButton from '../components/ui/FloatingActionButton';
+
 const TAB_CONFIG = {
   HomeTab: { icon: 'home', iconOutline: 'home-outline', labelKey: 'home.title' },
   Vault: { icon: 'folder-multiple', iconOutline: 'folder-multiple-outline', labelKey: 'home.documents' },
@@ -77,104 +80,64 @@ const MainTabNavigator = ({ navigation }) => {
   return (
     <>
       <Tab.Navigator
-      screenOptions={({ route }) => ({
-        tabBarIcon: ({ focused, size }) => {
-          const config = TAB_CONFIG[route.name];
-          return (
-            <View style={{
-              backgroundColor: focused ? COLORS.primary + '20' : 'transparent',
-              width: 64,
-              height: 32,
-              borderRadius: 16,
-              justifyContent: 'center',
-              alignItems: 'center',
-              marginBottom: 4,
-            }}>
-              <Icon
-                name={focused ? config.icon : config.iconOutline}
-                size={24}
-                color={focused ? COLORS.primaryDark : COLORS.textSecondary}
+        screenOptions={({ route }) => ({
+          lazy: false, // Preloads tabs in background so first switch is instant and lag-free
+          tabBarIcon: ({ focused }) => {
+            const config = TAB_CONFIG[route.name];
+            if (!config) return null;
+            return (
+              <BottomNavigationItem
+                focused={focused}
+                icon={config.icon}
+                iconOutline={config.iconOutline}
+                label={t(config.labelKey)}
               />
-            </View>
-          );
-        },
-        tabBarLabel: ({ focused }) => {
-          const config = TAB_CONFIG[route.name];
-          return (
-            <Text style={{
-              fontSize: 11, fontWeight: focused ? '600' : '500',
-              color: focused ? COLORS.textPrimary : COLORS.textSecondary,
-              fontFamily,
-            }}>
-              {t(config.labelKey)}
-            </Text>
-          );
-        },
-        headerShown: false,
-        tabBarStyle: {
-          display: isSelectionMode ? 'none' : 'flex',
-          backgroundColor: COLORS.surface,
-          borderTopWidth: 0,
-          elevation: 8,
-          shadowColor: '#0F172A',
-          shadowOffset: { width: 0, height: -4 },
-          shadowOpacity: 0.04,
-          shadowRadius: 12,
-          height: 68 + (insets.bottom || 0),
-          paddingBottom: insets.bottom || 8,
-          paddingTop: 8,
-        },
-        tabBarItemStyle: {
-          paddingVertical: 2,
-        },
-      })}
-    >
-      <Tab.Screen name="HomeTab" component={HomeStackNavigator} options={{ title: t('home.title') }} />
-      <Tab.Screen name="Vault" component={VaultScreen} />
-      <Tab.Screen 
-        name="Add" 
-        component={View} 
-        options={{
-          tabBarButton: (props) => (
-            <TouchableOpacity
-              activeOpacity={0.9}
-              onPress={handleAddPress}
-              style={{
-                top: -16,
-                justifyContent: 'center',
-                alignItems: 'center',
-                flex: 1,
-              }}
-            >
-              <View style={{
-                width: 56,
-                height: 56,
-                borderRadius: 28,
-                backgroundColor: COLORS.saffron,
-                justifyContent: 'center',
-                alignItems: 'center',
-                shadowColor: COLORS.saffron,
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.3,
-                shadowRadius: 8,
-                elevation: 5,
-              }}>
-                <Icon name="plus" size={32} color={COLORS.white} />
-              </View>
-            </TouchableOpacity>
-          )
-        }} 
+            );
+          },
+          tabBarShowLabel: false, // label is handled inside BottomNavigationItem
+          headerShown: false,
+          tabBarStyle: {
+            display: isSelectionMode ? 'none' : 'flex',
+            backgroundColor: COLORS.surface,
+            borderTopWidth: 0,
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
+            elevation: 8,
+            shadowColor: '#0F172A',
+            shadowOffset: { width: 0, height: -4 },
+            shadowOpacity: 0.04,
+            shadowRadius: 12,
+            height: 72 + (insets.bottom || 0),
+            paddingBottom: insets.bottom || 12,
+            paddingTop: 10,
+            position: 'absolute', // To allow rounded corners to overlay nicely
+          },
+          tabBarItemStyle: {
+            paddingVertical: 2,
+          },
+        })}
+      >
+        <Tab.Screen name="HomeTab" component={HomeStackNavigator} />
+        <Tab.Screen name="Vault" component={VaultScreen} />
+        <Tab.Screen 
+          name="Add" 
+          component={View} 
+          options={{
+            tabBarButton: (props) => (
+              <FloatingActionButton onPress={handleAddPress} />
+            )
+          }} 
+        />
+        <Tab.Screen name="Reminders" component={RemindersScreen} />
+        <Tab.Screen name="Settings" component={SettingsScreen} />
+      </Tab.Navigator>
+      <MemberPickerSheet
+        visible={pickerVisible} members={members}
+        onClose={() => setPickerVisible(false)}
+        onSelect={(member) => { setPickerVisible(false); navigation.navigate('DocumentForm', { memberId: member.id, editMode: false }); }}
+        onAddMember={() => { setPickerVisible(false); navigation.navigate('MemberForm'); }}
       />
-      <Tab.Screen name="Reminders" component={RemindersScreen} />
-      <Tab.Screen name="Settings" component={SettingsScreen} />
-    </Tab.Navigator>
-    <MemberPickerSheet 
-      visible={pickerVisible} members={members} 
-      onClose={() => setPickerVisible(false)} 
-      onSelect={(member) => { setPickerVisible(false); navigation.navigate('DocumentForm', { memberId: member.id, editMode: false }); }} 
-      onAddMember={() => { setPickerVisible(false); navigation.navigate('MemberForm'); }}
-    />
-  </>
+    </>
   );
 };
 

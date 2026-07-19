@@ -10,8 +10,9 @@ import { handleDirectShare, saveToDownloads } from '../utils/shareUtils';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, SHADOWS, RADIUS, CATEGORY_COLORS } from '../constants/theme';
 import ConfirmModal from '../components/ConfirmModal';
-import DocumentActionSheet from '../components/DocumentActionSheet';
 import MemberPickerSheet from '../components/MemberPickerSheet';
+import OverflowMenu from '../components/ui/OverflowMenu';
+import OverflowMenuItem from '../components/ui/OverflowMenuItem';
 import { showInfo } from '../utils/toast';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
@@ -41,7 +42,6 @@ const DocumentViewerScreen = ({ route, navigation }) => {
   const { documents, saveDocuments, members, suspendLock, resumeLock } = useAppContext();
   
   const [deleteModal, setDeleteModal] = useState(false);
-  const [actionSheetVisible, setActionSheetVisible] = useState(false);
   const [moveModalVisible, setMoveModalVisible] = useState(false);
 
   const { t } = useTranslation();
@@ -146,9 +146,15 @@ const DocumentViewerScreen = ({ route, navigation }) => {
           <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
         </TouchableOpacity>
         <Text style={[styles.appBarTitle, { fontFamily }]} numberOfLines={1}>{doc.name}</Text>
-        <TouchableOpacity style={styles.iconBtn} onPress={() => setActionSheetVisible(true)}>
-          <Icon name="dots-vertical" size={24} color={COLORS.textPrimary} />
-        </TouchableOpacity>
+        <View style={styles.iconBtn}>
+          <OverflowMenu triggerIcon={<Icon name="dots-vertical" size={24} color={COLORS.textPrimary} />}>
+            <OverflowMenuItem icon="share-outline" title={t('common.share', 'Share')} onPress={handleShare} />
+            <OverflowMenuItem icon="pencil-outline" title={t('common.edit', 'Edit')} onPress={handleEdit} />
+            <OverflowMenuItem icon="folder-move-outline" title={t('common.move', 'Move')} onPress={() => setMoveModalVisible(true)} />
+            <View style={{ height: 1, backgroundColor: COLORS.borderLight, marginVertical: 4 }} />
+            <OverflowMenuItem icon="delete-outline" title={t('common.delete', 'Delete')} onPress={() => setDeleteModal(true)} destructive />
+          </OverflowMenu>
+        </View>
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -235,30 +241,14 @@ const DocumentViewerScreen = ({ route, navigation }) => {
         <View style={{ height: insets.bottom + 40 }} />
       </ScrollView>
 
-      {/* Overflow Menu Action Sheet */}
-      <DocumentActionSheet
-        visible={actionSheetVisible}
-        document={doc}
-        onClose={() => setActionSheetVisible(false)}
-        onShare={handleShare}
-        onEdit={handleEdit}
-        onMove={() => {
-          setActionSheetVisible(false);
-          setTimeout(() => setMoveModalVisible(true), 100);
-        }}
-        onDelete={() => setDeleteModal(true)}
-      />
-
-      {/* Move Document Modal */}
+      {/* Member Picker for Move Action */}
       <MemberPickerSheet
         visible={moveModalVisible}
         members={members}
-        title={t('bulk.moveTitle', { count: 1 })}
-        subtitle={null}
+        title={t('bulk.moveTitle', { count: 1 }, 'Move Document')}
+        subtitle={t('bulk.moveBody', 'Select a family member to move this document to')}
         onClose={() => setMoveModalVisible(false)}
-        onSelect={(member) => {
-          handleExecuteMove(member.id);
-        }}
+        onSelect={(newMember) => handleExecuteMove(newMember.id)}
       />
 
       {/* Delete Confirmation Modal */}
