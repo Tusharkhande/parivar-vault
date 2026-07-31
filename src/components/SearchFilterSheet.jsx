@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
-import { COLORS, RADIUS, CATEGORY_COLORS } from '../constants/theme';
+import { COLORS, RADIUS } from '../constants/theme';
 import { CATEGORIES, getCategoryTransKey } from '../constants/templates';
 import BottomSheetContainer from './ui/BottomSheetContainer';
 
@@ -41,36 +41,29 @@ const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members, hid
   };
 
   return (
-    <BottomSheetContainer visible={visible} onClose={onClose}>
-      <View style={styles.header}>
-        <Text style={styles.title}>{t('search.filterBy', 'Filter By')}</Text>
-        <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-          <Icon name="close" size={24} color={COLORS.textPrimary} />
-        </TouchableOpacity>
-      </View>
-
+    <BottomSheetContainer visible={visible} onClose={onClose} title={t('search.filterBy', 'Filter By')}>
       <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* TYPE */}
         {!hideTypes && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>TYPE</Text>
             <View style={styles.chipRow}>
-              <TouchableOpacity 
-                style={[styles.chip, filters.types.includes('member') && styles.chipActive]}
-                onPress={() => toggleType('member')}
-              >
-                <Text style={[styles.chipText, filters.types.includes('member') && styles.chipTextActive]}>
-                  {t('search.filterMembers', 'Members')}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity 
-                style={[styles.chip, filters.types.includes('document') && styles.chipActive]}
-                onPress={() => toggleType('document')}
-              >
-                <Text style={[styles.chipText, filters.types.includes('document') && styles.chipTextActive]}>
-                  {t('search.filterDocuments', 'Documents')}
-                </Text>
-              </TouchableOpacity>
+              {['member', 'document'].map(typeKey => {
+                const isActive = filters.types.includes(typeKey);
+                return (
+                  <TouchableOpacity 
+                    key={typeKey}
+                    style={[styles.chip, isActive && styles.chipActive]}
+                    onPress={() => toggleType(typeKey)}
+                    activeOpacity={0.7}
+                  >
+                    {isActive && <Icon name="check" size={16} color={COLORS.white} style={styles.checkIcon} />}
+                    <Text style={[styles.chipText, isActive && styles.chipTextActive]}>
+                      {t(`search.filter${typeKey === 'member' ? 'Members' : 'Documents'}`, typeKey === 'member' ? 'Members' : 'Documents')}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
           </View>
         )}
@@ -82,7 +75,9 @@ const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members, hid
             <TouchableOpacity 
               style={[styles.chip, filters.categories.length === 0 && styles.chipActive]}
               onPress={() => setFilters({ ...filters, categories: [] })}
+              activeOpacity={0.7}
             >
+              {filters.categories.length === 0 && <Icon name="check" size={16} color={COLORS.white} style={styles.checkIcon} />}
               <Text style={[styles.chipText, filters.categories.length === 0 && styles.chipTextActive]}>All</Text>
             </TouchableOpacity>
             {CATEGORIES.map(cat => {
@@ -94,7 +89,9 @@ const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members, hid
                   key={cat}
                   style={[styles.chip, isActive && styles.chipActive]}
                   onPress={() => toggleCategory(cat)}
+                  activeOpacity={0.7}
                 >
+                  {isActive && <Icon name="check" size={16} color={COLORS.white} style={styles.checkIcon} />}
                   <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{catName}</Text>
                 </TouchableOpacity>
               );
@@ -109,29 +106,36 @@ const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members, hid
             <TouchableOpacity 
               style={[styles.chip, filters.members.length === 0 && styles.chipActive]}
               onPress={() => setFilters({ ...filters, members: [] })}
+              activeOpacity={0.7}
             >
+              {filters.members.length === 0 && <Icon name="check" size={16} color={COLORS.white} style={styles.checkIcon} />}
               <Text style={[styles.chipText, filters.members.length === 0 && styles.chipTextActive]}>All</Text>
             </TouchableOpacity>
-            {members.map(member => (
-              <TouchableOpacity 
-                key={member.id}
-                style={[styles.chip, filters.members.includes(member.id) && styles.chipActive]}
-                onPress={() => toggleMember(member.id)}
-              >
-                <Text style={[styles.chipText, filters.members.includes(member.id) && styles.chipTextActive]}>{member.name}</Text>
-              </TouchableOpacity>
-            ))}
+            {members.map(member => {
+              const isActive = filters.members.includes(member.id);
+              return (
+                <TouchableOpacity 
+                  key={member.id}
+                  style={[styles.chip, isActive && styles.chipActive]}
+                  onPress={() => toggleMember(member.id)}
+                  activeOpacity={0.7}
+                >
+                  {isActive && <Icon name="check" size={16} color={COLORS.white} style={styles.checkIcon} />}
+                  <Text style={[styles.chipText, isActive && styles.chipTextActive]}>{member.name}</Text>
+                </TouchableOpacity>
+              );
+            })}
           </ScrollView>
         </View>
         
-        <View style={{ height: 40 }} />
+        <View style={{ height: 24 }} />
       </ScrollView>
 
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.resetBtn} onPress={resetFilters}>
+        <TouchableOpacity style={styles.resetBtn} onPress={resetFilters} activeOpacity={0.7}>
           <Text style={styles.resetText}>{t('search.reset', 'Reset')}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.applyBtn} onPress={onClose}>
+        <TouchableOpacity style={styles.applyBtn} onPress={onClose} activeOpacity={0.7}>
           <Text style={styles.applyText}>{t('search.apply', 'Apply')}</Text>
         </TouchableOpacity>
       </View>
@@ -140,39 +144,18 @@ const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members, hid
 };
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderLight,
-    marginBottom: 8,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-  },
-  closeBtn: {
-    padding: 4,
-    backgroundColor: COLORS.surfaceVariant,
-    borderRadius: RADIUS.full,
-  },
   scrollContent: {
-    maxHeight: 400,
+    maxHeight: 420,
   },
   section: {
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderLight,
+    marginBottom: 20,
   },
   sectionTitle: {
     fontSize: 12,
     fontWeight: '700',
     color: COLORS.textSecondary,
-    marginBottom: 12,
-    letterSpacing: 0.5,
+    marginBottom: 10,
+    letterSpacing: 0.8,
   },
   chipRow: {
     flexDirection: 'row',
@@ -184,17 +167,22 @@ const styles = StyleSheet.create({
     paddingRight: 16,
   },
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: 10,
     borderRadius: RADIUS.full,
-    backgroundColor: COLORS.surfaceVariant,
+    backgroundColor: COLORS.white,
     borderWidth: 1,
-    borderColor: 'transparent',
+    borderColor: '#CBD5E1',
     marginRight: 8,
   },
   chipActive: {
-    backgroundColor: COLORS.primary + '10',
+    backgroundColor: COLORS.primary,
     borderColor: COLORS.primary,
+  },
+  checkIcon: {
+    marginRight: 6,
   },
   chipText: {
     fontSize: 14,
@@ -202,14 +190,14 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   chipTextActive: {
-    color: COLORS.primary,
+    color: COLORS.white,
     fontWeight: '600',
   },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 16,
-    paddingTop: 8,
+    paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: COLORS.borderLight,
     marginTop: 8,

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
-import { COLORS, RADIUS } from '../constants/theme';
+import { COLORS, RADIUS, SHADOWS } from '../constants/theme';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import BottomSheetContainer from './ui/BottomSheetContainer';
 
@@ -24,14 +24,11 @@ const LanguagePickerSheet = ({ visible, onClose, currentLanguage, onChangeLangua
   };
 
   return (
-    <BottomSheetContainer visible={visible} onClose={onClose}>
-      <View style={styles.header}>
-        <Text style={[styles.title, { fontFamily }]}>{t('settings.selectLanguage', 'Select Language')}</Text>
-        <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-          <Icon name="close" size={24} color={COLORS.textPrimary} />
-        </TouchableOpacity>
-      </View>
-
+    <BottomSheetContainer 
+      visible={visible} 
+      onClose={onClose}
+      title={t('settings.selectLanguage', 'Select Language')}
+    >
       <View style={styles.content}>
         {languages.map((lang) => {
           const isActive = currentLanguage === lang.code;
@@ -40,6 +37,7 @@ const LanguagePickerSheet = ({ visible, onClose, currentLanguage, onChangeLangua
               key={lang.code}
               style={[styles.languageItem, isActive && styles.languageItemActive]}
               onPress={() => handleSelect(lang.code)}
+              activeOpacity={0.7}
             >
               <View style={styles.languageLeft}>
                 <Text style={styles.flag}>{lang.flag}</Text>
@@ -51,32 +49,13 @@ const LanguagePickerSheet = ({ visible, onClose, currentLanguage, onChangeLangua
             </TouchableOpacity>
           );
         })}
-        <View style={{ height: 24 }} />
+        <View style={{ height: 12 }} />
       </View>
     </BottomSheetContainer>
   );
 };
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderLight,
-    marginBottom: 8,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-  },
-  closeBtn: {
-    padding: 4,
-    backgroundColor: COLORS.surfaceVariant,
-    borderRadius: RADIUS.full,
-  },
   content: {
     paddingVertical: 8,
   },
@@ -84,13 +63,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 16,
+    paddingVertical: 14,
     paddingHorizontal: 16,
     borderRadius: RADIUS.lg,
     marginBottom: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 0, 0, 0.05)',
+    backgroundColor: COLORS.white,
+    ...SHADOWS.sm,
+    shadowOpacity: 0.04,
   },
   languageItemActive: {
-    backgroundColor: COLORS.primary + '10',
+    backgroundColor: '#EFF6FF',
+    borderColor: COLORS.primary,
+    borderWidth: 1.5,
   },
   languageLeft: {
     flexDirection: 'row',
@@ -98,17 +84,17 @@ const styles = StyleSheet.create({
   },
   flag: {
     fontSize: 22,
-    marginRight: 12,
+    marginRight: 14,
   },
   languageName: {
     fontSize: 16,
+    fontWeight: '600',
     color: COLORS.textPrimary,
-    fontWeight: '500',
   },
   languageNameActive: {
     color: COLORS.primary,
-    fontWeight: '600',
-  }
+    fontWeight: '700',
+  },
 });
 
-export default LanguagePickerSheet;
+export default React.memo(LanguagePickerSheet);

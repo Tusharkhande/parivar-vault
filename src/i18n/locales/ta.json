@@ -424,11 +424,11 @@
     "other": "மற்றவை"
   },
   "picker": {
-    "chooseMember": "Choose Member",
-    "whoFor": "Who is this document for?",
-    "noMembers": "No family members yet",
-    "addFirst": "Add a family member before uploading documents.",
-    "addBtn": "Add Member"
+    "chooseMember": "உறுப்பினரைத் தேர்ந்தெடுக்கவும்",
+    "whoFor": "இந்த ஆவணம் யாருக்கானது?",
+    "noMembers": "இன்னும் குடும்ப உறுப்பினர்கள் இல்லை",
+    "addFirst": "ஆவணங்களைப் பதிவேற்றும் முன் குடும்ப உறுப்பினரைச் சேர்க்கவும்.",
+    "addBtn": "உறுப்பினரைச் சேர்"
   },
   "dashboard.statusWarningTitle": "{{count}} செயல்கள் நிலுவையில் உள்ளன",
   "dashboard.statusWarningSub": "நினைவூட்டல்களைப் பார்க்க தட்டவும்",

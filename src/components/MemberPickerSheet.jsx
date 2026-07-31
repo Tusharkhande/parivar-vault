@@ -1,12 +1,9 @@
 import React, { useMemo, useCallback } from 'react';
-import { View, StyleSheet, FlatList, TouchableOpacity, Text } from 'react-native';
+import { View, StyleSheet, FlatList } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import BottomSheetContainer from './ui/BottomSheetContainer';
 import MemberListItem from './ui/MemberListItem';
 import EmptyState from './ui/EmptyState';
-import { COLORS } from '../constants/theme';
-import { useLanguageFont } from '../hooks/useLanguageFont';
 
 const MemberPickerSheet = ({ 
   visible, 
@@ -15,10 +12,11 @@ const MemberPickerSheet = ({
   onSelect, 
   title, 
   subtitle, 
-  onAddMember 
+  onAddMember,
+  selectedMemberId,
+  selectedId,
 }) => {
   const { t } = useTranslation();
-  const fontFamily = useLanguageFont();
 
   const sortedMembers = useMemo(() => {
     return [...members].sort((a, b) => {
@@ -42,19 +40,9 @@ const MemberPickerSheet = ({
     <BottomSheetContainer
       visible={visible}
       onClose={onClose}
+      title={displayTitle}
+      subtitle={displaySubtitle}
     >
-      <View style={styles.header}>
-        <View style={styles.headerTextWrap}>
-          <Text style={[styles.title, { fontFamily }]}>{displayTitle}</Text>
-          {displaySubtitle && (
-            <Text style={[styles.subtitle, { fontFamily }]}>{displaySubtitle}</Text>
-          )}
-        </View>
-        <TouchableOpacity onPress={onClose} style={styles.closeBtn} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-          <Icon name="close" size={24} color={COLORS.textSecondary} />
-        </TouchableOpacity>
-      </View>
-
       <View style={styles.content}>
         {members.length === 0 ? (
           <EmptyState
@@ -68,12 +56,17 @@ const MemberPickerSheet = ({
           <FlatList
             data={sortedMembers}
             keyExtractor={item => item.id}
-            renderItem={({ item }) => (
-              <MemberListItem 
-                member={item} 
-                onPress={() => handleSelect(item)} 
-              />
-            )}
+            renderItem={({ item }) => {
+              const isSelected = item.id === selectedMemberId || item.id === selectedId;
+              return (
+                <MemberListItem 
+                  member={item} 
+                  isSelected={isSelected}
+                  trailingIcon={isSelected ? 'check-circle' : 'chevron-right'}
+                  onPress={() => handleSelect(item)} 
+                />
+              );
+            }}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.listContainer}
           />
@@ -84,39 +77,13 @@ const MemberPickerSheet = ({
 };
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  headerTextWrap: {
-    flex: 1,
-    paddingRight: 16,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginBottom: 4,
-    letterSpacing: -0.3,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: COLORS.textSecondary,
-    fontWeight: '400',
-  },
-  closeBtn: {
-    padding: 4,
-    backgroundColor: COLORS.bg,
-    borderRadius: 16,
-  },
   content: {
-    minHeight: 180,
+    minHeight: 160,
+    maxHeight: 460,
   },
   listContainer: {
-    paddingBottom: 24,
-  }
+    paddingBottom: 16,
+  },
 });
 
 export default React.memo(MemberPickerSheet);

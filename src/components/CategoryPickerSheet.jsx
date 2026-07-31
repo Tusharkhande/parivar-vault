@@ -26,72 +26,71 @@ const CategoryPickerSheet = ({ visible, selectedCategory, onClose, onSelect }) =
   };
 
   return (
-    <BottomSheetContainer visible={visible} onClose={onClose}>
-      <View style={styles.header}>
-                <Text style={[styles.title, { fontFamily }]}>{t('documents.chooseType', 'Choose Document Type')}</Text>
-              </View>
-
-              <ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
-                {CATEGORIES.map(cat => {
-                  const isSelected = selectedCategory === cat;
-                  const color = CATEGORY_COLORS[cat] || COLORS.indigo;
-                  const catTransKey = getCategoryTransKey(cat);
-                  const catTranslated = t(`documents.categories.${catTransKey}`, cat);
-                  
-                  return (
-                    <TouchableOpacity
-                      key={cat}
-                      style={[styles.templateCard, isSelected && { borderColor: color, borderWidth: 2, backgroundColor: color + '08' }]}
-                      onPress={() => handleSelect(cat)}
-                    >
-                      <Icon name={TEMPLATE_ICONS[cat] || 'file-document'} size={24} color={color} />
-                      <Text style={[styles.templateLabel, { color: isSelected ? color : COLORS.textPrimary, fontFamily }]} numberOfLines={2}>{catTranslated}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
+    <BottomSheetContainer 
+      visible={visible} 
+      onClose={onClose}
+      title={t('documents.chooseType', 'Choose Document Type')}
+    >
+      <ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
+        {CATEGORIES.map(cat => {
+          const isSelected = selectedCategory === cat;
+          const color = CATEGORY_COLORS[cat] || COLORS.indigo;
+          const catTransKey = getCategoryTransKey(cat);
+          const catTranslated = t(`documents.categories.${catTransKey}`, cat);
+          
+          return (
+            <TouchableOpacity
+              key={cat}
+              style={[
+                styles.templateCard, 
+                isSelected && { borderColor: color, borderWidth: 2, backgroundColor: color + '10' }
+              ]}
+              onPress={() => handleSelect(cat)}
+              activeOpacity={0.7}
+            >
+              <Icon name={TEMPLATE_ICONS[cat] || 'file-document'} size={24} color={color} />
+              <Text 
+                style={[
+                  styles.templateLabel, 
+                  { color: isSelected ? color : COLORS.textPrimary, fontFamily }
+                ]} 
+                numberOfLines={2}
+              >
+                {catTranslated}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
     </BottomSheetContainer>
   );
 };
 
 const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: 24,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderLight,
-    marginBottom: 16,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-  },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    paddingHorizontal: 16,
     justifyContent: 'space-between',
     paddingBottom: 24,
   },
   templateCard: {
     width: '48%',
-    backgroundColor: COLORS.card,
+    backgroundColor: COLORS.white,
     borderRadius: RADIUS.lg,
     padding: 16,
     alignItems: 'center',
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: COLORS.borderLight,
+    borderColor: 'rgba(0, 0, 0, 0.06)',
     ...SHADOWS.sm,
-    shadowOpacity: 0.03,
+    shadowOpacity: 0.04,
   },
   templateLabel: {
     marginTop: 8,
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
     textAlign: 'center',
   },
 });
 
-export default CategoryPickerSheet;
+export default React.memo(CategoryPickerSheet);

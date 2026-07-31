@@ -3,10 +3,10 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../../hooks/useLanguageFont';
-import { COLORS, SHADOWS, RADIUS, RELATION_COLORS } from '../../constants/theme';
+import { COLORS, SHADOWS, RELATION_COLORS } from '../../constants/theme';
 import MemberAvatar from './MemberAvatar';
 
-const MemberListItem = ({ member, onPress, trailingIcon = null }) => {
+const MemberListItem = ({ member, onPress, isSelected = false, trailingIcon = 'chevron-right' }) => {
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   
@@ -17,16 +17,24 @@ const MemberListItem = ({ member, onPress, trailingIcon = null }) => {
   return (
     <Pressable 
       style={({ pressed }) => [
-        styles.container, 
+        styles.container,
+        isSelected && styles.containerSelected,
         pressed && styles.containerPressed
       ]} 
       onPress={onPress}
-      android_ripple={{ color: 'rgba(0,0,0,0.06)' }}
+      android_ripple={{ color: 'rgba(26, 58, 107, 0.08)' }}
     >
-      <MemberAvatar member={member} size={44} color={relationColor} />
+      <MemberAvatar member={member} size={48} color={relationColor} />
       
       <View style={styles.info}>
-        <Text style={[styles.name, { fontFamily }]} numberOfLines={1}>
+        <Text 
+          style={[
+            styles.name, 
+            { fontFamily }, 
+            isSelected && styles.nameSelected
+          ]} 
+          numberOfLines={1}
+        >
           {member.name}
         </Text>
         <Text style={[styles.relation, { fontFamily, color: relationColor }]}>
@@ -34,9 +42,13 @@ const MemberListItem = ({ member, onPress, trailingIcon = null }) => {
         </Text>
       </View>
       
-      {trailingIcon && (
-        <Icon name={trailingIcon} size={20} color={COLORS.border} />
-      )}
+      {trailingIcon ? (
+        <Icon 
+          name={isSelected ? 'check-circle' : trailingIcon} 
+          size={22} 
+          color={isSelected ? COLORS.primary : 'rgba(0, 0, 0, 0.35)'} 
+        />
+      ) : null}
     </Pressable>
   );
 };
@@ -45,23 +57,28 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 10,
     paddingHorizontal: 16,
-    borderRadius: RADIUS.lg,
-    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF', // Pure white background
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.04)',
+    borderColor: 'rgba(0, 0, 0, 0.07)', // 6-8% border opacity
     ...SHADOWS.sm,
-    shadowOpacity: 0.05,
-    height: 68, // Fixed height for consistency
+    shadowOpacity: 0.02,
+    height: 62,
+  },
+  containerSelected: {
+    borderColor: COLORS.primary,
+    borderWidth: 1.5,
+    backgroundColor: '#EFF6FF',
   },
   containerPressed: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F0F7FF', // Subtle light navy tint on pressed
   },
   info: {
     flex: 1,
-    marginLeft: 14,
+    marginLeft: 16,
     justifyContent: 'center',
   },
   name: {
@@ -70,6 +87,10 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
     marginBottom: 2,
     letterSpacing: -0.2,
+  },
+  nameSelected: {
+    color: COLORS.primary,
+    fontWeight: '700',
   },
   relation: {
     fontSize: 13,

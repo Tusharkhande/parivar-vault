@@ -26,31 +26,29 @@ const ReminderFilterSheet = ({ visible, onClose, filters, setFilters, members })
   };
 
   return (
-    <BottomSheetContainer visible={visible} onClose={onClose}>
-      <View style={styles.header}>
-        <Text style={[styles.title, { fontFamily }]}>{t('search.filterBy', 'Filter By')}</Text>
-        <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-          <Icon name="close" size={24} color={COLORS.textPrimary} />
-        </TouchableOpacity>
-      </View>
-
+    <BottomSheetContainer visible={visible} onClose={onClose} title={t('search.filterBy', 'Filter By')}>
       <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
         
         {/* SORT */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { fontFamily }]}>{t('search.sortBy', 'SORT BY')}</Text>
           <View style={styles.chipRow}>
-            {['dueDate', 'recentlyAdded', 'name'].map(sortKey => (
-              <TouchableOpacity 
-                key={sortKey}
-                style={[styles.chip, filters.sort === sortKey && styles.chipActive]}
-                onPress={() => setFilters({ ...filters, sort: sortKey })}
-              >
-                <Text style={[styles.chipText, { fontFamily }, filters.sort === sortKey && styles.chipTextActive]}>
-                  {t(`search.sort_${sortKey}`, sortKey === 'dueDate' ? 'Due Date' : sortKey === 'recentlyAdded' ? 'Recently Added' : 'Name')}
-                </Text>
-              </TouchableOpacity>
-            ))}
+            {['dueDate', 'recentlyAdded', 'name'].map(sortKey => {
+              const isActive = filters.sort === sortKey;
+              return (
+                <TouchableOpacity 
+                  key={sortKey}
+                  style={[styles.chip, isActive && styles.chipActive]}
+                  onPress={() => setFilters({ ...filters, sort: sortKey })}
+                  activeOpacity={0.7}
+                >
+                  {isActive && <Icon name="check" size={16} color={COLORS.white} style={styles.checkIcon} />}
+                  <Text style={[styles.chipText, { fontFamily }, isActive && styles.chipTextActive]}>
+                    {t(`search.sort_${sortKey}`, sortKey === 'dueDate' ? 'Due Date' : sortKey === 'recentlyAdded' ? 'Recently Added' : 'Name')}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
 
@@ -59,29 +57,34 @@ const ReminderFilterSheet = ({ visible, onClose, filters, setFilters, members })
           <View style={styles.section}>
             <Text style={[styles.sectionTitle, { fontFamily }]}>{t('search.filterMembers', 'MEMBERS')}</Text>
             <View style={styles.chipRow}>
-              {members.map(member => (
-                <TouchableOpacity 
-                  key={member.id}
-                  style={[styles.chip, filters.members.includes(member.id) && styles.chipActive]}
-                  onPress={() => toggleMember(member.id)}
-                >
-                  <Text style={[styles.chipText, { fontFamily }, filters.members.includes(member.id) && styles.chipTextActive]}>
-                    {member.name}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+              {members.map(member => {
+                const isActive = filters.members.includes(member.id);
+                return (
+                  <TouchableOpacity 
+                    key={member.id}
+                    style={[styles.chip, isActive && styles.chipActive]}
+                    onPress={() => toggleMember(member.id)}
+                    activeOpacity={0.7}
+                  >
+                    {isActive && <Icon name="check" size={16} color={COLORS.white} style={styles.checkIcon} />}
+                    <Text style={[styles.chipText, { fontFamily }, isActive && styles.chipTextActive]}>
+                      {member.name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
           </View>
         )}
 
-        <View style={{ height: 40 }} />
+        <View style={{ height: 24 }} />
       </ScrollView>
 
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.resetBtn} onPress={resetFilters}>
+        <TouchableOpacity style={styles.resetBtn} onPress={resetFilters} activeOpacity={0.7}>
           <Text style={[styles.resetText, { fontFamily }]}>{t('search.reset', 'Reset')}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.applyBtn} onPress={onClose}>
+        <TouchableOpacity style={styles.applyBtn} onPress={onClose} activeOpacity={0.7}>
           <Text style={[styles.applyText, { fontFamily }]}>{t('search.apply', 'Apply')}</Text>
         </TouchableOpacity>
       </View>
@@ -90,25 +93,6 @@ const ReminderFilterSheet = ({ visible, onClose, filters, setFilters, members })
 };
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.borderLight,
-    marginBottom: 8,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-  },
-  closeBtn: {
-    padding: 4,
-    backgroundColor: COLORS.surfaceVariant,
-    borderRadius: RADIUS.full,
-  },
   scrollContent: {
     maxHeight: 400,
   },
@@ -130,16 +114,21 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingVertical: 10,
     borderRadius: RADIUS.full,
-    backgroundColor: COLORS.surfaceVariant,
+    backgroundColor: COLORS.white,
     borderWidth: 1,
-    borderColor: 'transparent',
+    borderColor: '#CBD5E1',
   },
   chipActive: {
-    backgroundColor: COLORS.primary + '10',
+    backgroundColor: COLORS.primary,
     borderColor: COLORS.primary,
+  },
+  checkIcon: {
+    marginRight: 6,
   },
   chipText: {
     fontSize: 14,
@@ -147,14 +136,14 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   chipTextActive: {
-    color: COLORS.primary,
+    color: COLORS.white,
     fontWeight: '600',
   },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 16,
-    paddingTop: 8,
+    paddingTop: 12,
     borderTopWidth: 1,
     borderTopColor: COLORS.borderLight,
     marginTop: 8,

@@ -424,11 +424,11 @@
     "other": "ఇతర"
   },
   "picker": {
-    "chooseMember": "Choose Member",
-    "whoFor": "Who is this document for?",
-    "noMembers": "No family members yet",
-    "addFirst": "Add a family member before uploading documents.",
-    "addBtn": "Add Member"
+    "chooseMember": "సభ్యుడిని ఎంచుకోండి",
+    "whoFor": "ఈ పత్రం ఎవరి కోసం?",
+    "noMembers": "ఇంకా కుటుంబ సభ్యులు ఎవరూ లేరు",
+    "addFirst": "పత్రాలను అప్‌లోడ్ చేసే ముందు కుటుంబ సభ్యుడిని జోడించండి.",
+    "addBtn": "సభ్యుడిని జోడించు"
   },
   "dashboard.statusWarningTitle": "{{count}} చర్యలు పెండింగ్‌లో ఉన్నాయి",
   "dashboard.statusWarningSub": "రిమైండర్లను చూడటానికి ట్యాప్ చేయండి",
