@@ -15,6 +15,7 @@ import DateInputField from '../components/DateInputField';
 import { logActivity } from '../utils/dashboardUtils';
 import PrimaryButton from '../components/ui/PrimaryButton';
 import MemberAvatar from '../components/ui/MemberAvatar';
+import { MemberFormSkeleton } from '../components/ui/Skeleton';
 
 const RELATIONS = ['Self', 'Spouse', 'Child', 'Papa', 'Maa', 'Bhai', 'Behen', 'Dada', 'Dadi', 'Nana', 'Nani', 'Other'];
 
@@ -35,6 +36,12 @@ const MemberFormScreen = ({ route, navigation }) => {
   const [updateModalVisible, setUpdateModalVisible] = useState(false);
   const [actionSheetVisible, setActionSheetVisible] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setInitialLoading(false), 300);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     navigation.setOptions({ headerShown: false });
@@ -129,6 +136,20 @@ const MemberFormScreen = ({ route, navigation }) => {
 
   // Create a mock member object for the MemberAvatar component
   const mockMember = { name, avatarPath: avatarUri };
+
+  if (initialLoading) {
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <View style={[styles.appBar, { paddingTop: insets.top + 8 }]}>
+          <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.goBack()}>
+            <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
+          </TouchableOpacity>
+        </View>
+        <MemberFormSkeleton />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>

@@ -25,6 +25,7 @@ import DocumentCard from '../components/DocumentCard';
 import CategoryChips from '../components/CategoryChips';
 import { deleteFile } from '../utils/fs';
 import { showInfo } from '../utils/toast';
+import { DocumentListSkeleton } from '../components/ui/Skeleton';
 
 // Replaced by DocumentCard
 
@@ -42,10 +43,26 @@ const VaultScreen = ({ navigation }) => {
   const [shareSheetVisible, setShareSheetVisible] = useState(false);
   const [moveModalVisible, setMoveModalVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 300);
+    return () => clearTimeout(timer);
+  }, []);
   
   const [singleMoveModalVisible, setSingleMoveModalVisible] = useState(false);
   const [singleDeleteModalVisible, setSingleDeleteModalVisible] = useState(false);
   const [actionDoc, setActionDoc] = useState(null);
+
+  const [addPickerVisible, setAddPickerVisible] = useState(false);
+
+  const handleAddDocument = () => {
+    if (members.length === 1) {
+      navigation.navigate('DocumentForm', { memberId: members[0].id, editMode: false });
+    } else {
+      setAddPickerVisible(true);
+    }
+  };
 
   const [filterSheetVisible, setFilterSheetVisible] = useState(false);
   const [filters, setFilters] = useState({
@@ -182,6 +199,9 @@ const VaultScreen = ({ navigation }) => {
       />
 
       {/* DOCUMENT LIST */}
+      {loading ? (
+        <DocumentListSkeleton count={5} />
+      ) : (
       <FlatList
         data={filteredDocs}
         keyExtractor={item => item.id}
@@ -205,13 +225,28 @@ const VaultScreen = ({ navigation }) => {
           />
         )}
         ListEmptyComponent={
-          <EmptyState 
-            icon="file-search-outline"
-            image={require('../assets/images/logo_icon.png')}
-            title={t('documents.noDocuments')}
-          />
+          documents.length === 0 ? (
+            <EmptyState 
+              icon="file-document-outline"
+              title={t('emptyState.documents.title', 'No Documents Yet')}
+              subtitle={t('emptyState.documents.desc', "Start building your family's secure vault by adding your first document.")}
+              actionText={t('home.addDocument', 'Add Document')}
+              onAction={handleAddDocument}
+            />
+          ) : (
+            <EmptyState 
+              icon="file-search-outline"
+              title={t('emptyState.category.title', 'No Documents in this Category')}
+              subtitle={t('emptyState.category.desc', 'Try another category or add a new document.')}
+              actionText={t('common.clearFilters', 'Clear Filters')}
+              onAction={() => setFilters({ types: ['document'], categories: [], members: [], status: 'all', sort: 'newest' })}
+              secondaryActionText={t('home.addDocument', 'Add Document')}
+              onSecondaryAction={handleAddDocument}
+            />
+          )
         }
       />
+      )}
 
       {/* SHEETS & MODALS */}
 
@@ -312,6 +347,21 @@ const VaultScreen = ({ navigation }) => {
           }
         }}
         onCancel={() => setSingleDeleteModalVisible(false)}
+      />
+      <MemberPickerSheet
+        visible={addPickerVisible} 
+        members={members} 
+        title={t('documents.selectMemberTitle', 'Select Family Member')}
+        subtitle={null}
+        onClose={() => setAddPickerVisible(false)} 
+        onSelect={(member) => { 
+          setAddPickerVisible(false); 
+          navigation.navigate('DocumentForm', { memberId: member.id, editMode: false }); 
+        }} 
+        onAddMember={() => { 
+          setAddPickerVisible(false); 
+          navigation.navigate('MemberForm'); 
+        }}
       />
     </View>
   );

@@ -15,6 +15,7 @@ import OverflowMenuItem from '../components/ui/OverflowMenuItem';
 import { showSuccess } from '../utils/toast';
 import EmptyState from '../components/ui/EmptyState';
 import MemberAvatar from '../components/ui/MemberAvatar';
+import { MemberListSkeleton } from '../components/ui/Skeleton';
 
 const MembersScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
@@ -23,6 +24,12 @@ const MembersScreen = ({ navigation }) => {
   const { members, documents, deleteMember } = useAppContext();
   
   const [memberToDelete, setMemberToDelete] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 300);
+    return () => clearTimeout(timer);
+  }, []);
 
   const confirmDelete = async () => {
     if (memberToDelete) {
@@ -86,6 +93,9 @@ const MembersScreen = ({ navigation }) => {
       </View>
 
       {/* Member List */}
+      {loading ? (
+        <MemberListSkeleton count={4} />
+      ) : (
       <FlatList
         data={members}
         keyExtractor={item => item.id}
@@ -95,13 +105,14 @@ const MembersScreen = ({ navigation }) => {
         ListEmptyComponent={
           <EmptyState
             icon="account-group-outline"
-            title={t('member.emptyTitle', 'No Members Found')}
-            subtitle={t('member.emptyDesc', 'Add your first family member to get started.')}
-            actionText={t('member.addMember', 'Add Member')}
+            title={t('emptyState.members.title', 'No Family Members')}
+            subtitle={t('emptyState.members.desc', 'Add your family members before organizing documents.')}
+            actionText={t('member.addTitle', 'Add Member')}
             onAction={() => navigation.navigate('MemberForm')}
           />
         }
       />
+      )}
 
       {/* Delete Confirmation Modal */}
       <ConfirmModal

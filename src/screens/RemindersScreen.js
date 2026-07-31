@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { View, StyleSheet, FlatList, TouchableOpacity, Text, StatusBar, BackHandler } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppContext } from '../store';
@@ -24,6 +24,7 @@ import MemberPickerSheet from '../components/MemberPickerSheet';
 import { handleDirectShare } from '../utils/shareUtils';
 import { deleteFile } from '../utils/fs';
 import { showInfo } from '../utils/toast';
+import { ReminderListSkeleton } from '../components/ui/Skeleton';
 const ReminderCard = React.memo(({ item, member, t, fontFamily, isSelectionMode, isSelected, onToggle, onLongPress, navigation, onShare, onMove, onEdit, onDelete }) => {
   const expiryTime = new Date(item.expiryDate).getTime();
   const isExpired = expiryTime < Date.now();
@@ -100,6 +101,12 @@ const RemindersScreen = ({ navigation }) => {
   const [shareSheetVisible, setShareSheetVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [filterSheetVisible, setFilterSheetVisible] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 300);
+    return () => clearTimeout(timer);
+  }, []);
 
   const [singleMoveModalVisible, setSingleMoveModalVisible] = useState(false);
   const [singleDeleteModalVisible, setSingleDeleteModalVisible] = useState(false);
@@ -251,6 +258,9 @@ const RemindersScreen = ({ navigation }) => {
           />
         </View>
 
+      {loading ? (
+        <ReminderListSkeleton count={4} />
+      ) : (
       <FlatList
         data={filteredDocs}
         keyExtractor={item => item.id}
@@ -279,14 +289,15 @@ const RemindersScreen = ({ navigation }) => {
         ListEmptyComponent={
           filteredDocs.length === 0 && nodocsMembers.length === 0 ? (
             <EmptyState
-              icon="bell-cancel-outline"
-              title={t('reminders.noRemindersTitle', 'No Reminders')}
-              subtitle={t('reminders.noRemindersDesc', 'You don’t have any upcoming or overdue document renewals.')}
+              icon="bell-check-outline"
+              title={t('emptyState.reminders.title', 'No Reminders')}
+              subtitle={t('emptyState.reminders.desc', 'You\'re all caught up. No upcoming reminders.')}
             />
           ) : filteredDocs.length === 0 ? (
             <EmptyState
               icon="filter-variant-remove"
-              title={t('search.noResults', 'No results found')}
+              title={t('emptyState.noResults.title', 'No Results Found')}
+              subtitle={t('emptyState.noResults.desc', 'Try another keyword or adjust your filters.')}
             />
           ) : null
         }
@@ -321,6 +332,7 @@ const RemindersScreen = ({ navigation }) => {
           ) : null
         }
       />
+      )}
 
       <ReminderFilterSheet 
         visible={filterSheetVisible} 

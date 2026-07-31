@@ -27,6 +27,7 @@ import EmptyState from '../components/ui/EmptyState';
 import PrimaryFAB from '../components/ui/PrimaryFAB';
 import MemberAvatar from '../components/ui/MemberAvatar';
 import DocumentCard from '../components/DocumentCard';
+import { MemberDetailSkeleton } from '../components/ui/Skeleton';
 
 // Replaced by components
 
@@ -36,6 +37,12 @@ const MemberDetailScreen = ({ route, navigation }) => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [deleteModal, setDeleteModal] = useState(false);
   const [contextMenuDoc, setContextMenuDoc] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 300);
+    return () => clearTimeout(timer);
+  }, []);
 
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
@@ -121,6 +128,21 @@ const MemberDetailScreen = ({ route, navigation }) => {
   };
 
   const relationTranslated = t(`relations.${member.relation.toLowerCase()}`, member.relation);
+
+  if (!member || loading) {
+    return (
+      <View style={styles.container}>
+        <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.white }} />
+        <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} translucent={false} />
+        <View style={styles.appBar}>
+          <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.goBack()}>
+            <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
+          </TouchableOpacity>
+        </View>
+        <MemberDetailSkeleton />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>

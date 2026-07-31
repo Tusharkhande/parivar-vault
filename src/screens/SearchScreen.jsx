@@ -25,6 +25,7 @@ import { BackHandler } from 'react-native';
 import { handleDirectShare } from '../utils/shareUtils';
 import { deleteFile } from '../utils/fs';
 import { showInfo } from '../utils/toast';
+import { DocumentListSkeleton } from '../components/ui/Skeleton';
 
 const SearchScreen = ({ route, navigation }) => {
   const isFocused = useIsFocused();
@@ -367,7 +368,7 @@ const SearchScreen = ({ route, navigation }) => {
           <View>
             
             {/* RECENT SEARCHES */}
-            {recentSearches.length > 0 && (
+            {recentSearches.length > 0 ? (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
                   <Text style={[styles.sectionTitle, { fontFamily }]}>{t('search.recentSearches', 'Recent Searches')}</Text>
@@ -394,6 +395,12 @@ const SearchScreen = ({ route, navigation }) => {
                   ))}
                 </View>
               </View>
+            ) : (
+              <EmptyState
+                icon="magnify"
+                title={t('emptyState.search.title', 'Search Your Vault')}
+                subtitle={t('emptyState.search.desc', 'Search documents, members, or categories.')}
+              />
             )}
 
             {/* QUICK FILTERS */}
@@ -429,8 +436,8 @@ const SearchScreen = ({ route, navigation }) => {
 
         {/* LOADING STATE */}
         {isSearching && (
-          <View style={styles.centerContainer}>
-            <ActivityIndicator size="large" color={COLORS.primary} />
+          <View style={{ marginTop: 16 }}>
+            <DocumentListSkeleton count={4} />
           </View>
         )}
 
@@ -446,9 +453,9 @@ const SearchScreen = ({ route, navigation }) => {
             {/* NO RESULTS */}
             {results.members.length === 0 && results.documents.length === 0 && (
               <EmptyState
-                icon="magnify-close"
-                title={t('search.noResults', 'No results found')}
-                subtitle={t('search.noResultsSubtitle', 'Try searching by document name, member name or category')}
+                icon="magnify"
+                title={t('emptyState.noResults.title', 'No Results Found')}
+                subtitle={t('emptyState.noResults.desc', 'Try another keyword or adjust your filters.')}
               />
             )}
 

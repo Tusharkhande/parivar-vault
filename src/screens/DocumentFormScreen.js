@@ -24,6 +24,8 @@ import { runOCR, extractByCategory } from '../utils/ocrUtils';
 import { formatDate } from '../utils/dateUtils';
 import UploadSourceSheet from '../components/UploadSourceSheet';
 import CategoryPickerSheet from '../components/CategoryPickerSheet';
+import CategoryChips from '../components/CategoryChips';
+import { DocumentFormSkeleton, SkeletonCircle } from '../components/ui/Skeleton';
 
 const { width, height } = Dimensions.get('window');
 
@@ -61,6 +63,12 @@ const DocumentFormScreen = ({ route, navigation }) => {
   const [expiryDate, setExpiryDate] = useState(editMode ? (existingDoc.expiryDate || '') : '');
   const [isEmergencyDoc, setIsEmergencyDoc] = useState(editMode ? (existingDoc.isEmergencyDoc || false) : false);
   const [fileReplaced, setFileReplaced] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setInitialLoading(false), 300);
+    return () => clearTimeout(timer);
+  }, []);
   
   const [updateModal, setUpdateModal] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
@@ -335,6 +343,20 @@ const DocumentFormScreen = ({ route, navigation }) => {
     </View>
   );
 
+  if (initialLoading) {
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <View style={[styles.appBar, { paddingTop: insets.top + 8 }]}>
+          <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.goBack()}>
+            <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
+          </TouchableOpacity>
+        </View>
+        <DocumentFormSkeleton />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
@@ -377,7 +399,7 @@ const DocumentFormScreen = ({ route, navigation }) => {
               )}
               {isOcrProcessing ? (
                 <View style={styles.ocrLoadingOverlay}>
-                  <ActivityIndicator size="large" color={COLORS.primary} />
+                  <SkeletonCircle size={48} style={{ marginBottom: 12 }} />
                   <Text style={[styles.ocrLoadingText, { fontFamily }]}>{t('ocr.extracting', 'Extracting document details...')}</Text>
                 </View>
               ) : null}

@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useLayoutEffect, useState, useEffect } from 'react';
 import { View, StyleSheet, Image, Dimensions, ScrollView, TouchableOpacity, Text, StatusBar } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Pdf from 'react-native-pdf';
@@ -19,6 +19,7 @@ import { useLanguageFont } from '../hooks/useLanguageFont';
 import { formatDate } from '../utils/dateUtils';
 import { logActivity } from '../utils/dashboardUtils';
 import DetailRow from '../components/ui/DetailRow';
+import { DocumentViewerSkeleton } from '../components/ui/Skeleton';
 
 const CATEGORY_ICONS = {
   aadhaar: 'card-account-details-outline',
@@ -43,6 +44,12 @@ const DocumentViewerScreen = ({ route, navigation }) => {
   
   const [deleteModal, setDeleteModal] = useState(false);
   const [moveModalVisible, setMoveModalVisible] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 300);
+    return () => clearTimeout(timer);
+  }, []);
 
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
@@ -135,6 +142,20 @@ const DocumentViewerScreen = ({ route, navigation }) => {
 
   const isExpiringSoon = doc.expiryDate && (new Date(doc.expiryDate).getTime() - Date.now() < 90 * 24 * 60 * 60 * 1000);
   const isExpired = doc.expiryDate && (new Date(doc.expiryDate).getTime() < Date.now());
+
+  if (!doc || loading) {
+    return (
+      <View style={styles.container}>
+        <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+        <View style={[styles.appBar, { paddingTop: insets.top + 8 }]}>
+          <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.goBack()}>
+            <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
+          </TouchableOpacity>
+        </View>
+        <DocumentViewerSkeleton />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>

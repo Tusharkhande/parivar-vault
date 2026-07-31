@@ -71,7 +71,6 @@ const PinScreen = ({ isOverlay = false }) => {
       if (available && biometryType) {
         const { success } = await rnBiometrics.simplePrompt({ promptMessage: 'Unlock ParivarVault' });
         if (success) {
-          showSuccess(t('toast.biometricSuccess', 'Authenticated successfully'));
           unlockApp();
           storage.set('failed_attempts', 0);
         } else {

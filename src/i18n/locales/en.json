@@ -433,5 +433,31 @@
     "addBtn": "Add Member"
   },
   "dashboard.statusWarningTitle": "{{count}} actions pending",
-  "dashboard.statusWarningSub": "Tap to review reminders"
+  "dashboard.statusWarningSub": "Tap to review reminders",
+  "emptyState": {
+    "documents": {
+      "title": "No Documents Yet",
+      "desc": "Start building your family's secure vault by adding your first document."
+    },
+    "members": {
+      "title": "No Family Members",
+      "desc": "Add your family members before organizing documents."
+    },
+    "search": {
+      "title": "Search Your Vault",
+      "desc": "Search documents, members, or categories."
+    },
+    "noResults": {
+      "title": "No Results Found",
+      "desc": "Try another keyword or adjust your filters."
+    },
+    "reminders": {
+      "title": "No Reminders",
+      "desc": "You're all caught up. No upcoming reminders."
+    },
+    "category": {
+      "title": "No Documents in this Category",
+      "desc": "Try another category or add a new document."
+    }
+  }
 }

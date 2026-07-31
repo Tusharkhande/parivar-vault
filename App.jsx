@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'react-native';
 import { AppProvider } from './src/store';
 import RootNavigator from './src/navigation';
@@ -14,6 +14,11 @@ import { toastConfig } from './src/constants/toastConfig';
 import { showWarning } from './src/utils/toast';
 import { storage } from './src/store';
 import SplashScreen from 'react-native-splash-screen';
+
+const AppToastWrapper = () => {
+  const insets = useSafeAreaInsets();
+  return <Toast config={toastConfig} topOffset={Math.max(insets.top + 8, 12)} />;
+};
 
 function App() {
   useEffect(() => {
@@ -87,7 +92,7 @@ function App() {
             <RootNavigator />
           </SelectionProvider>
         </AppProvider>
-        <Toast config={toastConfig} />
+        <AppToastWrapper />
       </SafeAreaProvider>
     </I18nextProvider>
   );

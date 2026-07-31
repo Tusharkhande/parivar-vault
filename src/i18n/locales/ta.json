@@ -431,5 +431,31 @@
     "addBtn": "Add Member"
   },
   "dashboard.statusWarningTitle": "{{count}} செயல்கள் நிலுவையில் உள்ளன",
-  "dashboard.statusWarningSub": "நினைவூட்டல்களைப் பார்க்க தட்டவும்"
+  "dashboard.statusWarningSub": "நினைவூட்டல்களைப் பார்க்க தட்டவும்",
+  "emptyState": {
+    "documents": {
+      "title": "No Documents Yet",
+      "desc": "Start building your family's secure vault by adding your first document."
+    },
+    "members": {
+      "title": "No Family Members",
+      "desc": "Add your family members before organizing documents."
+    },
+    "search": {
+      "title": "Search Your Vault",
+      "desc": "Search documents, members, or categories."
+    },
+    "noResults": {
+      "title": "No Results Found",
+      "desc": "Try another keyword or adjust your filters."
+    },
+    "reminders": {
+      "title": "No Reminders",
+      "desc": "You're all caught up. No upcoming reminders."
+    },
+    "category": {
+      "title": "No Documents in this Category",
+      "desc": "Try another category or add a new document."
+    }
+  }
 }

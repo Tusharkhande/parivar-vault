@@ -14,6 +14,8 @@ import { getQuickStats, getUrgentAlerts, getCategoryBreakdown, getRecentActivity
 
 import ActivityRow from '../components/dashboard/ActivityRow';
 import MemberPickerSheet from '../components/MemberPickerSheet';
+import EmptyState from '../components/ui/EmptyState';
+import { HomeSkeleton } from '../components/ui/Skeleton';
 
 const { width } = Dimensions.get('window');
 
@@ -146,6 +148,16 @@ const HomeScreen = ({ navigation }) => {
     );
   };
 
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <SafeAreaView edges={['top']} style={{ backgroundColor: '#111827' }} />
+        {isFocused && <StatusBar barStyle="light-content" backgroundColor="#111827" translucent={false} />}
+        <HomeSkeleton />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: '#111827' }} /> 
@@ -248,11 +260,11 @@ const HomeScreen = ({ navigation }) => {
           </View>
 
           {/* 5. RECENT DOCUMENTS (ABOVE ACTIVITY) */}
-          {recentDocs.length > 0 && (
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={[styles.sectionTitle, { fontFamily }]}>{t('home.recentDocuments', 'Recent Documents')}</Text>
-              </View>
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={[styles.sectionTitle, { fontFamily }]}>{t('home.recentDocuments', 'Recent Documents')}</Text>
+            </View>
+            {recentDocs.length > 0 ? (
               <View style={styles.recentDocsContainer}>
                 {recentDocs.map((doc, index) => (
                   <View key={doc.id}>
@@ -261,8 +273,19 @@ const HomeScreen = ({ navigation }) => {
                   </View>
                 ))}
               </View>
-            </View>
-          )}
+            ) : (
+              <View style={[styles.recentDocsContainer, { backgroundColor: 'transparent', borderWidth: 0 }]}>
+                <EmptyState
+                  icon="file-document-outline"
+                  title={t('emptyState.documents.title', 'No Documents Yet')}
+                  subtitle={t('emptyState.documents.desc', "Start building your family's secure vault by adding your first document.")}
+                  actionText={t('home.addDocument', 'Add Document')}
+                  onAction={handleAddDocument}
+                  compact={true}
+                />
+              </View>
+            )}
+          </View>
 
           {/* 6. RECENT ACTIVITY (LIGHTWEIGHT FEED) */}
           <View style={styles.section}>
