@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Keyboard, ActivityIndicator, Alert, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -298,26 +298,39 @@ const SearchScreen = ({ route, navigation }) => {
   };
 
   // Active filters count
-  const activeFilterCount = (filters.types.length < 2 ? 1 : 0) + 
-                            filters.categories.length + 
-                            filters.members.length + 
-                            (filters.status !== 'all' ? 1 : 0) + 
-                            (filters.sort !== 'relevance' ? 1 : 0);
+  const activeFilterCount = useMemo(() => (
+    (filters.types.length < 2 ? 1 : 0) + 
+    filters.categories.length + 
+    filters.members.length + 
+    (filters.status !== 'all' ? 1 : 0) + 
+    (filters.sort !== 'relevance' ? 1 : 0)
+  ), [filters]);
 
-  // Computed Sub-sections
-  const expiringDocs = results.documents.filter(d => {
-    const isExpired = d.expiryDate && new Date(d.expiryDate).getTime() < Date.now();
-    const isExpiringSoon = d.expiryDate && !isExpired && 
-        (new Date(d.expiryDate).getTime() - Date.now() < 90 * 24 * 60 * 60 * 1000);
-    return isExpiringSoon;
-  });
-  
-  const regularDocs = results.documents.filter(d => !expiringDocs.includes(d));
+  // Computed Sub-sections & IDs in one O(N) pass
+  const { expiringDocs, regularDocs, allDocIds } = useMemo(() => {
+    const exp = [];
+    const reg = [];
+    const ids = [];
+    const now = Date.now();
+    for (let i = 0; i < results.documents.length; i++) {
+      const d = results.documents[i];
+      ids.push(d.id);
+      const expiryTime = d.expiryDate ? new Date(d.expiryDate).getTime() : 0;
+      const isExpired = expiryTime > 0 && expiryTime < now;
+      const isExpiringSoon = expiryTime > 0 && !isExpired && (expiryTime - now < 90 * 24 * 60 * 60 * 1000);
+      if (isExpiringSoon) {
+        exp.push(d);
+      } else {
+        reg.push(d);
+      }
+    }
+    return { expiringDocs: exp, regularDocs: reg, allDocIds: ids };
+  }, [results.documents]);
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       {isFocused && <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />}
-      <SelectionHeader allSelectableIds={results.documents.map(d => d.id)} />
+      <SelectionHeader allSelectableIds={allDocIds} />
 
       {/* HEADER */}
       <View style={[styles.header, isSelectionMode && { opacity: 0 }]} pointerEvents={isSelectionMode ? 'none' : 'auto'}>
@@ -456,6 +469,8 @@ const SearchScreen = ({ route, navigation }) => {
                 icon="magnify"
                 title={t('emptyState.noResults.title', 'No Results Found')}
                 subtitle={t('emptyState.noResults.desc', 'Try another keyword or adjust your filters.')}
+                actionText={(filters.categories.length > 0 || filters.members.length > 0 || filters.status !== 'all' || filters.sort !== 'relevance' || filters.types.length < 2) ? t('search.clearFilters', 'Clear Filters') : undefined}
+                onAction={() => setFilters({ types: ['member', 'document'], categories: [], members: [], status: 'all', sort: 'relevance' })}
               />
             )}
 
@@ -697,7 +712,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.white,
   },
   filterBadgeText: {
-    color: '#FFF',
+    color: COLORS.white,
     fontSize: 10,
     fontWeight: 'bold',
   },

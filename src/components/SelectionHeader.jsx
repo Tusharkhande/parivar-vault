@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     zIndex: 100,
     elevation: 4,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,

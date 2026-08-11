@@ -50,13 +50,17 @@ const DocumentCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, 
   const catTransKey = getCategoryTransKey(item.category);
   const catTranslated = t(`documents.categories.${catTransKey}`, item.category);
 
+  const handleToggle = React.useCallback(() => onToggle(item.id), [onToggle, item.id]);
+  const handlePress = React.useCallback(() => navigation.navigate('DocumentViewer', { documentId: item.id }), [navigation, item.id]);
+  const handleLongPressCard = React.useCallback(() => onLongPress(item), [onLongPress, item]);
+
   return (
     <SelectableCard
       isSelectionMode={isSelectionMode}
       isSelected={isSelected}
-      onToggle={() => onToggle(item.id)}
-      onPress={() => navigation.navigate('DocumentViewer', { documentId: item.id })}
-      onLongPress={() => onLongPress(item)}
+      onToggle={handleToggle}
+      onPress={handlePress}
+      onLongPress={handleLongPressCard}
     >
       <View style={[styles.tileIconWrap, { backgroundColor: catColor + '15' }]}>
         <Icon name={iconName} size={24} color={catColor} />
@@ -85,6 +89,20 @@ const DocumentCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, 
               <Text style={[styles.badgeText, { color: COLORS.warning, fontFamily }]}>{t('documents.largeFile', 'Large File')}</Text>
             </View>
           )}
+          {item.note && item.note.trim().length > 0 && (
+            <View style={[styles.badge, { backgroundColor: COLORS.primary + '15', flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+              <Icon name="shield-lock-outline" size={12} color={COLORS.primary} />
+              <Text style={[styles.badgeText, { color: COLORS.primary, fontFamily }]}>{t('notes.hasNotes', 'Has Notes')}</Text>
+            </View>
+          )}
+          {item.relatedDocs && item.relatedDocs.length > 0 && (
+            <View style={[styles.badge, { backgroundColor: COLORS.indigo + '15', flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+              <Icon name="link-variant" size={12} color={COLORS.indigo} />
+              <Text style={[styles.badgeText, { color: COLORS.indigo, fontFamily }]}>
+                {t('relatedDocs.linkedCount', { count: item.relatedDocs.length }, `${item.relatedDocs.length} Linked`)}
+              </Text>
+            </View>
+          )}
         </View>
       </View>
       {!isSelectionMode && !hideShare && (
@@ -103,7 +121,9 @@ const DocumentCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, 
 }, (prev, next) => {
   return prev.isSelected === next.isSelected &&
          prev.isSelectionMode === next.isSelectionMode &&
-         prev.item === next.item;
+         prev.item === next.item &&
+         prev.fontFamily === next.fontFamily &&
+         prev.members === next.members;
 });
 
 const styles = StyleSheet.create({

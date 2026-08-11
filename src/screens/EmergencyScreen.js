@@ -6,7 +6,7 @@ import { useAppContext } from '../store';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { COLORS, SHADOWS, RADIUS, CATEGORY_COLORS } from '../constants/theme';
+import { COLORS, SHADOWS, RADIUS, CATEGORY_COLORS, GRADIENTS } from '../constants/theme';
 import { handleDirectShare } from '../utils/shareUtils';
 import { getCategoryTransKey } from '../constants/templates';
 
@@ -20,7 +20,7 @@ const EmergencyScreen = ({ navigation }) => {
     return documents.filter(doc => doc.isEmergencyDoc);
   }, [documents]);
 
-  const renderItem = ({ item }) => {
+  const renderItem = React.useCallback(({ item }) => {
     const member = members.find(m => m.id === item.memberId);
     const catColor = CATEGORY_COLORS[item.category] || COLORS.indigo;
     
@@ -48,17 +48,17 @@ const EmergencyScreen = ({ navigation }) => {
           await handleDirectShare(item, member ? member.name : 'Member');
           setTimeout(() => resumeLock(), 500);
         }}>
-          <Icon name="share-variant" size={24} color={COLORS.indigo} />
+          <Icon name="share-variant" size={24} color={COLORS.error} />
         </TouchableOpacity>
       </TouchableOpacity>
     );
-  };
+  }, [members, navigation, t, fontFamily, suspendLock, resumeLock]);
 
   return (
     <View style={styles.container}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: '#DC2626' }} />
-      <StatusBar barStyle="light-content" backgroundColor="#DC2626" translucent={false} />
-      <LinearGradient colors={['#EF4444', '#DC2626']} style={[styles.header, { paddingTop: 16 }]}>
+      <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.error }} />
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.error} translucent={false} />
+      <LinearGradient colors={GRADIENTS.emergency} style={[styles.header, { paddingTop: 16 }]}>
         <View style={styles.headerRow}>
           <View style={styles.headerLeft}>
             <Icon name="alert-decagram" size={24} color={COLORS.white} />
@@ -75,6 +75,11 @@ const EmergencyScreen = ({ navigation }) => {
         data={emergencyDocs}
         keyExtractor={item => item.id}
         renderItem={renderItem}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        windowSize={5}
+        removeClippedSubviews={true}
+        updateCellsBatchingPeriod={50}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 80 }]}
         ListEmptyComponent={
           <View style={styles.empty}>

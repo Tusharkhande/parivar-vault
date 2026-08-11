@@ -56,7 +56,7 @@ const BulkShareSheet = ({ visible, onClose, onZip, onIndividual, onDownload }) =
         {onDownload && (
           <TouchableOpacity style={styles.optionBtn} onPress={() => { Vibration.vibrate(40); onDownload(); }} activeOpacity={0.7}>
             <View style={[styles.iconBox, { backgroundColor: '#16A34A15' }]}>
-              <Icon name="download-outline" size={24} color="#16A34A" />
+              <Icon name="download-outline" size={24} color={COLORS.success} />
             </View>
             <View style={styles.optionTextContainer}>
               <Text style={[styles.optionTitle, { fontFamily }]}>{t('bulk.saveToDevice', 'Save to Device')}</Text>

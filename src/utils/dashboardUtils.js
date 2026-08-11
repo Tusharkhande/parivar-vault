@@ -37,9 +37,9 @@ export const calculateHealthScore = (members, documents) => {
     }
   });
 
+  const membersWithDocs = new Set(documents.map(d => d.memberId));
   members.forEach(member => {
-    const memberDocs = documents.filter(d => d.memberId === member.id);
-    if (memberDocs.length === 0) {
+    if (!membersWithDocs.has(member.id)) {
       score -= 5;
     }
   });
@@ -76,13 +76,16 @@ export const getUrgentAlerts = (documents, members) => {
   const now = Date.now();
   const DAY_MS = 24 * 60 * 60 * 1000;
 
+  const memberMap = new Map(members.map(m => [m.id, m]));
+  const membersWithDocs = new Set(documents.map(d => d.memberId));
+
   // Expired / Expiring Docs
   documents.forEach(doc => {
     if (!doc.expiryDate) return;
     
     const expiryTime = new Date(doc.expiryDate).getTime();
     const daysUntilExpiry = Math.ceil((expiryTime - now) / DAY_MS);
-    const member = members.find(m => m.id === doc.memberId);
+    const member = memberMap.get(doc.memberId);
     const memberName = member ? member.name : 'Unknown';
 
     if (daysUntilExpiry < 0) {
@@ -106,8 +109,7 @@ export const getUrgentAlerts = (documents, members) => {
 
   // Members with no docs
   members.forEach(member => {
-    const hasDocs = documents.some(d => d.memberId === member.id);
-    if (!hasDocs) {
+    if (!membersWithDocs.has(member.id)) {
       alerts.push({
         id: `alert_nodocs_${member.id}`,
         type: 'nodocs',

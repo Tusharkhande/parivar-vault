@@ -9,23 +9,23 @@ const getDialogIconConfig = (title, danger, explicitIcon) => {
     return {
       name: explicitIcon,
       color: danger ? COLORS.error : COLORS.primary,
-      bg: danger ? '#FEE2E2' : '#E0F2FE',
+      bg: danger ? COLORS.errorSoft : COLORS.infoSoft,
     };
   }
   const tLower = (title || '').toLowerCase();
   if (danger || tLower.includes('delete') || tLower.includes('remove') || tLower.includes('clear')) {
-    return { name: 'trash-can-outline', color: '#DC2626', bg: '#FEE2E2' };
+    return { name: 'trash-can-outline', color: COLORS.error, bg: COLORS.errorSoft };
   }
   if (tLower.includes('logout') || tLower.includes('log out') || tLower.includes('sign out')) {
-    return { name: 'logout-variant', color: '#D97706', bg: '#FEF3C7' };
+    return { name: 'logout-variant', color: COLORS.warningDark, bg: COLORS.warningSoft };
   }
   if (tLower.includes('success')) {
-    return { name: 'check-circle-outline', color: '#16A34A', bg: '#DCFCE7' };
+    return { name: 'check-circle-outline', color: COLORS.success, bg: COLORS.successSoft };
   }
   if (tLower.includes('warning') || tLower.includes('alert')) {
-    return { name: 'alert-circle-outline', color: '#D97706', bg: '#FEF3C7' };
+    return { name: 'alert-circle-outline', color: COLORS.warningDark, bg: COLORS.warningSoft };
   }
-  return { name: 'alert-circle-outline', color: COLORS.primary, bg: '#E0E7FF' };
+  return { name: 'alert-circle-outline', color: COLORS.primary, bg: COLORS.primaryLighter };
 };
 
 const ConfirmModal = ({ 
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     width: '88%', 
     maxWidth: 328, // Reduced dialog width by 12dp (328dp)
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.16,
     shadowRadius: 28,
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 20, // 20dp button radius instead of very pill-shaped
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: COLORS.borderMedium,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16, // Increased horizontal padding slightly

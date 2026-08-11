@@ -23,6 +23,8 @@ import { logActivity } from '../utils/dashboardUtils';
 import { runOCR, extractByCategory } from '../utils/ocrUtils';
 import { formatDate } from '../utils/dateUtils';
 import UploadSourceSheet from '../components/UploadSourceSheet';
+import DocumentPickerSheet from '../components/DocumentPickerSheet';
+import { syncRelationships } from '../utils/documentUtils';
 import CategoryPickerSheet from '../components/CategoryPickerSheet';
 import CategoryChips from '../components/CategoryChips';
 import { DocumentFormSkeleton, SkeletonCircle } from '../components/ui/Skeleton';
@@ -62,6 +64,9 @@ const DocumentFormScreen = ({ route, navigation }) => {
   const [fieldValues, setFieldValues] = useState(editMode ? (existingDoc.fields || {}) : {});
   const [expiryDate, setExpiryDate] = useState(editMode ? (existingDoc.expiryDate || '') : '');
   const [isEmergencyDoc, setIsEmergencyDoc] = useState(editMode ? (existingDoc.isEmergencyDoc || false) : false);
+  const [note, setNote] = useState(editMode ? (existingDoc.note || '') : '');
+  const [relatedDocs, setRelatedDocs] = useState(editMode ? (existingDoc.relatedDocs || []) : []);
+  const [docPickerVisible, setDocPickerVisible] = useState(false);
   const [fileReplaced, setFileReplaced] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
 
@@ -170,10 +175,15 @@ const DocumentFormScreen = ({ route, navigation }) => {
           setTimeout(() => {
             scrollRef.current?.scrollToPosition(0, 350, true);
           }, 500);
+        } else {
+          showInfo(t('ocr.noFields', 'No standard fields detected. You can enter details manually below.'));
         }
+      } else {
+        showInfo(t('ocr.noTextDetected', 'No text could be detected. Try taking a clearer photo in good lighting.'));
       }
     } catch (err) {
-      console.error('Auto OCR failed:', err);
+      if (__DEV__) console.error('Auto OCR failed:', err);
+      showInfo(t('ocr.failed', 'Could not scan document automatically. You can enter details manually below.'));
     } finally {
       setIsOcrProcessing(false);
     }
@@ -201,6 +211,7 @@ const DocumentFormScreen = ({ route, navigation }) => {
         // user cancelled
       } else {
         if (__DEV__) console.error(err);
+        showError(t('toast.error', 'Error'), t('documents.importError', 'Could not import file. Please check file format and try again.'));
       }
     } finally {
       resumeLock();
@@ -219,6 +230,11 @@ const DocumentFormScreen = ({ route, navigation }) => {
         setPageCount(1);
         if (!name) setName(result.assets[0].fileName?.split('.')[0] || 'Document');
         performAutomaticOCR([uri], category);
+      }
+    } catch (err) {
+      if (!err.didCancel && !err.message?.toLowerCase().includes('cancel')) {
+        if (__DEV__) console.error(err);
+        showError(t('toast.error', 'Error'), t('documents.galleryError', 'Cannot access gallery. Please check storage permissions and try again.'));
       }
     } finally {
       resumeLock();
@@ -253,7 +269,13 @@ const DocumentFormScreen = ({ route, navigation }) => {
       }
     } catch (err) {
       if (__DEV__) console.error(err);
-      showError('Scanner Failed', 'Could not capture document');
+      if (!err.message?.toLowerCase().includes('cancel') && err.code !== 'USER_CANCELED' && err.name !== 'UserCanceled') {
+        if (err.message?.toLowerCase().includes('permission')) {
+          showError(t('toast.error', 'Error'), t('documents.cameraPermission', 'Camera permission required. Please allow access in Settings.'));
+        } else {
+          showError(t('toast.error', 'Error'), t('documents.scannerFailed', 'Could not capture document. Please try again or choose another file.'));
+        }
+      }
       setLoading(false);
     } finally {
       resumeLock();
@@ -265,6 +287,21 @@ const DocumentFormScreen = ({ route, navigation }) => {
       setShowValidation(true);
       showError(t('toast.error'), t('member.fillRequired', 'Please fill all required fields'));
       return;
+    }
+    const isDuplicate = documents.some(
+      d => d.memberId === memberId && d.name.trim().toLowerCase() === name.trim().toLowerCase() && d.id !== existingDoc?.id
+    );
+    if (isDuplicate) {
+      showError(t('toast.error', 'Error'), t('documents.duplicateError', 'A document with this name already exists for this family member.'));
+      return;
+    }
+    if (template.hasExpiry && expiryDate && fieldValues.issueDate) {
+      const expTime = new Date(expiryDate).getTime();
+      const issueTime = new Date(fieldValues.issueDate).getTime();
+      if (!isNaN(expTime) && !isNaN(issueTime) && expTime < issueTime) {
+        showError(t('toast.error', 'Error'), t('documents.expiryBeforeIssue', 'Expiry date cannot be before issue date.'));
+        return;
+      }
     }
     if (editMode) {
       setUpdateModal(true);
@@ -295,6 +332,8 @@ const DocumentFormScreen = ({ route, navigation }) => {
         fields: fieldValues,
         expiryDate: template.hasExpiry ? expiryDate : null,
         isEmergencyDoc,
+        note: note ? note.trim() : '',
+        relatedDocs,
         filePath: finalPath,
         type: fileType,
         pageCount,
@@ -302,15 +341,18 @@ const DocumentFormScreen = ({ route, navigation }) => {
         lastModified: Date.now(),
       };
 
-      let newDocsList;
-      if (editMode) {
-        newDocsList = documents.map(d => d.id === existingDoc.id ? updatedDoc : d);
-        logActivity('docUpdated', { doc: name });
-      } else {
+      let newDocsList = documents;
+      if (!editMode) {
         newDocsList = [...documents, updatedDoc];
         const member = members.find(m => m.id === memberId);
         logActivity('docAdded', { doc: name, member: member ? member.name : 'Unknown' });
+      } else {
+        newDocsList = documents.map(d => d.id === existingDoc.id ? updatedDoc : d);
+        logActivity('docUpdated', { doc: name });
       }
+
+      // Ensure bidirectional relationships are synchronized globally
+      newDocsList = syncRelationships(updatedDoc.id, relatedDocs, newDocsList);
 
       saveDocuments(newDocsList);
       if (updatedDoc.expiryDate) await scheduleDocumentReminders(updatedDoc);
@@ -319,7 +361,7 @@ const DocumentFormScreen = ({ route, navigation }) => {
       navigation.goBack();
     } catch (err) {
       if (__DEV__) console.error(err);
-      showError(t('toast.error'));
+      showError(t('toast.error', 'Error'), t('documents.saveError', 'Unable to save document. Device storage may be full.'));
     } finally {
       setLoading(false);
     }
@@ -424,7 +466,7 @@ const DocumentFormScreen = ({ route, navigation }) => {
         <View style={styles.formContainer}>
           {ocrSuccessMsg ? (
             <View style={styles.ocrSuccessBanner}>
-              <Icon name="check-circle" size={20} color="#16A34A" />
+              <Icon name="check-circle" size={20} color={COLORS.success} />
               <Text style={[styles.ocrSuccessText, { fontFamily }]}>{ocrSuccessMsg}</Text>
               <TouchableOpacity onPress={() => setOcrSuccessMsg('')}>
                 <Icon name="close" size={20} color={COLORS.textMuted} />
@@ -506,6 +548,56 @@ const DocumentFormScreen = ({ route, navigation }) => {
             </View>
           ))}
 
+          {/* Notes Field */}
+          <View style={styles.fieldContainer}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+              <Text style={[styles.fieldLabel, { fontFamily, marginBottom: 0 }]}>
+                {t('notes.title', 'Notes')}
+              </Text>
+              <Text style={[styles.charCounter, { fontFamily }]}>
+                {t('notes.charCounter', { count: (note || '').length, max: 1000 }, `${(note || '').length}/1000`)}
+              </Text>
+            </View>
+            <TextInput
+              style={[styles.outlinedValueContainer, styles.notesInput, { fontFamily }]}
+              value={note}
+              onChangeText={setNote}
+              maxLength={1000}
+              multiline
+              numberOfLines={4}
+              textAlignVertical="top"
+              placeholder={t('notes.placeholder', 'Add private notes or instructions for this document...')}
+              placeholderTextColor={COLORS.textMuted}
+            />
+          </View>
+
+          {/* Related Documents Field */}
+          <View style={styles.fieldContainer}>
+            <Text style={[styles.fieldLabel, { fontFamily }]}>{t('relatedDocs.title', 'Related Documents')}</Text>
+            <TouchableOpacity 
+              style={[styles.outlinedValueContainer, styles.rowBetween]}
+              onPress={() => {
+                Keyboard.dismiss();
+                setDocPickerVisible(true);
+              }}
+              activeOpacity={0.7}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Icon name="link-variant" size={20} color={COLORS.primary} style={{ marginRight: 8 }} />
+                {relatedDocs.length > 0 ? (
+                  <Text style={[styles.inputValue, { fontFamily, color: COLORS.textPrimary }]}>
+                    {t('relatedDocs.linkedCount', { count: relatedDocs.length }, `${relatedDocs.length} Linked`)}
+                  </Text>
+                ) : (
+                  <Text style={[styles.inputPlaceholder, { fontFamily, color: COLORS.textMuted }]}>
+                    {t('relatedDocs.linkDocuments', 'Link Documents')}
+                  </Text>
+                )}
+              </View>
+              <Icon name="chevron-down" size={22} color={COLORS.textMuted} />
+            </TouchableOpacity>
+          </View>
+
           {/* Security Row */}
           <View style={styles.switchContainer}>
             <View style={{ flex: 1, paddingRight: 16 }}>
@@ -548,6 +640,16 @@ const DocumentFormScreen = ({ route, navigation }) => {
         selectedCategory={category}
         onClose={() => setCategorySheetVisible(false)}
         onSelect={setCategory}
+      />
+
+      <DocumentPickerSheet
+        visible={docPickerVisible}
+        allDocuments={documents}
+        members={members}
+        currentDocId={editMode ? existingDoc.id : null}
+        initialSelectedIds={relatedDocs}
+        onClose={() => setDocPickerVisible(false)}
+        onSave={setRelatedDocs}
       />
 
       <ConfirmModal
@@ -702,6 +804,17 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: COLORS.textPrimary,
   },
+  notesInput: {
+    minHeight: 110,
+    paddingTop: 14,
+    paddingBottom: 14,
+    fontSize: 15,
+    color: COLORS.textPrimary,
+  },
+  charCounter: {
+    fontSize: 12,
+    color: COLORS.textMuted,
+  },
   
   // Material 3 Information Rows (Read-only / Switches)
   switchContainer: {
@@ -727,19 +840,19 @@ const styles = StyleSheet.create({
   ocrSuccessBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#DCFCE7',
+    backgroundColor: COLORS.successSoft,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: RADIUS.md,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: '#BBF7D0',
+    borderColor: COLORS.successBorder,
   },
   ocrSuccessText: {
     flex: 1,
     marginLeft: 10,
     fontSize: 14,
-    color: '#166534',
+    color: COLORS.successDark,
     fontWeight: '500',
   },
   ocrLoadingOverlay: {
@@ -768,7 +881,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: COLORS.borderLight,
     elevation: 12,
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: -6 },
     shadowOpacity: 0.15,
     shadowRadius: 12,

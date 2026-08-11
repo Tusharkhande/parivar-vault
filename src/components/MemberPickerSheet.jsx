@@ -33,6 +33,18 @@ const MemberPickerSheet = ({
     }, 250);
   }, [onClose, onSelect]);
 
+  const renderItem = useCallback(({ item }) => {
+    const isSelected = item.id === selectedMemberId || item.id === selectedId;
+    return (
+      <MemberListItem 
+        member={item} 
+        isSelected={isSelected}
+        trailingIcon={isSelected ? 'check-circle' : 'chevron-right'}
+        onPress={() => handleSelect(item)} 
+      />
+    );
+  }, [selectedMemberId, selectedId, handleSelect]);
+
   const displayTitle = title || t('picker.chooseMember', 'Choose Member');
   const displaySubtitle = subtitle !== null ? (subtitle || t('picker.whoFor', 'Who is this document for?')) : null;
 
@@ -56,17 +68,12 @@ const MemberPickerSheet = ({
           <FlatList
             data={sortedMembers}
             keyExtractor={item => item.id}
-            renderItem={({ item }) => {
-              const isSelected = item.id === selectedMemberId || item.id === selectedId;
-              return (
-                <MemberListItem 
-                  member={item} 
-                  isSelected={isSelected}
-                  trailingIcon={isSelected ? 'check-circle' : 'chevron-right'}
-                  onPress={() => handleSelect(item)} 
-                />
-              );
-            }}
+            renderItem={renderItem}
+            initialNumToRender={10}
+            maxToRenderPerBatch={10}
+            windowSize={5}
+            removeClippedSubviews={true}
+            updateCellsBatchingPeriod={50}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.listContainer}
           />

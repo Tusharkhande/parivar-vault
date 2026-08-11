@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useState, useEffect } from 'react';
-import { View, StyleSheet, Image, Dimensions, ScrollView, TouchableOpacity, Text, StatusBar } from 'react-native';
+import { View, StyleSheet, Image, Dimensions, ScrollView, TouchableOpacity, Text, StatusBar, Modal, TextInput } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Pdf from 'react-native-pdf';
 import ImageZoom from 'react-native-image-pan-zoom';
@@ -13,13 +13,15 @@ import ConfirmModal from '../components/ConfirmModal';
 import MemberPickerSheet from '../components/MemberPickerSheet';
 import OverflowMenu from '../components/ui/OverflowMenu';
 import OverflowMenuItem from '../components/ui/OverflowMenuItem';
-import { showInfo } from '../utils/toast';
+import { showSuccess, showInfo } from '../utils/toast';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { formatDate } from '../utils/dateUtils';
 import { logActivity } from '../utils/dashboardUtils';
 import DetailRow from '../components/ui/DetailRow';
 import { DocumentViewerSkeleton } from '../components/ui/Skeleton';
+import DocumentPickerSheet from '../components/DocumentPickerSheet';
+import { syncRelationships } from '../utils/documentUtils';
 
 const CATEGORY_ICONS = {
   aadhaar: 'card-account-details-outline',
@@ -45,6 +47,37 @@ const DocumentViewerScreen = ({ route, navigation }) => {
   const [deleteModal, setDeleteModal] = useState(false);
   const [moveModalVisible, setMoveModalVisible] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [mediaError, setMediaError] = useState(false);
+  const [noteModalVisible, setNoteModalVisible] = useState(false);
+  const [deleteNoteModal, setDeleteNoteModal] = useState(false);
+  const [editingNoteText, setEditingNoteText] = useState('');
+  const [docPickerVisible, setDocPickerVisible] = useState(false);
+
+  const handleSaveNote = () => {
+    if (!doc) return;
+    const trimmedNote = editingNoteText.trim();
+    const updatedDoc = { ...doc, note: trimmedNote, lastModified: Date.now() };
+    const newDocs = documents.map(d => d.id === doc.id ? updatedDoc : d);
+    saveDocuments(newDocs);
+    setNoteModalVisible(false);
+    logActivity('docUpdated', { doc: doc.name });
+    showSuccess(t('common.success', 'Success'), t('notes.noteSaved', 'Note saved'));
+  };
+
+  const handleSaveRelatedDocs = (selectedIds) => {
+    if (!doc) return;
+    const syncedDocs = syncRelationships(doc.id, selectedIds, documents);
+    saveDocuments(syncedDocs);
+  };
+
+  const handleDeleteNote = () => {
+    if (!doc) return;
+    setDeleteNoteModal(false);
+    const updatedDoc = { ...doc, note: '', lastModified: Date.now() };
+    saveDocuments(documents.map(d => d.id === doc.id ? updatedDoc : d));
+    logActivity('docUpdated', { doc: doc.name });
+    showInfo(t('notes.noteDeleted', 'Note deleted'));
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 300);
@@ -78,26 +111,38 @@ const DocumentViewerScreen = ({ route, navigation }) => {
       navigation.goBack();
     } catch (err) {
       if (__DEV__) console.error(err);
+      showError(t('toast.error', 'Error'), t('documents.deleteError', 'Could not delete document. Please try again.'));
     }
   };
 
   const handleShare = async () => {
     suspendLock();
-    await handleDirectShare(doc, memberName);
-    setTimeout(() => resumeLock(), 500);
+    try {
+      await handleDirectShare(doc, memberName);
+    } catch (err) {
+      if (__DEV__) console.error(err);
+      showError(t('toast.error', 'Error'), t('documents.shareError', 'Could not share document. Please check file permissions.'));
+    } finally {
+      setTimeout(() => resumeLock(), 500);
+    }
   };
 
   const handleExecuteMove = (newMemberId) => {
     setMoveModalVisible(false);
     if (!doc || doc.memberId === newMemberId) return;
 
-    const newDocs = documents.map(d => 
-      d.id === doc.id ? { ...d, memberId: newMemberId } : d
-    );
-    saveDocuments(newDocs);
-    const targetMember = members.find(m => m.id === newMemberId);
-    logActivity('docMoved', { doc: doc.name, to: targetMember?.name || 'Member' });
-    showInfo(t('documents.moved', { defaultValue: 'Document moved to ' + (targetMember?.name || 'Member') }));
+    try {
+      const newDocs = documents.map(d => 
+        d.id === doc.id ? { ...d, memberId: newMemberId } : d
+      );
+      saveDocuments(newDocs);
+      const targetMember = members.find(m => m.id === newMemberId);
+      logActivity('docMoved', { doc: doc.name, to: targetMember?.name || 'Member' });
+      showInfo(t('documents.moved', { defaultValue: 'Document moved to ' + (targetMember?.name || 'Member') }));
+    } catch (err) {
+      if (__DEV__) console.error(err);
+      showError(t('toast.error', 'Error'), t('documents.moveError', 'Could not move document.'));
+    }
   };
 
   if (!doc) {
@@ -121,24 +166,35 @@ const DocumentViewerScreen = ({ route, navigation }) => {
   const catTransKey = getCategoryTransKey(doc.category);
   const catTranslated = t(`documents.categories.${catTransKey}`, doc.category);
 
+  const relatedDocsList = React.useMemo(() => {
+    if (!doc?.relatedDocs || doc.relatedDocs.length === 0) return [];
+    return documents.filter(d => doc.relatedDocs.includes(d.id));
+  }, [doc?.relatedDocs, documents]);
+
+  const pdfSource = React.useMemo(() => ({ uri: doc.filePath, cache: true }), [doc.filePath]);
+  const imageSource = React.useMemo(() => ({ uri: doc.filePath, cache: 'force-cache' }), [doc.filePath]);
+
   // Status Indicators
-  let lastShareStr = null;
-  const historyStr = storage.getString('shareHistory');
-  if (historyStr) {
-    const history = JSON.parse(historyStr);
-    const docLogs = history.filter(h => h.documentId === doc.id);
-    if (docLogs.length > 0) {
-      const last = docLogs[0];
-      const diffDays = Math.floor((Date.now() - last.sharedAt) / (1000 * 60 * 60 * 24));
+  const lastShareStr = React.useMemo(() => {
+    try {
+      const historyStr = storage.getString('shareHistory');
+      if (!historyStr) return null;
+      const history = JSON.parse(historyStr);
+      const docLogs = history.filter(h => h.documentId === doc.id);
+      if (docLogs.length > 0) {
+        const last = docLogs[0];
+        const diffDays = Math.floor((Date.now() - last.sharedAt) / (1000 * 60 * 60 * 24));
 
-      let timeAgo = '';
-      if (diffDays === 0) timeAgo = t('share.today');
-      else if (diffDays === 1) timeAgo = t('share.yesterday');
-      else timeAgo = t('share.daysAgo', { count: diffDays });
+        let timeAgo = '';
+        if (diffDays === 0) timeAgo = t('share.today');
+        else if (diffDays === 1) timeAgo = t('share.yesterday');
+        else timeAgo = t('share.daysAgo', { count: diffDays });
 
-      lastShareStr = t('share.lastShared', { time: timeAgo, app: t(`share.${last.sharedVia.toLowerCase()}`, last.sharedVia) });
-    }
-  }
+        return t('share.lastShared', { time: timeAgo, app: t(`share.${last.sharedVia.toLowerCase()}`, last.sharedVia) });
+      }
+    } catch (e) {}
+    return null;
+  }, [doc.id, t]);
 
   const isExpiringSoon = doc.expiryDate && (new Date(doc.expiryDate).getTime() - Date.now() < 90 * 24 * 60 * 60 * 1000);
   const isExpired = doc.expiryDate && (new Date(doc.expiryDate).getTime() < Date.now());
@@ -182,8 +238,18 @@ const DocumentViewerScreen = ({ route, navigation }) => {
         
         {/* Preview Card */}
         <View style={styles.previewContainer}>
-          {doc.type === 'pdf' ? (
-            <Pdf source={{ uri: doc.filePath, cache: true }} style={styles.previewMedia} fitPolicy={2} horizontal={true} />
+          {mediaError ? (
+            <View style={[styles.previewMedia, styles.errorBox]}>
+              <Icon name="file-alert-outline" size={48} color={COLORS.warningDark} />
+              <Text style={[styles.errorTitle, { fontFamily }]}>{t('documents.fileErrorTitle', 'Unable to display document')}</Text>
+              <Text style={[styles.errorSub, { fontFamily }]}>{t('documents.fileErrorSub', 'The file may be corrupted, missing, or password-protected.')}</Text>
+              <TouchableOpacity style={styles.retryBtn} onPress={() => setMediaError(false)}>
+                <Icon name="refresh" size={16} color={COLORS.primary} />
+                <Text style={[styles.retryText, { fontFamily }]}>{t('common.retry', 'Retry')}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : doc.type === 'pdf' ? (
+            <Pdf source={pdfSource} style={styles.previewMedia} fitPolicy={2} horizontal={true} onError={() => setMediaError(true)} />
           ) : (
             <View style={styles.previewMedia}>
               <ImageZoom 
@@ -198,7 +264,7 @@ const DocumentViewerScreen = ({ route, navigation }) => {
                 panToMove={true}
                 doubleClickInterval={250}
               >
-                <Image source={{ uri: doc.filePath }} style={styles.image} resizeMode="contain" />
+                <Image source={imageSource} style={styles.image} resizeMode="contain" onError={() => setMediaError(true)} />
               </ImageZoom>
             </View>
           )}
@@ -259,6 +325,140 @@ const DocumentViewerScreen = ({ route, navigation }) => {
           )}
         </View>
 
+        {/* Secure Notes Section */}
+        {doc?.note && doc.note.trim().length > 0 ? (
+          <View style={styles.notesCard}>
+            <View style={styles.notesCardHeader}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Icon name="shield-lock-outline" size={20} color={COLORS.primary} />
+                <Text style={[styles.notesCardTitle, { fontFamily }]}>
+                  {t('notes.title', 'Notes')}
+                </Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <TouchableOpacity
+                  style={styles.notesIconBtn}
+                  onPress={() => {
+                    setEditingNoteText(doc.note || '');
+                    setNoteModalVisible(true);
+                  }}
+                  accessibilityLabel={t('notes.editNote', 'Edit Note')}
+                >
+                  <Icon name="pencil-outline" size={20} color={COLORS.textSecondary} />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.notesIconBtn}
+                  onPress={() => setDeleteNoteModal(true)}
+                  accessibilityLabel={t('notes.deleteNote', 'Delete Note')}
+                >
+                  <Icon name="trash-can-outline" size={20} color={COLORS.error} />
+                </TouchableOpacity>
+              </View>
+            </View>
+            <Text style={[styles.notesCardText, { fontFamily }]}>
+              {doc.note}
+            </Text>
+          </View>
+        ) : (
+          <View style={[styles.notesCard, styles.notesCardEmpty]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <Icon name="shield-lock-outline" size={20} color={COLORS.textMuted} />
+              <Text style={[styles.notesCardTitle, { fontFamily, color: COLORS.textSecondary }]}>
+                {t('notes.title', 'Notes')}
+              </Text>
+            </View>
+            <Text style={[styles.noNotesText, { fontFamily }]}>
+              {t('notes.noNotes', 'No notes added')}
+            </Text>
+            <TouchableOpacity
+              style={styles.addNoteBtn}
+              onPress={() => {
+                setEditingNoteText('');
+                setNoteModalVisible(true);
+              }}
+              accessibilityLabel={t('notes.addNote', 'Add Note')}
+            >
+              <Icon name="plus" size={16} color={COLORS.primary} />
+              <Text style={[styles.addNoteBtnText, { fontFamily }]}>
+                {t('notes.addNote', 'Add Note')}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Related Documents Section */}
+        {relatedDocsList.length > 0 ? (
+          <View style={styles.notesCard}>
+            <View style={styles.notesCardHeader}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Icon name="link-variant" size={20} color={COLORS.textMuted} />
+                <Text style={[styles.notesCardTitle, { fontFamily }]}>
+                  {t('relatedDocs.title', 'Related Documents')}
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={styles.notesIconBtn}
+                onPress={() => setDocPickerVisible(true)}
+                accessibilityLabel={t('relatedDocs.manageLinks', 'Manage Links')}
+              >
+                <Icon name="pencil-outline" size={20} color={COLORS.primary} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.relatedDocsCard}>
+              {relatedDocsList.map((relDoc, index) => {
+                const relCatTransKey = getCategoryTransKey(relDoc.category);
+                const relCatTranslated = t(`documents.categories.${relCatTransKey}`, relDoc.category);
+                const relMember = members.find(m => m.id === relDoc.memberId);
+                
+                return (
+                  <View key={relDoc.id}>
+                    <TouchableOpacity 
+                      style={styles.relatedDocRow} 
+                      onPress={() => navigation.push('DocumentViewer', { documentId: relDoc.id })}
+                      activeOpacity={0.7}
+                    >
+                      <View style={styles.relatedDocIcon}>
+                        <Icon name="file-document-outline" size={20} color={COLORS.primary} />
+                      </View>
+                      <View style={styles.relatedDocInfo}>
+                        <Text style={[styles.relatedDocName, { fontFamily }]} numberOfLines={1}>{relDoc.name}</Text>
+                        <Text style={[styles.relatedDocMeta, { fontFamily }]} numberOfLines={1}>
+                          {relMember ? relMember.name : t('common.unknown', 'Unknown')} • {relCatTranslated}
+                        </Text>
+                      </View>
+                      <Icon name="chevron-right" size={20} color={COLORS.textMuted} />
+                    </TouchableOpacity>
+                    {index < relatedDocsList.length - 1 && <View style={styles.dividerLight} />}
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+        ) : (
+          <View style={[styles.notesCard, styles.notesCardEmpty]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <Icon name="link-variant" size={20} color={COLORS.textMuted} />
+              <Text style={[styles.notesCardTitle, { fontFamily, color: COLORS.textSecondary }]}>
+                {t('relatedDocs.title', 'Related Documents')}
+              </Text>
+            </View>
+            <Text style={[styles.noNotesText, { fontFamily }]}>
+              {t('relatedDocs.noRelatedDocs', 'No related documents')}
+            </Text>
+            <TouchableOpacity
+              style={styles.addNoteBtn}
+              onPress={() => setDocPickerVisible(true)}
+              accessibilityLabel={t('relatedDocs.linkDocuments', 'Link Documents')}
+            >
+              <Icon name="link-plus" size={16} color={COLORS.primary} />
+              <Text style={[styles.addNoteBtnText, { fontFamily }]}>
+                {t('relatedDocs.linkDocuments', 'Link Documents')}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         <View style={{ height: insets.bottom + 40 }} />
       </ScrollView>
 
@@ -272,6 +472,16 @@ const DocumentViewerScreen = ({ route, navigation }) => {
         onSelect={(newMember) => handleExecuteMove(newMember.id)}
       />
 
+      <DocumentPickerSheet
+        visible={docPickerVisible}
+        allDocuments={documents}
+        members={members}
+        currentDocId={doc?.id}
+        initialSelectedIds={doc?.relatedDocs || []}
+        onClose={() => setDocPickerVisible(false)}
+        onSave={handleSaveRelatedDocs}
+      />
+
       {/* Delete Confirmation Modal */}
       <ConfirmModal
         visible={deleteModal}
@@ -282,6 +492,75 @@ const DocumentViewerScreen = ({ route, navigation }) => {
         onConfirm={executeDelete}
         onCancel={() => setDeleteModal(false)}
       />
+
+      {/* Delete Note Confirmation Modal */}
+      <ConfirmModal
+        visible={deleteNoteModal}
+        title={t('notes.deleteNote', 'Delete Note')}
+        message={t('notes.deleteConfirm', 'Are you sure you want to delete this note?')}
+        confirmText={t('common.delete', 'Delete')}
+        danger
+        onConfirm={handleDeleteNote}
+        onCancel={() => setDeleteNoteModal(false)}
+      />
+
+      {/* Note Edit Modal */}
+      <Modal
+        visible={noteModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setNoteModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.noteModalContent}>
+            <View style={styles.noteModalHeader}>
+              <Text style={[styles.noteModalTitle, { fontFamily }]}>
+                {doc?.note && doc.note.trim().length > 0 ? t('notes.editNote', 'Edit Note') : t('notes.addNote', 'Add Note')}
+              </Text>
+              <TouchableOpacity onPress={() => setNoteModalVisible(false)}>
+                <Icon name="close" size={24} color={COLORS.textSecondary} />
+              </TouchableOpacity>
+            </View>
+            
+            <View style={styles.noteInputContainer}>
+              <TextInput
+                style={[styles.noteModalInput, { fontFamily }]}
+                value={editingNoteText}
+                onChangeText={setEditingNoteText}
+                maxLength={1000}
+                multiline
+                numberOfLines={6}
+                textAlignVertical="top"
+                placeholder={t('notes.placeholder', 'Add private notes or instructions for this document...')}
+                placeholderTextColor={COLORS.textMuted}
+                autoFocus
+              />
+              <Text style={[styles.modalCharCounter, { fontFamily }]}>
+                {t('notes.charCounter', { count: editingNoteText.length, max: 1000 }, `${editingNoteText.length}/1000`)}
+              </Text>
+            </View>
+
+            <View style={styles.noteModalActions}>
+              <TouchableOpacity
+                style={styles.noteModalCancelBtn}
+                onPress={() => setNoteModalVisible(false)}
+              >
+                <Text style={[styles.noteModalCancelText, { fontFamily }]}>
+                  {t('common.cancel', 'Cancel')}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.noteModalSaveBtn}
+                onPress={handleSaveNote}
+              >
+                <Text style={[styles.noteModalSaveText, { fontFamily }]}>
+                  {t('common.save', 'Save')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -342,6 +621,41 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: COLORS.surfaceVariant,
   },
+  errorBox: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  errorTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    marginTop: 12,
+    textAlign: 'center',
+  },
+  errorSub: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    marginTop: 6,
+    textAlign: 'center',
+    lineHeight: 20,
+  },
+  retryBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: RADIUS.full,
+    marginTop: 16,
+    ...SHADOWS.sm,
+  },
+  retryText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.primary,
+    marginLeft: 6,
+  },
   pdf: { 
     flex: 1, 
     width: Dimensions.get('window').width 
@@ -385,10 +699,162 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: COLORS.textMuted,
   },
+  notesCard: {
+    marginTop: 16,
+    padding: 16,
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.xl,
+    borderWidth: 1,
+    borderColor: COLORS.borderLight,
+    ...SHADOWS.sm,
+  },
+  notesCardEmpty: {
+    alignItems: 'flex-start',
+  },
+  notesCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  notesCardTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: COLORS.textPrimary,
+  },
+  notesCardText: {
+    fontSize: 14,
+    lineHeight: 22,
+    color: COLORS.textPrimary,
+  },
+  noNotesText: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    marginBottom: 12,
+  },
+  notesIconBtn: {
+    padding: 6,
+    borderRadius: RADIUS.sm,
+  },
+  addNoteBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    backgroundColor: COLORS.primary + '15',
+    borderRadius: RADIUS.md,
+  },
+  addNoteBtnText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.primary,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  noteModalContent: {
+    backgroundColor: COLORS.white,
+    borderRadius: RADIUS.lg,
+    padding: 20,
+    ...SHADOWS.lg,
+  },
+  noteModalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  noteModalTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  noteInputContainer: {
+    marginBottom: 16,
+  },
+  noteModalInput: {
+    minHeight: 130,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADIUS.md,
+    padding: 12,
+    fontSize: 15,
+    color: COLORS.textPrimary,
+    backgroundColor: COLORS.surfaceVariant + '30',
+  },
+  modalCharCounter: {
+    fontSize: 12,
+    color: COLORS.textMuted,
+    textAlign: 'right',
+    marginTop: 6,
+  },
+  noteModalActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 12,
+  },
+  noteModalCancelBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    borderRadius: RADIUS.md,
+  },
+  noteModalCancelText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  noteModalSaveBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 22,
+    backgroundColor: COLORS.primary,
+    borderRadius: RADIUS.md,
+  },
+  noteModalSaveText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.white,
+  },
   center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  relatedDocsCard: {
+    marginHorizontal: -16,
+    marginBottom: -8,
+  },
+  relatedDocRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  relatedDocIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: RADIUS.sm,
+    backgroundColor: COLORS.primary + '15',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  relatedDocInfo: {
+    flex: 1,
+    marginRight: 12,
+  },
+  relatedDocName: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.textPrimary,
+    marginBottom: 2,
+  },
+  relatedDocMeta: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
   }
 });
 

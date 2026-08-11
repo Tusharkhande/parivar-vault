@@ -95,6 +95,10 @@ export const restoreBackup = async (filePath, password, onProgress) => {
     const dataJson = await RNFS.readFile(`${RESTORE_DIR}/data.json`, 'utf8');
     const dataObj = JSON.parse(dataJson);
 
+    if (!dataObj || !Array.isArray(dataObj.members) || !Array.isArray(dataObj.documents)) {
+      throw new Error('corrupt format: backup file structure is invalid');
+    }
+
     // Get current data for merging
     const currentMembersStr = storage.getString('members') || '[]';
     const currentDocumentsStr = storage.getString('documents') || '[]';

@@ -457,5 +457,26 @@
       "title": "No Documents in this Category",
       "desc": "Try another category or add a new document."
     }
+  },
+  "notes": {
+    "title": "குறிப்புகள்",
+    "addNote": "குறிப்பு சேர்",
+    "editNote": "குறிப்பை திருத்து",
+    "deleteNote": "குறிப்பை நீக்கு",
+    "noNotes": "குறிப்புகள் எதுவும் இல்லை",
+    "hasNotes": "குறிப்புகள் உள்ளன",
+    "charCounter": "{{count}}/{{max}}",
+    "placeholder": "இந்த ஆவணத்திற்கான தனிப்பட்ட குறிப்புகள் அல்லது வழிமுறைகளைச் சேர்க்கவும்...",
+    "deleteConfirm": "இந்த குறிப்பை நிச்சயமாக நீக்க விரும்புகிறீர்களா?",
+    "noteSaved": "குறிப்பு சேமிக்கப்பட்டது",
+    "noteDeleted": "குறிப்பு நீக்கப்பட்டது"
+  },
+  "relatedDocs": {
+    "title": "தொடர்புடைய ஆவணங்கள்",
+    "linkDocuments": "ஆவணங்களை இணை",
+    "linkedCount": "{{count}} இணைக்கப்பட்டவை",
+    "noRelatedDocs": "தொடர்புடைய ஆவணங்கள் இல்லை",
+    "manageLinks": "இணைப்புகளை நிர்வகி",
+    "searchPlaceholder": "ஆவணங்களைத் தேடு..."
   }
 }

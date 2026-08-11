@@ -98,6 +98,20 @@ const SearchResultCard = ({ type, item, query, onPress, onLongPress, members, is
                 style={[styles.badgeText, { color: catColor, fontFamily }]} 
               />
             </View>
+            {item.note && item.note.trim().length > 0 && (
+              <View style={[styles.badge, { backgroundColor: COLORS.primary + '15', flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+                <Icon name="shield-lock-outline" size={12} color={COLORS.primary} />
+                <Text style={[styles.badgeText, { color: COLORS.primary, fontFamily }]}>{t('notes.hasNotes', 'Has Notes')}</Text>
+              </View>
+            )}
+            {item.relatedDocs && item.relatedDocs.length > 0 && (
+              <View style={[styles.badge, { backgroundColor: COLORS.indigo + '15', flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+                <Icon name="link-variant" size={12} color={COLORS.indigo} />
+                <Text style={[styles.badgeText, { color: COLORS.indigo, fontFamily }]}>
+                  {t('relatedDocs.linkedCount', { count: item.relatedDocs.length }, `${item.relatedDocs.length} Linked`)}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
         
@@ -199,4 +213,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default SearchResultCard;
+export default React.memo(SearchResultCard);

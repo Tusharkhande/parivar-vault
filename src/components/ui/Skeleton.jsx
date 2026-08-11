@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 24,
     paddingBottom: 40,
-    backgroundColor: '#111827',
+    backgroundColor: COLORS.gray900,
   },
   homeHeaderTop: {
     flexDirection: 'row',

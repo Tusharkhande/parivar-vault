@@ -457,5 +457,26 @@
       "title": "No Documents in this Category",
       "desc": "Try another category or add a new document."
     }
+  },
+  "notes": {
+    "title": "नोट्स",
+    "addNote": "नोट जोड़ें",
+    "editNote": "नोट संपादित करें",
+    "deleteNote": "नोट हटाएं",
+    "noNotes": "कोई नोट नहीं जोड़ा गया",
+    "hasNotes": "नोट्स मौजूद हैं",
+    "charCounter": "{{count}}/{{max}}",
+    "placeholder": "इस दस्तावेज़ के लिए निजी नोट्स या निर्देश जोड़ें...",
+    "deleteConfirm": "क्या आप वाकई इस नोट को हटाना चाहते हैं?",
+    "noteSaved": "नोट सहेजा गया",
+    "noteDeleted": "नोट हटा दिया गया"
+  },
+  "relatedDocs": {
+    "title": "संबंधित दस्तावेज़",
+    "linkDocuments": "दस्तावेज़ लिंक करें",
+    "linkedCount": "{{count}} लिंक किए गए",
+    "noRelatedDocs": "कोई संबंधित दस्तावेज़ नहीं",
+    "manageLinks": "लिंक प्रबंधित करें",
+    "searchPlaceholder": "दस्तावेज़ खोजें..."
   }
 }

@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../../hooks/useLanguageFont';
-import { COLORS, SHADOWS, RELATION_COLORS } from '../../constants/theme';
+import { COLORS, SHADOWS, RELATION_COLORS, RADIUS } from '../../constants/theme';
 import MemberAvatar from './MemberAvatar';
 
 const MemberListItem = ({ member, onPress, isSelected = false, trailingIcon = 'chevron-right' }) => {
@@ -59,22 +59,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     paddingHorizontal: 16,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF', // Pure white background
+    borderRadius: RADIUS.xl,
+    backgroundColor: COLORS.white,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: 'rgba(0, 0, 0, 0.07)', // 6-8% border opacity
+    borderColor: COLORS.borderLight,
     ...SHADOWS.sm,
-    shadowOpacity: 0.02,
     height: 62,
+    position: 'relative',
+    overflow: 'hidden',
   },
   containerSelected: {
     borderColor: COLORS.primary,
     borderWidth: 1.5,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: COLORS.primaryLighter,
   },
   containerPressed: {
-    backgroundColor: '#F0F7FF', // Subtle light navy tint on pressed
+    backgroundColor: COLORS.primaryLighter,
   },
   info: {
     flex: 1,
@@ -99,4 +100,8 @@ const styles = StyleSheet.create({
   },
 });
 
-export default React.memo(MemberListItem);
+export default React.memo(MemberListItem, (prev, next) => {
+  return prev.member === next.member &&
+         prev.isSelected === next.isSelected &&
+         prev.trailingIcon === next.trailingIcon;
+});

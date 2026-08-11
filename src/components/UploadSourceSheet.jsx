@@ -54,7 +54,7 @@ const UploadSourceSheet = ({ visible, onClose, onPickImage, onPickPdf, onScan })
           activeOpacity={0.7}
         >
           <View style={[styles.iconWrap, { backgroundColor: '#16A34A15' }]}>
-            <Icon name="scanner" size={24} color="#16A34A" />
+            <Icon name="scanner" size={24} color={COLORS.success} />
           </View>
           <Text style={[styles.actionText, { fontFamily }]}>{t('documents.sourceScan', 'Scan Document')}</Text>
           <Icon name="chevron-right" size={20} color={COLORS.border} />

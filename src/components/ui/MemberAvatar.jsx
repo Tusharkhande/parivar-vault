@@ -25,7 +25,7 @@ const MemberAvatar = ({ member, size = 80, style, color = COLORS.primary, fallba
   return (
     <View style={[{ width, height, borderRadius, backgroundColor: bgColor }, styles.container, style]}>
       {member?.avatarPath ? (
-        <Image source={{ uri: member.avatarPath }} style={styles.image} />
+        <Image source={{ uri: member.avatarPath, cache: 'force-cache' }} style={styles.image} resizeMode="cover" />
       ) : (
         <Text style={[styles.initials, { fontFamily, fontSize, color }]}>
           {getInitials(member?.name)}
@@ -50,4 +50,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default MemberAvatar;
+export default React.memo(MemberAvatar);

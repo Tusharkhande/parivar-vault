@@ -154,7 +154,12 @@ const SettingsScreen = ({ navigation }) => {
       logActivity('backupCreated');
     } catch (e) { 
       if (e.message !== 'User did not share') {
-        showError(t('backup.backupFailed')); 
+        if (__DEV__) console.error(e);
+        if (e.message?.toLowerCase().includes('space') || e.message?.toLowerCase().includes('storage') || e.message?.toLowerCase().includes('nospace')) {
+          showError(t('toast.error', 'Error'), t('backup.storageFull', 'Unable to create backup. Device storage may be full.'));
+        } else {
+          showError(t('toast.error', 'Error'), t('backup.backupFailed', 'Could not create backup. Please check storage permissions.'));
+        }
       }
     } finally {
       setIsProcessing(false);
@@ -195,8 +200,15 @@ const SettingsScreen = ({ navigation }) => {
       showSuccess(t('backup.restoreSuccess'));
     } catch (e) { 
       resumeLock();
-      if (e.message?.includes('password')) showError(t('backup.wrongPassword'));
-      else showError(t('backup.restoreFailed'));
+      if (isErrorWithCode(e) && e.code === errorCodes.OPERATION_CANCELED) {
+        // User cancelled picker, do nothing
+      } else if (e.message?.toLowerCase().includes('password') || e.message?.toLowerCase().includes('decrypt')) {
+        showError(t('toast.error', 'Error'), t('backup.wrongPassword', 'Incorrect backup password.'));
+      } else if (e.message?.toLowerCase().includes('corrupt') || e.message?.toLowerCase().includes('format') || e.message?.toLowerCase().includes('json')) {
+        showError(t('toast.error', 'Error'), t('backup.corruptFormat', 'Corrupted backup file. The file format is invalid.'));
+      } else {
+        showError(t('toast.error', 'Error'), t('backup.restoreFailed', 'Restore failed. Please check your backup file and try again.'));
+      }
     } finally {
       setIsProcessing(false);
     }

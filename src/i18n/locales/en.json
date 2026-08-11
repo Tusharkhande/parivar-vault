@@ -459,5 +459,26 @@
       "title": "No Documents in this Category",
       "desc": "Try another category or add a new document."
     }
+  },
+  "notes": {
+    "title": "Notes",
+    "addNote": "Add Note",
+    "editNote": "Edit Note",
+    "deleteNote": "Delete Note",
+    "noNotes": "No notes added",
+    "hasNotes": "Has Notes",
+    "charCounter": "{{count}}/{{max}}",
+    "placeholder": "Add private notes or instructions for this document...",
+    "deleteConfirm": "Are you sure you want to delete this note?",
+    "noteSaved": "Note saved",
+    "noteDeleted": "Note deleted"
+  },
+  "relatedDocs": {
+    "title": "Related Documents",
+    "linkDocuments": "Link Documents",
+    "linkedCount": "{{count}} Linked",
+    "noRelatedDocs": "No related documents",
+    "manageLinks": "Manage Links",
+    "searchPlaceholder": "Search documents..."
   }
 }

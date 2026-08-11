@@ -211,8 +211,9 @@ const MemberDetailScreen = ({ route, navigation }) => {
           keyExtractor={item => item.id}
           removeClippedSubviews={true}
           maxToRenderPerBatch={10}
-          windowSize={10}
+          windowSize={5}
           initialNumToRender={8}
+          updateCellsBatchingPeriod={50}
           renderItem={({ item }) => (
             <DocumentCard
               item={item}

@@ -24,16 +24,29 @@ export const COLORS = {
 
   // STATUS COLORS
   success: '#16A34A',
-  successSoft: '#F0FDF4',
+  successSoft: '#DCFCE7',
   successLight: '#F0FDF4',
+  successBorder: '#BBF7D0',
+  successDark: '#166534',
+  successText: '#15803D',
   warning: '#F97316',          
-  warningSoft: '#FFF7ED',
+  warningSoft: '#FEF3C7',
   warningLight: '#FFF7ED',
+  warningBorder: '#FDE68A',
+  warningDark: '#D97706',
+  warningText: '#B45309',
   error: '#DC2626',
-  errorSoft: '#FEF2F2',
+  errorSoft: '#FEE2E2',
   errorLight: '#FEF2F2',
+  errorBorder: '#FCA5A5',
+  errorDark: '#991B1B',
+  errorText: '#B91C1C',
   info: '#2554A0',
+  infoSoft: '#E0F2FE',
   infoLight: '#EEF2FF',
+  infoBorder: '#BAE6FD',
+  infoDark: '#0369A1',
+  infoText: '#0284C7',
 
   // NEUTRALS
   white: '#FFFFFF',
@@ -57,16 +70,21 @@ export const COLORS = {
   surfaceVariant: '#F1F5F9',   // Slate 100
   border: '#E2E8F0',           // Slate 200
   borderLight: '#F1F5F9',
+  borderMedium: '#CBD5E1',     // Slate 300
   textPrimary: '#0F172A',      // Slate 900
   textSecondary: '#64748B',    // Slate 500
   textMuted: '#94A3B8',        // Slate 400
   textLight: '#94A3B8',
   textWhite: '#FFFFFF',
+  disabled: '#9CA3AF',
+  disabledDark: '#6B7280',
+  overlay: '#000000',
 };
 
 export const GRADIENTS = {
   // New Gradients
   primary: ['#1A3A6B', '#2554A0'],   // Blue gradient (headers)
+  disabled: ['#94A3B8', '#64748B'],  // Slate disabled button gradient
   accent: ['#F97316', '#EA6C00'],     // Orange gradient (FAB, CTA)
   hero: ['#0F2547', '#1A3A6B', '#2554A0'], // Deep hero gradient
   header: ['#1A3A6B', '#2554A0'],

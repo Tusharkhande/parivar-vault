@@ -205,6 +205,11 @@ const VaultScreen = ({ navigation }) => {
       <FlatList
         data={filteredDocs}
         keyExtractor={item => item.id}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        windowSize={5}
+        removeClippedSubviews={true}
+        updateCellsBatchingPeriod={50}
         contentContainerStyle={[styles.list, { paddingBottom: 100 + insets.bottom }]}
         showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (

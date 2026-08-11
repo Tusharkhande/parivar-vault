@@ -7,19 +7,19 @@ import { useLanguageFont } from '../../hooks/useLanguageFont';
 const TYPE_CONFIG = {
   success: {
     icon: 'check-circle',
-    color: '#16A34A', // Green circular icon
+    color: COLORS.success, // Green circular icon
   },
   error: {
     icon: 'close-circle',
-    color: '#DC2626', // Red circular icon
+    color: COLORS.error, // Red circular icon
   },
   warning: {
     icon: 'alert-circle',
-    color: '#D97706', // Amber circular icon
+    color: COLORS.warningDark, // Amber circular icon
   },
   info: {
     icon: 'information',
-    color: '#2563EB', // Blue circular icon
+    color: COLORS.info, // Blue circular icon
   },
 };
 
@@ -47,14 +47,8 @@ const AppSnackbar = React.memo(({ type = 'info', text1, text2, actionText, onAct
       </View>
 
       {!!actionText && (
-        <TouchableOpacity
-          style={styles.actionButton}
-          onPress={onAction}
-          activeOpacity={0.7}
-        >
-          <Text style={[styles.actionText, { fontFamily }]}>
-            {actionText}
-          </Text>
+        <TouchableOpacity activeOpacity={0.7} onPress={onAction} style={styles.actionButton}>
+          <Text style={[styles.actionText, { fontFamily }]}>{actionText}</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -76,7 +70,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderWidth: 1,
     borderColor: 'rgba(0, 0, 0, 0.05)',
-    shadowColor: '#000',
+    shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 6,
@@ -94,11 +88,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 14,
     fontWeight: '500', // Medium font weight (500-600)
-    color: '#1E293B',
+    color: COLORS.textPrimary,
   },
   message: {
     fontSize: 13,
-    color: '#64748B',
+    color: COLORS.textSecondary,
     marginTop: 1,
   },
   actionButton: {

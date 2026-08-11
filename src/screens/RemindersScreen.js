@@ -36,13 +36,17 @@ const ReminderCard = React.memo(({ item, member, t, fontFamily, isSelectionMode,
   
   const statusColor = isExpired ? COLORS.error : daysLeft === 0 ? COLORS.warning : COLORS.primary;
 
+  const handleToggle = React.useCallback(() => onToggle(item.id), [onToggle, item.id]);
+  const handlePress = React.useCallback(() => navigation.navigate('DocumentViewer', { documentId: item.id }), [navigation, item.id]);
+  const handleLongPressCard = React.useCallback(() => onLongPress(item.id), [onLongPress, item.id]);
+
   return (
     <SelectableCard
       isSelectionMode={isSelectionMode}
       isSelected={isSelected}
-      onToggle={() => onToggle(item.id)}
-      onPress={() => navigation.navigate('DocumentViewer', { documentId: item.id })}
-      onLongPress={() => onLongPress(item.id)}
+      onToggle={handleToggle}
+      onPress={handlePress}
+      onLongPress={handleLongPressCard}
     >
       <View style={[styles.tileAvatarFallback, { backgroundColor: statusColor + '15' }]}>
         <Icon name={isExpired ? 'alert-circle' : 'clock-outline'} size={24} color={statusColor} />
@@ -62,6 +66,20 @@ const ReminderCard = React.memo(({ item, member, t, fontFamily, isSelectionMode,
               {isExpired ? t('reminders.expiredDaysAgo', { days: Math.abs(daysLeft) }) : daysLeft === 0 ? t('reminders.expiresToday') : t('reminders.expiresIn', { days: daysLeft })}
             </Text>
           </View>
+          {item.note && item.note.trim().length > 0 && (
+            <View style={[styles.badge, { backgroundColor: COLORS.primary + '15', flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+              <Icon name="shield-lock-outline" size={12} color={COLORS.primary} />
+              <Text style={[styles.badgeText, { color: COLORS.primary, fontFamily }]}>{t('notes.hasNotes', 'Has Notes')}</Text>
+            </View>
+          )}
+          {item.relatedDocs && item.relatedDocs.length > 0 && (
+            <View style={[styles.badge, { backgroundColor: COLORS.indigo + '15', flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+              <Icon name="link-variant" size={12} color={COLORS.indigo} />
+              <Text style={[styles.badgeText, { color: COLORS.indigo, fontFamily }]}>
+                {t('relatedDocs.linkedCount', { count: item.relatedDocs.length }, `${item.relatedDocs.length} Linked`)}
+              </Text>
+            </View>
+          )}
         </View>
       </View>
       
@@ -84,7 +102,9 @@ const ReminderCard = React.memo(({ item, member, t, fontFamily, isSelectionMode,
 }, (prev, next) => {
   return prev.isSelected === next.isSelected &&
          prev.isSelectionMode === next.isSelectionMode &&
-         prev.item === next.item;
+         prev.item === next.item &&
+         prev.member === next.member &&
+         prev.fontFamily === next.fontFamily;
 });
 
 const RemindersScreen = ({ navigation }) => {
@@ -266,8 +286,9 @@ const RemindersScreen = ({ navigation }) => {
         keyExtractor={item => item.id}
         removeClippedSubviews={true}
         maxToRenderPerBatch={10}
-        windowSize={10}
+        windowSize={5}
         initialNumToRender={8}
+        updateCellsBatchingPeriod={50}
         renderItem={({ item }) => (
           <ReminderCard 
             item={item}
@@ -317,7 +338,7 @@ const RemindersScreen = ({ navigation }) => {
                   activeOpacity={0.7}
                 >
                   <View style={[styles.attentionIconWrap, { backgroundColor: 'rgba(217, 119, 6, 0.1)' }]}>
-                    <Icon name="alert-circle-outline" size={20} color="#D97706" />
+                    <Icon name="alert-circle-outline" size={20} color={COLORS.warningDark} />
                   </View>
                   <View style={styles.attentionContent}>
                     <Text style={[styles.attentionName, { fontFamily }]} numberOfLines={1}>{member.name}</Text>
@@ -456,7 +477,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.white,
   },
   filterBadgeText: {
-    color: '#FFF',
+    color: COLORS.white,
     fontSize: 10,
     fontWeight: 'bold',
   },
@@ -615,7 +636,7 @@ const styles = StyleSheet.create({
   },
   attentionSub: {
     fontSize: 13,
-    color: '#D97706',
+    color: COLORS.warningDark,
     fontWeight: '500',
   },
   reviewBtn: {
@@ -625,7 +646,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   reviewBtnText: {
-    color: '#D97706',
+    color: COLORS.warningDark,
     fontSize: 13,
     fontWeight: '600',
   },

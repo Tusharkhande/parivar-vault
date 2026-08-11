@@ -120,8 +120,8 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: RADIUS.full,
     backgroundColor: COLORS.white,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderWidth: 1.5,
+    borderColor: COLORS.borderMedium,
   },
   chipActive: {
     backgroundColor: COLORS.primary,

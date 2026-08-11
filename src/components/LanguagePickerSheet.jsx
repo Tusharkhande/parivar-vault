@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.04,
   },
   languageItemActive: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: COLORS.primaryLighter,
     borderColor: COLORS.primary,
     borderWidth: 1.5,
   },

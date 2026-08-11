@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { 
   View, Text, StyleSheet, FlatList, TouchableOpacity, 
   Image, StatusBar, Keyboard 
@@ -12,7 +12,7 @@ import { useLanguageFont } from '../hooks/useLanguageFont';
 import ConfirmModal from '../components/ConfirmModal';
 import OverflowMenu from '../components/ui/OverflowMenu';
 import OverflowMenuItem from '../components/ui/OverflowMenuItem';
-import { showSuccess } from '../utils/toast';
+import { showSuccess, showError, showInfo } from '../utils/toast';
 import EmptyState from '../components/ui/EmptyState';
 import MemberAvatar from '../components/ui/MemberAvatar';
 import { MemberListSkeleton } from '../components/ui/Skeleton';
@@ -33,13 +33,24 @@ const MembersScreen = ({ navigation }) => {
 
   const confirmDelete = async () => {
     if (memberToDelete) {
-      await deleteMember(memberToDelete.id);
-      showSuccess(t('common.success', 'Success'), `${memberToDelete.name} deleted`);
-      setMemberToDelete(null);
+      if (members.length <= 1) {
+        showError(t('toast.error', 'Error'), t('member.cannotDeleteLast', 'Cannot delete the only family member.'));
+        setMemberToDelete(null);
+        return;
+      }
+      try {
+        await deleteMember(memberToDelete.id);
+        showInfo(`${memberToDelete.name} deleted`);
+        setMemberToDelete(null);
+      } catch (err) {
+        if (__DEV__) console.error(err);
+        showError(t('toast.error', 'Error'), t('member.deleteError', 'Could not delete member. Please try again.'));
+        setMemberToDelete(null);
+      }
     }
   };
 
-  const renderMember = ({ item }) => {
+  const renderMember = useCallback(({ item }) => {
     const relationColor = RELATION_COLORS[item.relation] || COLORS.primary;
     const memberDocs = documents.filter(d => d.memberId === item.id);
     
@@ -72,11 +83,10 @@ const MembersScreen = ({ navigation }) => {
         </View>
       </TouchableOpacity>
     );
-  };
+  }, [documents, navigation, t, fontFamily]);
 
   return (
-    <View style={styles.container}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.white }} /> 
+    <SafeAreaView edges={['top']} style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />
       
       {/* APP BAR */}
@@ -100,6 +110,11 @@ const MembersScreen = ({ navigation }) => {
         data={members}
         keyExtractor={item => item.id}
         renderItem={renderMember}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        windowSize={5}
+        removeClippedSubviews={true}
+        updateCellsBatchingPeriod={50}
         contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 100 }]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
@@ -125,7 +140,7 @@ const MembersScreen = ({ navigation }) => {
         onConfirm={confirmDelete}
         onCancel={() => setMemberToDelete(null)}
       />
-    </View>
+    </SafeAreaView>
   );
 };
 

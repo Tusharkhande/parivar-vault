@@ -17,6 +17,11 @@ const getMatchScore = (text, query) => {
   if (normText.startsWith(normQuery)) return 2;
   if (normText.includes(normQuery)) return 1;
   
+  const queryWords = normQuery.split(/\s+/).filter(Boolean);
+  if (queryWords.length > 1 && queryWords.every(word => normText.includes(word))) {
+    return 1;
+  }
+  
   return 0;
 };
 
@@ -106,6 +111,11 @@ export const performSearch = async (query, members, documents, filters, t) => {
         Object.values(doc.fields).forEach(val => {
           maxScore = Math.max(maxScore, getMatchScore(val, normQuery));
         });
+      }
+
+      // 5. Check Document Secure Notes
+      if (doc.note && typeof doc.note === 'string') {
+        maxScore = Math.max(maxScore, getMatchScore(doc.note, normQuery));
       }
 
       if (maxScore > 0 || (normQuery === '' && (filters.categories.length > 0 || filters.status !== 'all' || filters.members.length > 0))) {

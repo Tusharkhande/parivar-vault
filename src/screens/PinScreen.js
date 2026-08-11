@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
     width: 18, height: 18, borderRadius: 9,
     borderWidth: 2, marginHorizontal: 10,
   },
-  errorText: { color: '#FCA5A5', fontSize: 13, fontWeight: '600', marginBottom: 16 },
+  errorText: { color: COLORS.errorBorder, fontSize: 13, fontWeight: '600', marginBottom: 16 },
   bioBtn: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.15)',

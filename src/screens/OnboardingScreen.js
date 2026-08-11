@@ -44,21 +44,21 @@ const OnboardingScreen = () => {
       id: 0,
       title: t('onboarding.slide1Title'),
       subtitle: t('onboarding.slide1Subtitle'),
-      bg: '#EEF2FF',
+      bg: COLORS.primaryLighter,
       animation: require('../assets/animations/onboarding1.json'),
     },
     {
       id: 1,
       title: t('onboarding.slide2Title'),
       subtitle: t('onboarding.slide2Subtitle'),
-      bg: '#FFF7ED',
+      bg: COLORS.accentLight,
       animation: require('../assets/animations/onboarding2.json'),
     },
     {
       id: 2,
       title: t('onboarding.slide3Title'),
       subtitle: t('onboarding.slide3Subtitle'),
-      bg: '#F0FDF4',
+      bg: COLORS.successSoft,
       animation: require('../assets/animations/onboarding3.json'),
     },
   ];
@@ -208,7 +208,7 @@ const OnboardingScreen = () => {
                       const color = interpolateColor(
                         scrollX.value,
                         [(i - 1) * width, i * width, (i + 1) * width],
-                        ['#D1D5DB', COLORS.primary, '#D1D5DB']
+                        [COLORS.gray300, COLORS.primary, COLORS.gray300]
                       );
                       return { width: dotWidth, opacity, backgroundColor: color };
                     });
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   skipText: {
-    color: '#6B7280',
+    color: COLORS.textSecondary,
     fontSize: 16,
     fontWeight: '500',
   },
@@ -332,13 +332,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 26,
     fontWeight: 'bold',
-    color: '#1F2937',
+    color: COLORS.textPrimary,
     textAlign: 'center',
     marginBottom: 12,
   },
   subtitle: {
     fontSize: 15,
-    color: '#6B7280',
+    color: COLORS.textSecondary,
     textAlign: 'center',
     lineHeight: 22,
   },
@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   nextText: {
-    color: '#FFFFFF',
+    color: COLORS.white,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   getStartedText: {
-    color: '#FFFFFF',
+    color: COLORS.white,
     fontSize: 16,
     fontWeight: 'bold',
   },

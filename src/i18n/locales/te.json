@@ -457,5 +457,26 @@
       "title": "No Documents in this Category",
       "desc": "Try another category or add a new document."
     }
+  },
+  "notes": {
+    "title": "గమనికలు",
+    "addNote": "గమనిక జోడించండి",
+    "editNote": "గమనికను సవరించండి",
+    "deleteNote": "గమనికను తొలగించండి",
+    "noNotes": "గమనికలు జోడించబడలేదు",
+    "hasNotes": "గమనికలు ఉన్నాయి",
+    "charCounter": "{{count}}/{{max}}",
+    "placeholder": "ఈ పత్రం కోసం ప్రైవేట్ గమనికలు లేదా సూచనలను జోడించండి...",
+    "deleteConfirm": "మీరు ఖచ్చితంగా ఈ గమనికను తొలగించాలనుకుంటున్నారా?",
+    "noteSaved": "గమనిక సేవ్ చేయబడింది",
+    "noteDeleted": "గమనిక తొలగించబడింది"
+  },
+  "relatedDocs": {
+    "title": "సంబంధిత పత్రాలు",
+    "linkDocuments": "పత్రాలను లింక్ చేయండి",
+    "linkedCount": "{{count}} లింక్ చేయబడింది",
+    "noRelatedDocs": "సంబంధిత పత్రాలు లేవు",
+    "manageLinks": "లింక్‌లను నిర్వహించండి",
+    "searchPlaceholder": "పత్రాలను శోధించండి..."
   }
 }

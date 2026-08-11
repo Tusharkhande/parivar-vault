@@ -30,7 +30,7 @@ const HighlightText = ({ text, query, style, highlightStyle }) => {
 const styles = StyleSheet.create({
   highlight: {
     backgroundColor: COLORS.indigo,
-    color: '#FFFFFF',
+    color: COLORS.white,
   },
 });
 

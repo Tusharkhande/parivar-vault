@@ -72,6 +72,11 @@ const MemberFormScreen = ({ route, navigation }) => {
         setAvatarReplaced(true);
         setAvatarRemoved(false);
       }
+    } catch (err) {
+      if (!err.didCancel && !err.message?.toLowerCase().includes('cancel')) {
+        if (__DEV__) console.error(err);
+        showError(t('toast.error', 'Error'), t('member.galleryError', 'Cannot access gallery. Please check storage permissions.'));
+      }
     } finally {
       resumeLock();
     }
@@ -81,6 +86,13 @@ const MemberFormScreen = ({ route, navigation }) => {
     if (!name || !relation || !dob) {
       setShowValidation(true);
       showError(t('toast.error'), t('member.fillRequired', 'Please fill all required fields'));
+      return;
+    }
+    const isDuplicate = members.some(
+      m => m.name.trim().toLowerCase() === name.trim().toLowerCase() && m.id !== existingMember?.id
+    );
+    if (isDuplicate) {
+      showError(t('toast.error', 'Error'), t('member.duplicateError', 'A family member with this name already exists.'));
       return;
     }
     if (editMode) {

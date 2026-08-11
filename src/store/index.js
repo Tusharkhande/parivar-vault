@@ -3,6 +3,8 @@ import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import i18n from '../i18n';
 import RNFS from 'react-native-fs';
+import { deleteFile } from '../utils/fs';
+import { logActivity } from '../utils/dashboardUtils';
 
 export const storage = createMMKV();
 
@@ -98,14 +100,58 @@ export const AppProvider = ({ children }) => {
   };
 
   const saveMembers = (newMembers) => {
-    setMembers(newMembers);
-    storage.set('members', JSON.stringify(newMembers));
+    try {
+      setMembers(newMembers);
+      storage.set('members', JSON.stringify(newMembers));
+    } catch (err) {
+      if (__DEV__) console.error('Failed to save members:', err);
+    }
   };
 
   const saveDocuments = (newDocs) => {
-    setDocuments(newDocs);
-    storage.set('documents', JSON.stringify(newDocs));
-    storage.remove('storageBreakdownTime');
+    try {
+      // Auto-clean orphaned relatedDocs (enforce bidirectional links cleanup on deletion)
+      const validDocIds = new Set(newDocs.map(d => d.id));
+      const cleanedDocs = newDocs.map(doc => {
+        if (doc.relatedDocs && doc.relatedDocs.length > 0) {
+          const validRelations = doc.relatedDocs.filter(id => validDocIds.has(id));
+          if (validRelations.length !== doc.relatedDocs.length) {
+            return { ...doc, relatedDocs: validRelations };
+          }
+        }
+        return doc;
+      });
+
+      setDocuments(cleanedDocs);
+      storage.set('documents', JSON.stringify(cleanedDocs));
+      storage.remove('storageBreakdownTime');
+    } catch (err) {
+      if (__DEV__) console.error('Failed to save documents:', err);
+    }
+  };
+
+  const deleteMember = async (memberId) => {
+    try {
+      const member = members.find(m => m.id === memberId);
+      if (member && member.avatarPath) {
+        await deleteFile(member.avatarPath);
+      }
+      const memberDocs = documents.filter(d => d.memberId === memberId);
+      for (const doc of memberDocs) {
+        if (doc.filePath) {
+          await deleteFile(doc.filePath);
+        }
+      }
+      const newDocs = documents.filter(d => d.memberId !== memberId);
+      saveDocuments(newDocs);
+      const newMembers = members.filter(m => m.id !== memberId);
+      saveMembers(newMembers);
+      if (member) {
+        logActivity('memberDeleted', { member: member.name });
+      }
+    } catch (err) {
+      if (__DEV__) console.error('Failed to delete member:', err);
+    }
   };
 
   const savePin = (pin) => {
@@ -195,6 +241,7 @@ export const AppProvider = ({ children }) => {
       value={{
         members,
         saveMembers,
+        deleteMember,
         documents,
         saveDocuments,
         hasPin,

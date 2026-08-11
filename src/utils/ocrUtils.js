@@ -16,17 +16,17 @@ export async function runOCR(imagePath) {
         result = devanagariResult;
       }
     } catch (err) {
-      console.log('Devanagari OCR fallback to default', err);
+      if (__DEV__) console.log('Devanagari OCR fallback to default', err);
     }
 
     return {
       success: true,
-      text: result.text,
-      blocks: result.blocks
+      text: result?.text || '',
+      blocks: result?.blocks || []
     };
   } catch (error) {
-    console.error('OCR Error:', error);
-    return { success: false, text: '', blocks: [] };
+    if (__DEV__) console.error('OCR Error:', error);
+    return { success: false, text: '', blocks: [], error: error.message || 'OCR failed' };
   }
 }
 
