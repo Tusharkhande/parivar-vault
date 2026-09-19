@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Text, Dimensions, Image, StatusBar, RefreshControl, Pressable } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
@@ -11,6 +11,7 @@ import { useAppContext } from '../store';
 import { COLORS, RELATION_COLORS, GRADIENTS } from '../constants/theme';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { getQuickStats, getUrgentAlerts, getCategoryBreakdown, getRecentActivity, getRecentDocuments } from '../utils/dashboardUtils';
+import { computeVaultHealth } from '../utils/healthUtils';
 
 import ActivityRow from '../components/dashboard/ActivityRow';
 import MemberPickerSheet from '../components/MemberPickerSheet';
@@ -109,7 +110,7 @@ const AvatarChip = React.memo(({ item, documents, navigation, fontFamily }) => {
 
 const HomeScreen = ({ navigation }) => {
   const isFocused = useIsFocused();
-  const { members, documents } = useAppContext();
+  const { members, documents, backupHistory } = useAppContext();
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   const insets = useSafeAreaInsets();
@@ -122,6 +123,19 @@ const HomeScreen = ({ navigation }) => {
   const [activities, setActivities] = useState([]);
   const [recentDocs, setRecentDocs] = useState([]);
   const [pickerVisible, setPickerVisible] = useState(false);
+
+  const vaultHealthData = useMemo(() => {
+    return computeVaultHealth(members, documents, t);
+  }, [members, documents, t]);
+
+  const needsBackup = useMemo(() => {
+    if (members.length === 0 && documents.length === 0) return false;
+    if (!backupHistory || backupHistory.length === 0) return true;
+    
+    const lastBackup = backupHistory[0];
+    const daysSince = (Date.now() - lastBackup.date) / (1000 * 60 * 60 * 24);
+    return daysSince > 30;
+  }, [backupHistory, members.length, documents.length]);
 
   const loadData = async () => {
     try {
@@ -234,6 +248,32 @@ const HomeScreen = ({ navigation }) => {
             </View>
           </View>
 
+          {/* BACKUP REMINDER */}
+          {needsBackup && (
+            <View style={styles.section}>
+              <TouchableOpacity 
+                style={styles.backupReminderCard}
+                onPress={() => navigation.navigate('BackupCenter')}
+                activeOpacity={0.8}
+              >
+                <View style={styles.backupReminderIcon}>
+                  <Icon name="cloud-alert" size={24} color={COLORS.warning} />
+                </View>
+                <View style={styles.backupReminderContent}>
+                  <Text style={[styles.backupReminderTitle, { fontFamily }]}>
+                    {t('backupCenter.reminderTitle', 'Backup Recommended')}
+                  </Text>
+                  <Text style={[styles.backupReminderDesc, { fontFamily }]}>
+                    {backupHistory && backupHistory.length > 0
+                      ? t('backupCenter.reminderDescOld', "It's been over 30 days since your last backup.")
+                      : t('backupCenter.reminderDescNew', "You haven't backed up your vault yet.")}
+                  </Text>
+                </View>
+                <Icon name="chevron-right" size={20} color={COLORS.textMuted} />
+              </TouchableOpacity>
+            </View>
+          )}
+
           {/* 3. VAULT OVERVIEW */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
@@ -267,6 +307,45 @@ const HomeScreen = ({ navigation }) => {
               )}
             </ScrollView>
           </View>
+
+          {/* VAULT HEALTH */}
+          {vaultHealthData && (
+            <TouchableOpacity 
+              style={[styles.section, styles.healthCard]} 
+              activeOpacity={0.8}
+              onPress={() => navigation.navigate('VaultHealth')}
+            >
+              <View style={styles.healthCardContent}>
+                <View style={styles.healthInfo}>
+                  <Text style={[styles.healthTitle, { fontFamily }]}>{t('health.title', 'Vault Health')}</Text>
+                  <Text style={[styles.healthSubtitle, { fontFamily }]}>
+                    {t('health.completion', { percent: vaultHealthData.overallScore }, `${vaultHealthData.overallScore}% Complete`)}
+                  </Text>
+                  <View style={styles.healthMetrics}>
+                    {vaultHealthData.totalMissing > 0 && (
+                      <Text style={[styles.healthMetricText, { fontFamily, color: COLORS.error }]}>
+                        • {t('health.missingCount', { count: vaultHealthData.totalMissing }, `${vaultHealthData.totalMissing} Missing`)}
+                      </Text>
+                    )}
+                    {vaultHealthData.totalExpiring > 0 && (
+                      <Text style={[styles.healthMetricText, { fontFamily, color: COLORS.warning }]}>
+                        • {t('health.expiringCount', { count: vaultHealthData.totalExpiring }, `${vaultHealthData.totalExpiring} Expiring`)}
+                      </Text>
+                    )}
+                  </View>
+                </View>
+                <View style={[styles.healthScoreCircle, { 
+                  borderColor: vaultHealthData.overallScore >= 80 ? COLORS.success : vaultHealthData.overallScore >= 50 ? COLORS.warning : COLORS.error,
+                  backgroundColor: vaultHealthData.overallScore >= 80 ? COLORS.success + '15' : vaultHealthData.overallScore >= 50 ? COLORS.warning + '15' : COLORS.error + '15'
+                }]}>
+                  <Text style={[styles.healthScoreText, { 
+                    fontFamily,
+                    color: vaultHealthData.overallScore >= 80 ? COLORS.success : vaultHealthData.overallScore >= 50 ? COLORS.warning : COLORS.error 
+                  }]}>{vaultHealthData.overallScore}%</Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          )}
 
           {/* 5. RECENT DOCUMENTS (ABOVE ACTIVITY) */}
           <View style={styles.section}>
@@ -377,6 +456,24 @@ const styles = StyleSheet.create({
   avatarChipName: { fontSize: 15, fontWeight: '700', color: COLORS.textPrimary, letterSpacing: -0.2, marginBottom: 2 }, // Bold member names
   avatarChipCount: { fontSize: 12, color: COLORS.textSecondary, fontWeight: '400' },
   
+  // Vault Health Card
+  healthCard: { marginHorizontal: 24, backgroundColor: COLORS.white, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: 'rgba(0,0,0,0.04)' },
+  healthCardContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  healthInfo: { flex: 1, marginRight: 16 },
+  healthTitle: { fontSize: 18, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 4 },
+  healthSubtitle: { fontSize: 14, color: COLORS.textSecondary, marginBottom: 8 },
+  healthMetrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  healthMetricText: { fontSize: 12, fontWeight: '500' },
+  healthScoreCircle: { width: 64, height: 64, borderRadius: 32, borderWidth: 4, justifyContent: 'center', alignItems: 'center' },
+  healthScoreText: { fontSize: 18, fontWeight: 'bold' },
+
+  // Backup Reminder
+  backupReminderCard: { marginHorizontal: 24, backgroundColor: COLORS.warning + '10', borderRadius: 20, padding: 16, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: COLORS.warning + '30' },
+  backupReminderIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: COLORS.warning + '20', justifyContent: 'center', alignItems: 'center', marginRight: 16 },
+  backupReminderContent: { flex: 1, marginRight: 8 },
+  backupReminderTitle: { fontSize: 16, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 4 },
+  backupReminderDesc: { fontSize: 13, color: COLORS.textSecondary },
+
   // Recent Docs
   recentDocsContainer: { marginHorizontal: 24, backgroundColor: COLORS.white, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(0,0,0,0.04)', overflow: 'hidden' },
   recentDocRow: { flexDirection: 'row', alignItems: 'center', padding: 16 },

@@ -34,6 +34,11 @@ export const AppProvider = ({ children }) => {
   });
   const [hasOnboarded, setHasOnboarded] = useState(storage.getBoolean('hasOnboarded') || false);
 
+  const [backupHistory, setBackupHistory] = useState(() => {
+    const s = storage.getString('backup_history');
+    return s ? JSON.parse(s) : [];
+  });
+
   // Background timer ref
   const lastActiveRef = useRef(Date.now());
   const isUnlockedRef = useRef(isUnlocked);
@@ -128,6 +133,21 @@ export const AppProvider = ({ children }) => {
     } catch (err) {
       if (__DEV__) console.error('Failed to save documents:', err);
     }
+  };
+
+  const saveBackupHistory = (newHistory) => {
+    setBackupHistory(newHistory);
+    storage.set('backup_history', JSON.stringify(newHistory));
+  };
+
+  const updateBackupStatus = (backupId, verifyRes) => {
+    setBackupHistory(prevHistory => {
+      const newHistory = prevHistory.map(b => 
+        b.id === backupId ? { ...b, status: verifyRes.status, metadata: verifyRes.metadata } : b
+      );
+      storage.set('backup_history', JSON.stringify(newHistory));
+      return newHistory;
+    });
   };
 
   const deleteMember = async (memberId) => {
@@ -234,6 +254,7 @@ export const AppProvider = ({ children }) => {
     setEmergencyPin(null);
     setLockTimeout('immediate');
     setHasOnboarded(false);
+    setBackupHistory([]);
   };
 
   return (
@@ -264,6 +285,9 @@ export const AppProvider = ({ children }) => {
         hasOnboarded,
         completeOnboarding,
         resetApp,
+        backupHistory,
+        saveBackupHistory,
+        updateBackupStatus
       }}>
       {children}
     </AppContext.Provider>

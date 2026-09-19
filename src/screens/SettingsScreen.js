@@ -248,17 +248,11 @@ const SettingsScreen = ({ navigation }) => {
         
         <SectionCard title={t('settings.vault', 'VAULT')} fontFamily={fontFamily}>
           <SettingItem
-            icon="cloud-upload-outline"
-            title={t('settings.backup')}
+            icon="cloud-sync-outline"
+            title={t('backupCenter.title', 'Backup Center')}
+            subtitle={t('backupCenter.manageBackups', 'Manage and restore vault backups')}
             fontFamily={fontFamily}
-            onPress={() => { setIsRestoring(false); setBackupModal(true); }}
-          />
-          {renderDivider()}
-          <SettingItem
-            icon="cloud-download-outline"
-            title={t('settings.restore')}
-            fontFamily={fontFamily}
-            onPress={() => { setIsRestoring(true); setBackupModal(true); }}
+            onPress={() => navigation.navigate('BackupCenter')}
           />
           {renderDivider()}
           <SettingItem

@@ -26,6 +26,9 @@ import EmergencyScreen from '../screens/EmergencyScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import SearchScreen from '../screens/SearchScreen';
 import MembersScreen from '../screens/MembersScreen';
+import VaultHealthScreen from '../screens/VaultHealthScreen';
+import BackupCenterScreen from '../screens/BackupCenterScreen';
+import BackupDetailsScreen from '../screens/BackupDetailsScreen';
 import MemberPickerSheet from '../components/MemberPickerSheet';
 
 const Stack = createNativeStackNavigator();
@@ -175,6 +178,9 @@ const RootNavigator = () => {
           <Stack.Screen name="MemberForm" component={MemberFormScreen} options={{ title: t('member.addTitle', 'Add Member') }} />
           <Stack.Screen name="DocumentViewer" component={DocumentViewerScreen} options={{ title: t('common.view', 'View Document') }} />
           <Stack.Screen name="DocumentForm" component={DocumentFormScreen} options={{ title: t('documents.uploadFile', 'Upload Document') }} />
+          <Stack.Screen name="VaultHealth" component={VaultHealthScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="BackupCenter" component={BackupCenterScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="BackupDetails" component={BackupDetailsScreen} options={{ headerShown: false }} />
         </Stack.Navigator>
       )}
 
