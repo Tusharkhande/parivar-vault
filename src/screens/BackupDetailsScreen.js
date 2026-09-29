@@ -29,7 +29,7 @@ const BackupDetailsScreen = ({ route, navigation }) => {
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   const insets = useSafeAreaInsets();
-  const { backupHistory, saveBackupHistory, hasPin } = useAppContext();
+  const { backupHistory, saveBackupHistory, hasPin, suspendLock, resumeLock } = useAppContext();
 
   const [pinVisible, setPinVisible] = useState(false);
   const [progressVisible, setProgressVisible] = useState(false);
@@ -111,6 +111,7 @@ const BackupDetailsScreen = ({ route, navigation }) => {
   const handleShare = async () => {
     try {
       const fileName = backup.path.split('/').pop();
+      suspendLock();
       await Share.open({
         url: `file://${backup.path}`,
         type: 'application/octet-stream',
@@ -118,8 +119,9 @@ const BackupDetailsScreen = ({ route, navigation }) => {
         message: t('backup.shareMessage', 'Here is my Parivar Vault backup file.'),
         filename: fileName
       });
+      resumeLock();
     } catch (err) {
-      // User dismissed share
+      resumeLock();
     }
   };
 

@@ -183,8 +183,7 @@ const PinScreen = ({ isOverlay = false }) => {
     <LinearGradient colors={GRADIENTS.pin} style={[styles.container, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       <View style={styles.header}>
-        <Image source={require('../assets/images/logo_icon.png')} style={{ width: 64, height: 64, marginBottom: 16 }} resizeMode="contain" />
-        <Text style={[styles.appName, { fontFamily }]}>ParivarVault</Text>
+        <Image source={require('../assets/images/logo.png')} style={styles.mainLogo} resizeMode="contain" />
         <Text style={[styles.subtitle, { fontFamily }]}>
           {hasPin
             ? (isOverlay ? t('auth.welcomeBack') : t('auth.enterPin'))
@@ -257,10 +256,10 @@ const PinScreen = ({ isOverlay = false }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  header: { alignItems: 'center', marginBottom: 40 },
-  appName: { fontSize: 28, fontWeight: '700', color: COLORS.white, marginTop: 12 },
-  subtitle: { fontSize: 14, color: 'rgba(255,255,255,0.7)', marginTop: 6 },
-  dotsRow: { flexDirection: 'row', marginBottom: 20 },
+  header: { alignItems: 'center', marginBottom: 32, marginTop: -40 },
+  mainLogo: { width: 340, height: 120, marginBottom: 8 },
+  subtitle: { fontSize: 16, color: 'rgba(255,255,255,0.9)', marginTop: 4, fontWeight: '500' },
+  dotsRow: { flexDirection: 'row', marginBottom: 32 },
   dot: {
     width: 18, height: 18, borderRadius: 9,
     borderWidth: 2, marginHorizontal: 10,
@@ -273,17 +272,17 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   bioBtnText: { color: COLORS.white, fontSize: 14, fontWeight: '500', marginLeft: 8 },
-  keypad: { width: 260, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  keypad: { width: 280, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   key: {
-    width: 72, height: 72, borderRadius: 36,
+    width: 76, height: 76, borderRadius: 38,
     backgroundColor: 'rgba(255,255,255,0.12)',
-    justifyContent: 'center', alignItems: 'center', marginBottom: 14,
+    justifyContent: 'center', alignItems: 'center', marginBottom: 16,
   },
-  keyText: { fontSize: 26, fontWeight: '500', color: COLORS.white },
-  keyEmpty: { width: 72, height: 72 },
+  keyText: { fontSize: 28, fontWeight: '400', color: COLORS.white },
+  keyEmpty: { width: 76, height: 76 },
   keyDelete: {
-    width: 72, height: 72, borderRadius: 36,
-    justifyContent: 'center', alignItems: 'center', marginBottom: 14,
+    width: 76, height: 76, borderRadius: 38,
+    justifyContent: 'center', alignItems: 'center', marginBottom: 16,
   },
 });
 

@@ -47,23 +47,11 @@ const MemberFormScreen = ({ route, navigation }) => {
     navigation.setOptions({ headerShown: false });
   }, [navigation]);
 
-  const handlePickImage = async () => {
-    if (avatarUri) {
-      setActionSheetVisible(true);
-    } else {
-      launchGallery();
-    }
-  };
-
-  const removePhoto = () => {
-    setActionSheetVisible(false);
-    setAvatarUri(null);
-    setAvatarRemoved(true);
-    setAvatarReplaced(false);
+  const handlePickImage = () => {
+    launchGallery();
   };
 
   const launchGallery = async () => {
-    setActionSheetVisible(false);
     try {
       suspendLock();
       const result = await launchImageLibrary({ mediaType: 'photo', quality: 0.8 });
@@ -289,21 +277,6 @@ const MemberFormScreen = ({ route, navigation }) => {
         onCancel={() => setUpdateModalVisible(false)}
       />
 
-      {/* Custom Action Sheet for Avatar */}
-      <ConfirmModal
-        visible={actionSheetVisible}
-        title={t('member.changePhoto', 'Change Photo')}
-        message="Choose an action for your profile photo"
-        confirmText="Choose from Gallery"
-        cancelText={t('common.cancel', 'Cancel')}
-        onConfirm={launchGallery}
-        onCancel={() => setActionSheetVisible(false)}
-      />
-      {actionSheetVisible && avatarUri && (
-        <TouchableOpacity style={styles.actionSheetRemoveBtn} onPress={removePhoto}>
-          <Text style={[styles.actionSheetRemoveText, { fontFamily }]}>{t('common.delete', 'Delete')}</Text>
-        </TouchableOpacity>
-      )}
     </View>
   );
 };
@@ -422,21 +395,6 @@ const styles = StyleSheet.create({
   buttonContainer: {
     paddingHorizontal: 24,
     marginTop: 16,
-  },
-  actionSheetRemoveBtn: { 
-    position: 'absolute', 
-    bottom: 180, 
-    alignSelf: 'center', 
-    backgroundColor: COLORS.white, 
-    paddingHorizontal: 20, 
-    paddingVertical: 12, 
-    borderRadius: RADIUS.md, 
-    zIndex: 1000 
-  },
-  actionSheetRemoveText: { 
-    color: COLORS.error, 
-    fontWeight: '600', 
-    fontSize: 15 
   },
 });
 

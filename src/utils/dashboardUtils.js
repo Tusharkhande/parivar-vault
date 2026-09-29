@@ -1,5 +1,4 @@
 import { storage } from '../store';
-import { calculateTotalStorage } from './storageUtils';
 
 export const calculateHealthScore = (members, documents) => {
   if (!documents || documents.length === 0) {
@@ -55,23 +54,16 @@ export const calculateHealthScore = (members, documents) => {
 export const getQuickStats = async (members, documents) => {
   const { valid, expiring, expired } = calculateHealthScore(members, documents);
   
-  let storageStr = '0 B';
-  try {
-    const s = await calculateTotalStorage();
-    storageStr = s.formatted;
-  } catch (e) {}
-
   return {
     totalDocs: documents.length,
     totalMembers: members.length,
     valid,
     expiring,
-    expired,
-    storageStr
+    expired
   };
 };
 
-export const getUrgentAlerts = (documents, members) => {
+export const getUrgentAlerts = (documents, members, backupHistory) => {
   const alerts = [];
   const now = Date.now();
   const DAY_MS = 24 * 60 * 60 * 1000;
@@ -119,6 +111,26 @@ export const getUrgentAlerts = (documents, members) => {
       });
     }
   });
+
+  // Backup check
+  if (members.length > 0 || documents.length > 0) {
+    let needsBackup = false;
+    if (!backupHistory || backupHistory.length === 0) {
+      needsBackup = true;
+    } else {
+      const lastBackup = backupHistory[0];
+      const daysSince = (Date.now() - lastBackup.date) / (1000 * 60 * 60 * 24);
+      if (daysSince > 30) needsBackup = true;
+    }
+    
+    if (needsBackup) {
+      alerts.push({
+        id: 'alert_backup_needed',
+        type: 'backup',
+        title: 'Backup Recommended'
+      });
+    }
+  }
 
   return alerts;
 };

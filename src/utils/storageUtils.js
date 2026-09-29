@@ -12,32 +12,17 @@ export const formatBytes = (bytes) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
 };
 
-export const calculateTotalStorage = async () => {
-  try {
-    const exists = await RNFS.exists(DOCUMENTS_DIR);
-    if (!exists) return { bytes: 0, formatted: '0 B' };
 
-    const files = await RNFS.readDir(DOCUMENTS_DIR);
-    let totalBytes = 0;
-    for (const file of files) {
-      if (file.isFile()) {
-        totalBytes += file.size;
-      }
-    }
-    return { bytes: totalBytes, formatted: formatBytes(totalBytes) };
-  } catch (err) {
-    if (__DEV__) console.error('Error calculating total storage:', err);
-    return { bytes: 0, formatted: '0 B' };
-  }
-};
 
-export const getStorageBreakdown = async (members, documents) => {
+export const getStorageBreakdown = async (members, documents, forceRefresh = false) => {
   try {
     // Check cache
-    const cacheTime = storage.getNumber('storageBreakdownTime');
-    if (cacheTime && Date.now() - cacheTime < 5 * 60 * 1000) {
-      const cachedData = storage.getString('storageBreakdown');
-      if (cachedData) return JSON.parse(cachedData);
+    if (!forceRefresh) {
+      const cacheTime = storage.getNumber('storageBreakdownTime');
+      if (cacheTime && Date.now() - cacheTime < 5 * 60 * 1000) {
+        const cachedData = storage.getString('storageBreakdown');
+        if (cachedData) return JSON.parse(cachedData);
+      }
     }
 
     let totalBytes = 0;

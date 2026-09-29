@@ -56,7 +56,7 @@
     "slide2Subtitle": "Get timely reminders for passport expiry, insurance renewal, RC and more",
     "slide3Title": "Ready for Emergencies",
     "slide3Subtitle": "Access critical documents instantly even in urgent situations",
-    "getStarted": "Get Started 🔐",
+    "getStarted": "Get Started",
     "restoreBackup": "Already have a backup? Restore",
     "biometricPrompt": "Would you like to use your fingerprint/face to unlock the app?"
   },
@@ -96,7 +96,6 @@
     "added": "{{name}} added to your family",
     "updated": "{{name}}'s profile updated",
     "deleted": "{{name}} has been removed",
-    "changePhoto": "Change Photo",
     "tapToAddPhoto": "Tap to add photo",
     "updateConfirm": "Save changes to this member?",
     "fillRequired": "Please fill all required fields",
@@ -105,7 +104,8 @@
     "addMember": "Add Member",
     "editMember": "Edit Member",
     "deleteMember": "Delete Member",
-    "deleteWarningSubtitle": "Remove this member and all associated documents."
+    "deleteWarningSubtitle": "Remove this member and all associated documents.",
+    "addAction": "Add Member"
   },
   "documents": {
     "title": "Documents",
@@ -430,7 +430,9 @@
     "whoFor": "Who is this document for?",
     "noMembers": "No family members yet",
     "addFirst": "Add a family member before uploading documents.",
-    "addBtn": "Add Member"
+    "addBtn": "Add Member",
+    "noMembersTitle": "Add a family member first",
+    "noMembersMessage": "Documents need to be linked to a family member. Add your first family member before uploading a document."
   },
   "dashboard.statusWarningTitle": "{{count}} actions pending",
   "dashboard.statusWarningSub": "Tap to review reminders",
@@ -452,8 +454,8 @@
       "desc": "Try another keyword or adjust your filters."
     },
     "reminders": {
-      "title": "No Reminders",
-      "desc": "You're all caught up. No upcoming reminders."
+      "title": "You're all caught up",
+      "desc": "No actions need your attention right now."
     },
     "category": {
       "title": "No Documents in this Category",
@@ -510,7 +512,14 @@
     "applicableDesc": "Documents recommended for this relationship and currently tracked for Vault Health.",
     "optionalDocs": "Optional Documents",
     "optionalDesc": "Enable these if they are relevant for this family member.",
-    "noApplicable": "No documents currently tracked."
+    "noApplicable": "No documents currently tracked.",
+    "getStarted": "Get started",
+    "getStartedDesc": "Add family members and documents to build your vault.",
+    "vaultComplete": "Vault complete",
+    "allRequiredAdded": "All required documents are added.",
+    "a11yGetStarted": "Vault Health. Get started. Add family members and documents to build your vault. Double tap to add a member.",
+    "a11yStatus": "Vault Health. {{score}} percent complete. {{missingCount}} documents missing. Double tap to review.",
+    "a11yComplete": "Vault Health. Vault complete. All required documents are added."
   },
   "backupCenter": {
     "title": "Backup Center",
@@ -548,6 +557,7 @@
     "backupDeleted": "Backup deleted",
     "reminderTitle": "Backup Recommended",
     "reminderDescOld": "It's been over 30 days since your last backup.",
-    "reminderDescNew": "You haven't backed up your vault yet."
+    "reminderDescNew": "You haven't backed up your vault yet.",
+    "backUpAction": "Back Up"
   }
 }

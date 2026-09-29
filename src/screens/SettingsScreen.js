@@ -5,8 +5,9 @@ import { useAppContext, storage } from '../store';
 import { deleteFile } from '../utils/fs';
 import { useTranslation } from 'react-i18next';
 import { createBackup, restoreBackup } from '../utils/backup';
+import RNFS from 'react-native-fs';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import { getStorageBreakdown, findLargeAndDuplicateFiles } from '../utils/storageUtils';
+import { findLargeAndDuplicateFiles } from '../utils/storageUtils';
 import { pick } from '@react-native-documents/picker';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, SHADOWS, RADIUS } from '../constants/theme';
@@ -53,6 +54,8 @@ const SettingsScreen = ({ navigation }) => {
     language, setLanguageValue,
     resetApp,
     suspendLock, resumeLock,
+    updateBackupStatus,
+    storageStats,
   } = useAppContext();
   
   const { t, i18n } = useTranslation();
@@ -74,21 +77,13 @@ const SettingsScreen = ({ navigation }) => {
   const [generatedBackupFileName, setGeneratedBackupFileName] = useState('');
   const [languageSheetVisible, setLanguageSheetVisible] = useState(false);
 
-  const [storageStats, setStorageStats] = useState(null);
+
+
   const [manageStorageModal, setManageStorageModal] = useState(false);
   const [shareHistoryModal, setShareHistoryModal] = useState(false);
   const [largeFiles, setLargeFiles] = useState([]);
   const [missingFiles, setMissingFiles] = useState([]);
   const [duplicates, setDuplicates] = useState([]);
-
-  useEffect(() => {
-    loadStorageStats();
-  }, [documents, members]);
-
-  const loadStorageStats = async () => {
-    const stats = await getStorageBreakdown(members, documents);
-    setStorageStats(stats);
-  };
 
   const handleManageStorage = async () => {
     const { largeFiles: lf, missingFiles: mf, duplicates: df } = await findLargeAndDuplicateFiles(documents);
@@ -184,8 +179,13 @@ const SettingsScreen = ({ navigation }) => {
       await new Promise(resolve => setTimeout(resolve, 100));
       
       const file = res[0];
-      const filePath = file.fileCopyUri ? file.fileCopyUri.replace('file://', '') : file.uri;
-      const restoredData = await restoreBackup(filePath, backupPwd, (progress, message) => {
+      const tempRestorePath = `${RNFS.CachesDirectoryPath}/temp_restore.pvb`;
+      if (await RNFS.exists(tempRestorePath)) {
+        await RNFS.unlink(tempRestorePath);
+      }
+      await RNFS.copyFile(file.uri, tempRestorePath);
+      
+      const restoredData = await restoreBackup(tempRestorePath, backupPwd, (progress, message) => {
         setLoadingProgress(progress);
         setLoadingMessage(t(`backup.progress.${message}`, message));
       });
@@ -224,11 +224,14 @@ const SettingsScreen = ({ navigation }) => {
 
   const handleShareApp = async () => {
     try {
+      suspendLock();
       await Share.open({
         title: 'Share Parivar Vault',
         message: 'Store and manage your family\'s important documents securely with Parivar Vault!',
       });
+      resumeLock();
     } catch (error) {
+      resumeLock();
       console.log(error);
     }
   };
@@ -487,8 +490,10 @@ const SettingsScreen = ({ navigation }) => {
         cancelText={t('common.close', 'Close')}
         onConfirm={() => {
           setShareBackupModalVisible(false);
+          suspendLock();
           Share.open({ url: 'file://' + generatedBackupPath, title: 'Export Parivar Vault Backup' })
-            .catch(() => {});
+            .then(() => resumeLock())
+            .catch(() => resumeLock());
         }}
         onCancel={() => setShareBackupModalVisible(false)}
       />

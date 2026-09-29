@@ -96,9 +96,6 @@ const MembersScreen = ({ navigation }) => {
           <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('HomeTab', { screen: 'Search' })}>
             <Icon name="magnify" size={26} color={COLORS.textPrimary} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('MemberForm')}>
-            <Icon name="account-plus-outline" size={26} color={COLORS.textPrimary} />
-          </TouchableOpacity>
         </View>
       </View>
 
@@ -115,18 +112,34 @@ const MembersScreen = ({ navigation }) => {
         windowSize={5}
         removeClippedSubviews={true}
         updateCellsBatchingPeriod={50}
-        contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 100 }]}
+        contentContainerStyle={[styles.listContent, { paddingBottom: (insets.bottom || 0) + 160 }]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
           <EmptyState
             icon="account-group-outline"
             title={t('emptyState.members.title', 'No Family Members')}
             subtitle={t('emptyState.members.desc', 'Add your family members before organizing documents.')}
-            actionText={t('member.addTitle', 'Add Member')}
+            actionText={t('member.addAction', 'Add Member')}
             onAction={() => navigation.navigate('MemberForm')}
           />
         }
       />
+      )}
+
+      {/* Floating Add Member Button */}
+      {members && members.length > 0 && !loading && (
+        <View style={[styles.floatingActionBtnContainer, { bottom: (insets.bottom || 0) + 100 }]}>
+          <TouchableOpacity 
+            style={styles.floatingActionBtn}
+            activeOpacity={0.8}
+            onPress={() => navigation.navigate('MemberForm')}
+          >
+            <Icon name="account-plus" size={20} color={COLORS.white} />
+            <Text style={[styles.floatingActionBtnText, { fontFamily }]}>
+              {t('member.addAction', 'Add Member')}
+            </Text>
+          </TouchableOpacity>
+        </View>
       )}
 
       {/* Delete Confirmation Modal */}
@@ -216,6 +229,32 @@ const styles = StyleSheet.create({
   },
   menuBtn: {
     padding: 8,
+  },
+  floatingActionBtnContainer: {
+    position: 'absolute',
+    alignSelf: 'center',
+    zIndex: 999,
+    elevation: 10,
+  },
+  floatingActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.primary,
+    width: 200,
+    height: 50,
+    borderRadius: 999,
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+  },
+  floatingActionBtnText: {
+    color: COLORS.white,
+    fontSize: 15,
+    fontWeight: '600',
+    marginLeft: 8,
   },
 });
 

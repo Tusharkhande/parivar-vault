@@ -5,6 +5,7 @@ import i18n from '../i18n';
 import RNFS from 'react-native-fs';
 import { deleteFile } from '../utils/fs';
 import { logActivity } from '../utils/dashboardUtils';
+import { getStorageBreakdown } from '../utils/storageUtils';
 
 export const storage = createMMKV();
 
@@ -38,6 +39,21 @@ export const AppProvider = ({ children }) => {
     const s = storage.getString('backup_history');
     return s ? JSON.parse(s) : [];
   });
+
+  const [storageStats, setStorageStats] = useState(null);
+
+  // Update storage stats whenever members or documents change
+  useEffect(() => {
+    let isMounted = true;
+    const updateStorage = async () => {
+      const stats = await getStorageBreakdown(members, documents, true);
+      if (isMounted) {
+        setStorageStats(stats);
+      }
+    };
+    updateStorage();
+    return () => { isMounted = false; };
+  }, [members, documents]);
 
   // Background timer ref
   const lastActiveRef = useRef(Date.now());
@@ -213,7 +229,7 @@ export const AppProvider = ({ children }) => {
     // to fire before we remove the suspension flag.
     setTimeout(() => {
       isLockSuspendedRef.current = false;
-    }, 500);
+    }, 1500);
   };
 
 
@@ -287,7 +303,8 @@ export const AppProvider = ({ children }) => {
         resetApp,
         backupHistory,
         saveBackupHistory,
-        updateBackupStatus
+        updateBackupStatus,
+        storageStats
       }}>
       {children}
     </AppContext.Provider>

@@ -109,14 +109,13 @@ const ReminderCard = React.memo(({ item, member, t, fontFamily, isSelectionMode,
 
 const RemindersScreen = ({ navigation }) => {
   const isFocused = useIsFocused();
-  const { documents, members } = useAppContext();
+  const { documents, members, backupHistory, saveDocuments, suspendLock, resumeLock } = useAppContext();
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   
   const { isSelectionMode, exitSelectionMode, enterSelectionMode } = useSelectionModeContext();
   const { isSelected, toggleSelection, selectedCount } = useSelectionStateContext();
   const { progress, hideProgress, handleDelete, handleShareIndividually, handleShareZip, handleDownload } = useBulkActions();
-  const { saveDocuments, suspendLock, resumeLock } = useAppContext();
 
   const [shareSheetVisible, setShareSheetVisible] = useState(false);
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
@@ -224,6 +223,15 @@ const RemindersScreen = ({ navigation }) => {
     });
   }, [members, documents]);
 
+  const needsBackup = useMemo(() => {
+    if (members.length === 0 && documents.length === 0) return false;
+    if (!backupHistory || backupHistory.length === 0) return true;
+    
+    const lastBackup = backupHistory[0];
+    const daysSince = (Date.now() - lastBackup.date) / (1000 * 60 * 60 * 24);
+    return daysSince > 30;
+  }, [backupHistory, members.length, documents.length]);
+
   const setQuickStatus = (status) => {
     setFilters(prev => ({ ...prev, status }));
   };
@@ -308,13 +316,13 @@ const RemindersScreen = ({ navigation }) => {
         )}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
-          filteredDocs.length === 0 && nodocsMembers.length === 0 ? (
+          filteredDocs.length === 0 && nodocsMembers.length === 0 && !needsBackup ? (
             <EmptyState
               icon="bell-check-outline"
-              title={t('emptyState.reminders.title', 'No Reminders')}
-              subtitle={t('emptyState.reminders.desc', 'You\'re all caught up. No upcoming reminders.')}
+              title={t('emptyState.reminders.title', "You're all caught up")}
+              subtitle={t('emptyState.reminders.desc', "No actions need your attention right now.")}
             />
-          ) : filteredDocs.length === 0 ? (
+          ) : filteredDocs.length === 0 && (filters.status !== 'all' || filters.members.length > 0) ? (
             <EmptyState
               icon="filter-variant-remove"
               title={t('emptyState.noResults.title', 'No Results Found')}
@@ -323,7 +331,7 @@ const RemindersScreen = ({ navigation }) => {
           ) : null
         }
         ListFooterComponent={
-          nodocsMembers.length > 0 && filters.status === 'all' && filters.members.length === 0 ? (
+          (nodocsMembers.length > 0 || needsBackup) && filters.status === 'all' && filters.members.length === 0 ? (
             <View style={styles.nodocsSection}>
               {filteredDocs.length > 0 && <View style={styles.divider} />}
               <View style={styles.sectionHeader}>
@@ -349,6 +357,29 @@ const RemindersScreen = ({ navigation }) => {
                   </View>
                 </TouchableOpacity>
               ))}
+
+              {needsBackup && (
+                <TouchableOpacity
+                  style={[styles.attentionCard, { backgroundColor: 'rgba(217, 119, 6, 0.04)', borderColor: 'rgba(217, 119, 6, 0.15)' }]}
+                  onPress={() => navigation.navigate('BackupCenter')}
+                  activeOpacity={0.7}
+                >
+                  <View style={[styles.attentionIconWrap, { backgroundColor: 'rgba(217, 119, 6, 0.1)' }]}>
+                    <Icon name="cloud-alert" size={20} color={COLORS.warningDark} />
+                  </View>
+                  <View style={styles.attentionContent}>
+                    <Text style={[styles.attentionName, { fontFamily }]} numberOfLines={1}>{t('backupCenter.reminderTitle', 'Backup Recommended')}</Text>
+                    <Text style={[styles.attentionSub, { fontFamily }]}>
+                      {backupHistory && backupHistory.length > 0
+                        ? t('backupCenter.reminderDescOld', "It's been over 30 days since your last backup.")
+                        : t('backupCenter.reminderDescNew', "Your vault hasn't been backed up yet.")}
+                    </Text>
+                  </View>
+                  <View style={styles.reviewBtn}>
+                    <Text style={[styles.reviewBtnText, { fontFamily }]}>{t('backupCenter.backUpAction', 'Back Up')}</Text>
+                  </View>
+                </TouchableOpacity>
+              )}
             </View>
           ) : null
         }

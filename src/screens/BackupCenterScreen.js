@@ -49,7 +49,7 @@ const BackupCenterScreen = ({ navigation }) => {
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   const insets = useSafeAreaInsets();
-  const { backupHistory, saveBackupHistory, updateBackupStatus, documents, members, saveDocuments, saveMembers, hasPin } = useAppContext();
+  const { backupHistory, saveBackupHistory, updateBackupStatus, documents, members, saveDocuments, saveMembers, hasPin, suspendLock, resumeLock } = useAppContext();
 
   const [pinVisible, setPinVisible] = useState(false);
   const [pinAction, setPinAction] = useState(null);
@@ -131,6 +131,7 @@ const BackupCenterScreen = ({ navigation }) => {
       runBackgroundVerification(path, password, newBackupId);
 
       try {
+        suspendLock();
         await Share.open({
           url: `file://${path}`,
           type: 'application/octet-stream',
@@ -138,8 +139,9 @@ const BackupCenterScreen = ({ navigation }) => {
           message: t('backup.shareMessage', 'Here is my Parivar Vault backup file.'),
           filename: fileName
         });
+        resumeLock();
       } catch (err) {
-        // User dismissed share
+        resumeLock();
       }
       
     } catch (err) {
@@ -165,59 +167,120 @@ const BackupCenterScreen = ({ navigation }) => {
     }
   };
 
-  const handleRestoreBackup = async () => {
+  const handleRestoreBackup = () => {
+    setPinAction('restore');
+    setPinVisible(true);
+  };
+
+  const handleVerify = () => {
+    setPinAction('verify');
+    setPinVisible(true);
+  };
+
+  const executeRestore = async (password) => {
+    setPinVisible(false);
+
     try {
+      suspendLock();
       const res = await pick({
         mode: 'import',
         allowMultiSelection: false,
         copyTo: 'cachesDirectory',
       });
+      resumeLock();
+
       if (res && res.length > 0) {
         const file = res[0];
-        const filePath = file.fileCopyUri ? file.fileCopyUri.replace('file://', '') : file.uri;
-        setRestoreFilePath(filePath);
-        setPinAction('restore');
-        setPinVisible(true);
+        const tempPath = `${RNFS.CachesDirectoryPath}/temp_restore.pvb`;
+        if (await RNFS.exists(tempPath)) await RNFS.unlink(tempPath);
+        await RNFS.copyFile(file.uri, tempPath);
+
+        setProgressVisible(true);
+        setProgressValue(0);
+        setProgressLabel(t('backupCenter.restoring', 'Restoring...'));
+
+        const restoredData = await restoreBackup(tempPath, password, (val, lbl) => {
+          setProgressValue(val);
+          setProgressLabel(lbl);
+        });
+        
+        if (restoredData) {
+          saveMembers(restoredData.members);
+          saveDocuments(restoredData.documents);
+        }
+        
+        setProgressVisible(false);
+        showSuccess(t('backupCenter.restoreSuccess', 'Backup restored successfully'));
+        
+        setVerificationResults({
+          status: 'Healthy',
+          issues: { missingFiles: 0, corruptedRecords: 0, invalidRelationships: 0 },
+          metadata: restoredData.metadata
+        });
+        setSheetMode('restore_success');
+        setVerificationVisible(true);
       }
     } catch (err) {
+      resumeLock();
+      setProgressVisible(false);
       if (err.code !== 'OPERATION_CANCELED') {
-        showError(t('common.error', 'Failed to pick file'));
+        if (err.code === 'OPERATION_CANCELED') return;
+        if (err.message?.toLowerCase().includes('password') || err.message?.toLowerCase().includes('decrypt')) {
+          showError(t('toast.error', 'Error'), t('backup.wrongPassword', 'Incorrect backup password.'));
+        } else if (err.message?.toLowerCase().includes('corrupt') || err.message?.toLowerCase().includes('format') || err.message?.toLowerCase().includes('json')) {
+          showError(t('toast.error', 'Error'), t('backup.corruptFormat', 'Corrupted backup file. The file format is invalid.'));
+        } else {
+          showError(t('common.error', 'An error occurred during restore'));
+          console.error(err);
+        }
       }
     }
   };
 
-  const executeRestore = async (password) => {
+  const executeVerify = async (password) => {
     setPinVisible(false);
-    setProgressVisible(true);
-    setProgressValue(0);
-    setProgressLabel(t('backupCenter.restoring', 'Restoring...'));
 
     try {
-      const restoredData = await restoreBackup(restoreFilePath, password, (val, lbl) => {
-        setProgressValue(val);
-        setProgressLabel(lbl);
+      suspendLock();
+      const res = await pick({
+        mode: 'import',
+        allowMultiSelection: false,
+        copyTo: 'cachesDirectory',
       });
-      
-      if (restoredData) {
-        saveMembers(restoredData.members);
-        saveDocuments(restoredData.documents);
+      resumeLock();
+
+      if (res && res.length > 0) {
+        const file = res[0];
+        const tempPath = `${RNFS.CachesDirectoryPath}/temp_verify.pvb`;
+        if (await RNFS.exists(tempPath)) await RNFS.unlink(tempPath);
+        await RNFS.copyFile(file.uri, tempPath);
+
+        setProgressVisible(true);
+        setProgressValue(0);
+        setProgressLabel(t('backupCenter.verifying', 'Verifying...'));
+
+        const verifyRes = await verifyBackup(tempPath, password, (val, lbl) => {
+          setProgressValue(val);
+          setProgressLabel(lbl);
+        });
+
+        setProgressVisible(false);
+        setVerificationResults(verifyRes);
+        setSheetMode('verify');
+        setVerificationVisible(true);
       }
-      
-      setProgressVisible(false);
-      showSuccess(t('backupCenter.restoreSuccess', 'Backup restored successfully'));
-      
-      setVerificationResults({
-        status: 'Healthy',
-        issues: null,
-        metadata: restoredData.metadata
-      });
-      setSheetMode('restored');
-      setVerificationVisible(true);
     } catch (err) {
+      resumeLock();
       setProgressVisible(false);
-      showError(err.message === 'Incorrect password or corrupted backup file' 
-        ? t('settings.wrongPin', 'Incorrect PIN') 
-        : t('common.error', 'Restore failed'));
+      if (err.code !== 'OPERATION_CANCELED') {
+        if (err.code === 'OPERATION_CANCELED') return;
+        if (err.message?.toLowerCase().includes('password') || err.message?.toLowerCase().includes('decrypt')) {
+          showError(t('toast.error', 'Error'), t('backup.wrongPassword', 'Incorrect backup password.'));
+        } else {
+          showError(t('common.error', 'An error occurred during verification'));
+          console.error(err);
+        }
+      }
     }
   };
 

@@ -15,11 +15,13 @@ import { useNavigation } from '@react-navigation/native';
 import { useAppContext } from '../store';
 import { COLORS, GRADIENTS, SHADOWS, RADIUS } from '../constants/theme';
 import LinearGradient from 'react-native-linear-gradient';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { pick } from '@react-native-documents/picker';
 import { restoreBackup } from '../utils/backup';
 import { showSuccess, showError } from '../utils/toast';
+import RNFS from 'react-native-fs';
 
 const { width, height } = Dimensions.get('window');
 
@@ -44,22 +46,22 @@ const OnboardingScreen = () => {
       id: 0,
       title: t('onboarding.slide1Title'),
       subtitle: t('onboarding.slide1Subtitle'),
-      bg: COLORS.primaryLighter,
-      animation: require('../assets/animations/onboarding1.json'),
+      icon: 'shield-check-outline',
+      iconColor: COLORS.primary,
     },
     {
       id: 1,
       title: t('onboarding.slide2Title'),
       subtitle: t('onboarding.slide2Subtitle'),
-      bg: COLORS.accentLight,
-      animation: require('../assets/animations/onboarding2.json'),
+      icon: 'bell-badge-outline',
+      iconColor: COLORS.primary,
     },
     {
       id: 2,
       title: t('onboarding.slide3Title'),
       subtitle: t('onboarding.slide3Subtitle'),
-      bg: COLORS.successSoft,
-      animation: require('../assets/animations/onboarding3.json'),
+      icon: 'medical-bag',
+      iconColor: COLORS.primary,
     },
   ];
 
@@ -104,8 +106,13 @@ const OnboardingScreen = () => {
       
       await new Promise(resolve => setTimeout(resolve, 100));
       
-      const filePath = selectedFile.fileCopyUri ? selectedFile.fileCopyUri.replace('file://', '') : selectedFile.uri;
-      const restoredData = await restoreBackup(filePath, backupPwd, (progress, message) => {
+      const tempRestorePath = `${RNFS.CachesDirectoryPath}/temp_restore.pvb`;
+      if (await RNFS.exists(tempRestorePath)) {
+        await RNFS.unlink(tempRestorePath);
+      }
+      await RNFS.copyFile(selectedFile.uri, tempRestorePath);
+      
+      const restoredData = await restoreBackup(tempRestorePath, backupPwd, (progress, message) => {
         setLoadingProgress(progress);
         setLoadingMessage(t(`backup.progress.${message}`, message));
       });
@@ -127,17 +134,8 @@ const OnboardingScreen = () => {
     }
   };
 
-  const bgStyle = useAnimatedStyle(() => {
-    const backgroundColor = interpolateColor(
-      scrollX.value,
-      [0, width, width * 2],
-      [SLIDES[0].bg, SLIDES[1].bg, SLIDES[2].bg]
-    );
-    return { backgroundColor };
-  });
-
   return (
-    <Animated.View style={[styles.container, bgStyle]}>
+    <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
       {/* Header Skip Button */}
       <View style={[styles.header, { marginTop: insets.top + 16 }]}>
@@ -162,27 +160,15 @@ const OnboardingScreen = () => {
         {SLIDES.map((slide, index) => {
           return (
             <View key={slide.id} style={styles.slide}>
-              {index > 0 && (
+              <View style={styles.lottieContainer}>
                 <Image 
-                  source={require('../assets/images/logo_icon.png')} 
-                  style={styles.cornerLogo} 
+                  source={require('../assets/images/logo.png')} 
+                  style={styles.mainLogo} 
                   resizeMode="contain" 
                 />
-              )}
-              <View style={styles.lottieContainer}>
-                {index === 0 && (
-                  <Image 
-                    source={require('../assets/images/logo.png')} 
-                    style={styles.mainLogo} 
-                    resizeMode="contain" 
-                  />
-                )}
-                <LottieView
-                  source={slide.animation}
-                  autoPlay
-                  loop
-                  style={styles.lottie}
-                />
+                <View style={[styles.illustrationContainer, { backgroundColor: slide.iconColor + '10' }]}>
+                  <Icon name={slide.icon} size={100} color={slide.iconColor} />
+                </View>
               </View>
               <View style={styles.textContainer}>
                 <Text style={[styles.title, { fontFamily }]}>{slide.title}</Text>
@@ -273,13 +259,14 @@ const OnboardingScreen = () => {
           <Text style={{ fontFamily, color: COLORS.white, marginTop: 8, fontSize: 13, opacity: 0.8 }}>{loadingProgress}%</Text>
         </View>
       </Modal>
-    </Animated.View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: COLORS.white,
   },
   header: {
     height: 40,
@@ -309,20 +296,16 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   mainLogo: {
-    width: 160,
+    width: 180,
     height: 60,
-    marginBottom: 20,
+    marginBottom: 40,
   },
-  cornerLogo: {
-    position: 'absolute',
-    top: 40,
-    left: 24,
-    width: 40,
-    height: 40,
-  },
-  lottie: {
-    width: width * 0.8,
-    height: 280,
+  illustrationContainer: {
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   textContainer: {
     flex: 0.3,

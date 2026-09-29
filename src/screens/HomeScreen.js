@@ -110,7 +110,7 @@ const AvatarChip = React.memo(({ item, documents, navigation, fontFamily }) => {
 
 const HomeScreen = ({ navigation }) => {
   const isFocused = useIsFocused();
-  const { members, documents, backupHistory } = useAppContext();
+  const { members, documents, backupHistory, storageStats } = useAppContext();
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   const insets = useSafeAreaInsets();
@@ -118,7 +118,7 @@ const HomeScreen = ({ navigation }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
   
-  const [stats, setStats] = useState({ totalDocs: 0, totalMembers: 0, valid: 0, expiring: 0, expired: 0, storageStr: '0 B' });
+  const [stats, setStats] = useState({ totalDocs: 0, totalMembers: 0, valid: 0, expiring: 0, expired: 0 });
   const [alerts, setAlerts] = useState([]);
   const [activities, setActivities] = useState([]);
   const [recentDocs, setRecentDocs] = useState([]);
@@ -128,20 +128,11 @@ const HomeScreen = ({ navigation }) => {
     return computeVaultHealth(members, documents, t);
   }, [members, documents, t]);
 
-  const needsBackup = useMemo(() => {
-    if (members.length === 0 && documents.length === 0) return false;
-    if (!backupHistory || backupHistory.length === 0) return true;
-    
-    const lastBackup = backupHistory[0];
-    const daysSince = (Date.now() - lastBackup.date) / (1000 * 60 * 60 * 24);
-    return daysSince > 30;
-  }, [backupHistory, members.length, documents.length]);
-
   const loadData = async () => {
     try {
       const statsData = await getQuickStats(members, documents);
       setStats(statsData);
-      setAlerts(getUrgentAlerts(documents, members));
+      setAlerts(getUrgentAlerts(documents, members, backupHistory));
       setActivities(getRecentActivity());
       setRecentDocs(getRecentDocuments(documents));
     } finally {
@@ -153,7 +144,7 @@ const HomeScreen = ({ navigation }) => {
   useFocusEffect(
     useCallback(() => {
       loadData();
-    }, [members, documents])
+    }, [members, documents, backupHistory])
   );
 
   const onRefresh = () => {
@@ -176,6 +167,82 @@ const HomeScreen = ({ navigation }) => {
       return 0;
     });
   }, [members]);
+
+  const renderVaultHealth = () => {
+    if (members.length === 0) {
+      return (
+        <TouchableOpacity 
+          style={[styles.section, styles.healthCardCompact]} 
+          activeOpacity={0.8}
+          onPress={() => navigation.navigate('MemberForm')}
+          accessibilityRole="button"
+          accessibilityLabel={t('health.a11yGetStarted', 'Vault Health. Get started. Add family members and documents to build your vault. Double tap to add a member.')}
+        >
+          <View style={styles.healthInfoCompact}>
+            <Text style={[styles.healthTitleCompact, { fontFamily }]}>{t('health.title', 'Vault Health')}</Text>
+            <Text style={[styles.healthValueText, { fontFamily, color: COLORS.primary }]}>{t('health.getStarted', 'Get started')}</Text>
+            <Text style={[styles.healthDescText, { fontFamily }]}>{t('health.getStartedDesc', 'Add family members and documents to build your vault.')}</Text>
+          </View>
+        </TouchableOpacity>
+      );
+    }
+
+    if (!vaultHealthData) return null;
+
+    const isComplete = vaultHealthData.overallScore === 100 && vaultHealthData.totalMissing === 0;
+    const missingCount = vaultHealthData.totalMissing;
+    const score = vaultHealthData.overallScore;
+    
+    const scoreColor = isComplete ? COLORS.success : (score >= 50 ? COLORS.warningDark : COLORS.error);
+    const scoreBg = isComplete ? COLORS.success + '15' : (score >= 50 ? COLORS.warning + '15' : COLORS.error + '15');
+
+    return (
+      <TouchableOpacity 
+        style={[styles.section, styles.healthCardCompact]} 
+        activeOpacity={0.8}
+        onPress={() => navigation.navigate('VaultHealth')}
+        accessibilityRole="button"
+        accessibilityLabel={isComplete 
+          ? t('health.a11yComplete', 'Vault Health. Vault complete. All required documents are added.') 
+          : t('health.a11yStatus', { score, missingCount }, `Vault Health. ${score} percent complete. ${missingCount} documents missing. Double tap to review.`)}
+      >
+        <View style={styles.healthCardContentCompact}>
+          <View style={styles.healthInfoCompact}>
+            <Text style={[styles.healthTitleCompact, { fontFamily }]}>{t('health.title', 'Vault Health')}</Text>
+            
+            {isComplete ? (
+              <View>
+                <Text style={[styles.healthValueText, { fontFamily, color: COLORS.success }]}>{t('health.vaultComplete', 'Vault complete')}</Text>
+                <Text style={[styles.healthDescText, { fontFamily }]}>{t('health.allRequiredAdded', 'All required documents are added.')}</Text>
+              </View>
+            ) : (
+              <View>
+                <Text style={[styles.healthValueText, { fontFamily, color: COLORS.textPrimary }]}>
+                  {t('health.completion', { percent: score }, `${score}% Complete`)}
+                </Text>
+                <View style={styles.healthActionRow}>
+                  <Text style={[styles.healthDescText, { fontFamily, color: missingCount > 0 ? COLORS.error : COLORS.textSecondary }]}>
+                    {missingCount > 0 
+                      ? t('health.missingCount', { count: missingCount }, `${missingCount} documents missing`)
+                      : t('health.allRequiredAdded', 'All required documents are added.')}
+                  </Text>
+                  {missingCount > 0 && (
+                    <View style={styles.healthViewBtn}>
+                      <Text style={[styles.healthViewBtnText, { fontFamily }]}>{t('common.view', 'View')} <Icon name="arrow-right" size={12} /></Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+            )}
+          </View>
+          
+          <View style={[styles.healthScoreCircleCompact, { borderColor: scoreColor, backgroundColor: scoreBg }]}>
+            <Text style={[styles.healthScoreTextCompact, { fontFamily, color: scoreColor }]}>{score}%</Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  };
 
   if (loading) {
     return (
@@ -248,31 +315,7 @@ const HomeScreen = ({ navigation }) => {
             </View>
           </View>
 
-          {/* BACKUP REMINDER */}
-          {needsBackup && (
-            <View style={styles.section}>
-              <TouchableOpacity 
-                style={styles.backupReminderCard}
-                onPress={() => navigation.navigate('BackupCenter')}
-                activeOpacity={0.8}
-              >
-                <View style={styles.backupReminderIcon}>
-                  <Icon name="cloud-alert" size={24} color={COLORS.warning} />
-                </View>
-                <View style={styles.backupReminderContent}>
-                  <Text style={[styles.backupReminderTitle, { fontFamily }]}>
-                    {t('backupCenter.reminderTitle', 'Backup Recommended')}
-                  </Text>
-                  <Text style={[styles.backupReminderDesc, { fontFamily }]}>
-                    {backupHistory && backupHistory.length > 0
-                      ? t('backupCenter.reminderDescOld', "It's been over 30 days since your last backup.")
-                      : t('backupCenter.reminderDescNew', "You haven't backed up your vault yet.")}
-                  </Text>
-                </View>
-                <Icon name="chevron-right" size={20} color={COLORS.textMuted} />
-              </TouchableOpacity>
-            </View>
-          )}
+
 
           {/* 3. VAULT OVERVIEW */}
           <View style={styles.section}>
@@ -286,7 +329,7 @@ const HomeScreen = ({ navigation }) => {
               </View>
               <View style={styles.overviewRow}>
                 <StatCell label={t('home.expiringSoon')} value={stats.expiring} icon="clock-alert-outline" isAlert={stats.expiring > 0} fontFamily={fontFamily} />
-                <StatCell label={t('dashboard.storageUsed')} value={stats.storageStr} icon="database-outline" fontFamily={fontFamily} />
+                <StatCell label={t('dashboard.storageUsed')} value={storageStats?.formattedTotal || '0 B'} icon="database-outline" fontFamily={fontFamily} />
               </View>
             </View>
           </View>
@@ -308,44 +351,8 @@ const HomeScreen = ({ navigation }) => {
             </ScrollView>
           </View>
 
-          {/* VAULT HEALTH */}
-          {vaultHealthData && (
-            <TouchableOpacity 
-              style={[styles.section, styles.healthCard]} 
-              activeOpacity={0.8}
-              onPress={() => navigation.navigate('VaultHealth')}
-            >
-              <View style={styles.healthCardContent}>
-                <View style={styles.healthInfo}>
-                  <Text style={[styles.healthTitle, { fontFamily }]}>{t('health.title', 'Vault Health')}</Text>
-                  <Text style={[styles.healthSubtitle, { fontFamily }]}>
-                    {t('health.completion', { percent: vaultHealthData.overallScore }, `${vaultHealthData.overallScore}% Complete`)}
-                  </Text>
-                  <View style={styles.healthMetrics}>
-                    {vaultHealthData.totalMissing > 0 && (
-                      <Text style={[styles.healthMetricText, { fontFamily, color: COLORS.error }]}>
-                        • {t('health.missingCount', { count: vaultHealthData.totalMissing }, `${vaultHealthData.totalMissing} Missing`)}
-                      </Text>
-                    )}
-                    {vaultHealthData.totalExpiring > 0 && (
-                      <Text style={[styles.healthMetricText, { fontFamily, color: COLORS.warning }]}>
-                        • {t('health.expiringCount', { count: vaultHealthData.totalExpiring }, `${vaultHealthData.totalExpiring} Expiring`)}
-                      </Text>
-                    )}
-                  </View>
-                </View>
-                <View style={[styles.healthScoreCircle, { 
-                  borderColor: vaultHealthData.overallScore >= 80 ? COLORS.success : vaultHealthData.overallScore >= 50 ? COLORS.warning : COLORS.error,
-                  backgroundColor: vaultHealthData.overallScore >= 80 ? COLORS.success + '15' : vaultHealthData.overallScore >= 50 ? COLORS.warning + '15' : COLORS.error + '15'
-                }]}>
-                  <Text style={[styles.healthScoreText, { 
-                    fontFamily,
-                    color: vaultHealthData.overallScore >= 80 ? COLORS.success : vaultHealthData.overallScore >= 50 ? COLORS.warning : COLORS.error 
-                  }]}>{vaultHealthData.overallScore}%</Text>
-                </View>
-              </View>
-            </TouchableOpacity>
-          )}
+          {/* VAULT HEALTH SUMMARY */}
+          {renderVaultHealth()}
 
           {/* 5. RECENT DOCUMENTS (ABOVE ACTIVITY) */}
           <View style={styles.section}>
@@ -456,16 +463,18 @@ const styles = StyleSheet.create({
   avatarChipName: { fontSize: 15, fontWeight: '700', color: COLORS.textPrimary, letterSpacing: -0.2, marginBottom: 2 }, // Bold member names
   avatarChipCount: { fontSize: 12, color: COLORS.textSecondary, fontWeight: '400' },
   
-  // Vault Health Card
-  healthCard: { marginHorizontal: 24, backgroundColor: COLORS.white, borderRadius: 20, padding: 20, borderWidth: 1, borderColor: 'rgba(0,0,0,0.04)' },
-  healthCardContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  healthInfo: { flex: 1, marginRight: 16 },
-  healthTitle: { fontSize: 18, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 4 },
-  healthSubtitle: { fontSize: 14, color: COLORS.textSecondary, marginBottom: 8 },
-  healthMetrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  healthMetricText: { fontSize: 12, fontWeight: '500' },
-  healthScoreCircle: { width: 64, height: 64, borderRadius: 32, borderWidth: 4, justifyContent: 'center', alignItems: 'center' },
-  healthScoreText: { fontSize: 18, fontWeight: 'bold' },
+  // Vault Health Card (Compact Summary)
+  healthCardCompact: { marginHorizontal: 24, backgroundColor: COLORS.white, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(0,0,0,0.06)' },
+  healthCardContentCompact: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  healthInfoCompact: { flex: 1, marginRight: 12 },
+  healthTitleCompact: { fontSize: 13, fontWeight: '600', color: COLORS.textSecondary, marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.5 },
+  healthValueText: { fontSize: 18, fontWeight: '700', color: COLORS.textPrimary, marginBottom: 4 },
+  healthDescText: { fontSize: 13, color: COLORS.textSecondary },
+  healthActionRow: { flexDirection: 'row', alignItems: 'center', marginTop: 4, gap: 12 },
+  healthViewBtn: { flexDirection: 'row', alignItems: 'center' },
+  healthViewBtnText: { fontSize: 13, fontWeight: '600', color: COLORS.primary },
+  healthScoreCircleCompact: { width: 44, height: 44, borderRadius: 22, borderWidth: 3, justifyContent: 'center', alignItems: 'center' },
+  healthScoreTextCompact: { fontSize: 13, fontWeight: '700' },
 
   // Backup Reminder
   backupReminderCard: { marginHorizontal: 24, backgroundColor: COLORS.warning + '10', borderRadius: 20, padding: 16, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: COLORS.warning + '30' },

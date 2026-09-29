@@ -93,11 +93,22 @@ android {
             keyPassword 'android'
         }
         release {
-            if (project.hasProperty('PARIVARVAULT_UPLOAD_STORE_FILE')) {
-                storeFile file(PARIVARVAULT_UPLOAD_STORE_FILE)
-                storePassword PARIVARVAULT_UPLOAD_STORE_PASSWORD
-                keyAlias PARIVARVAULT_UPLOAD_KEY_ALIAS
-                keyPassword PARIVARVAULT_UPLOAD_KEY_PASSWORD
+            def localProps = new Properties()
+            def localPropsFile = rootProject.file('local.properties')
+            if (localPropsFile.exists()) {
+                localProps.load(new FileInputStream(localPropsFile))
+            }
+            
+            def storeFileProp = System.getenv("PARIVARVAULT_UPLOAD_STORE_FILE") ?: localProps.getProperty("PARIVARVAULT_UPLOAD_STORE_FILE") ?: (project.hasProperty('PARIVARVAULT_UPLOAD_STORE_FILE') ? PARIVARVAULT_UPLOAD_STORE_FILE : null)
+            def storePasswordProp = System.getenv("PARIVARVAULT_UPLOAD_STORE_PASSWORD") ?: localProps.getProperty("PARIVARVAULT_UPLOAD_STORE_PASSWORD") ?: (project.hasProperty('PARIVARVAULT_UPLOAD_STORE_PASSWORD') ? PARIVARVAULT_UPLOAD_STORE_PASSWORD : null)
+            def keyAliasProp = System.getenv("PARIVARVAULT_UPLOAD_KEY_ALIAS") ?: localProps.getProperty("PARIVARVAULT_UPLOAD_KEY_ALIAS") ?: (project.hasProperty('PARIVARVAULT_UPLOAD_KEY_ALIAS') ? PARIVARVAULT_UPLOAD_KEY_ALIAS : null)
+            def keyPasswordProp = System.getenv("PARIVARVAULT_UPLOAD_KEY_PASSWORD") ?: localProps.getProperty("PARIVARVAULT_UPLOAD_KEY_PASSWORD") ?: (project.hasProperty('PARIVARVAULT_UPLOAD_KEY_PASSWORD') ? PARIVARVAULT_UPLOAD_KEY_PASSWORD : null)
+
+            if (storeFileProp != null) {
+                storeFile file(storeFileProp)
+                storePassword storePasswordProp
+                keyAlias keyAliasProp
+                keyPassword keyPasswordProp
             }
         }
     }
