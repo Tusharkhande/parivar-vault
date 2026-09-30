@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StatusBar } from 'react-native';
+import { StatusBar, View, StyleSheet } from 'react-native';
 import { AppProvider } from './src/store';
 import RootNavigator from './src/navigation';
 import { SelectionProvider } from './src/context/SelectionContext';
@@ -17,7 +17,11 @@ import SplashScreen from 'react-native-splash-screen';
 
 const AppToastWrapper = () => {
   const insets = useSafeAreaInsets();
-  return <Toast config={toastConfig} topOffset={Math.max(insets.top + 8, 12)} />;
+  return (
+    <View style={[StyleSheet.absoluteFill, { zIndex: 99999, elevation: 99999 }]} pointerEvents="box-none">
+      <Toast config={toastConfig} topOffset={Math.max(insets.top + 8, 12)} />
+    </View>
+  );
 };
 
 function App() {
@@ -29,7 +33,7 @@ function App() {
     
     initFS();
     setupNotificationChannel();
-    setupEmergencyNotification();
+    
     checkExpiringDocuments();
     SplashScreen.hide();
   }, []);
@@ -60,28 +64,6 @@ function App() {
     }
   };
 
-  const setupEmergencyNotification = async () => {
-    const channelId = await notifee.createChannel({
-      id: 'emergency',
-      name: 'Emergency Access',
-      importance: AndroidImportance.LOW,
-      vibration: false,
-    });
-    
-    await notifee.displayNotification({
-      id: 'emergency_shortcut',
-      title: 'KutumbDocs Emergency',
-      body: 'Tap to quickly access emergency documents',
-      android: {
-        channelId,
-        ongoing: true,
-        pressAction: {
-          id: 'default',
-          launchActivity: 'default',
-        },
-      },
-    });
-  };
 
   return (
     <I18nextProvider i18n={i18n}>

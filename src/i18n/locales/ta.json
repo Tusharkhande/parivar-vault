@@ -141,8 +141,6 @@
     },
     "chooseType": "ஆவண வகையைத் தேர்வுசெய்க",
     "documentDetails": "ஆவண விவரங்கள்",
-    "emergencyDoc": "அவசர ஆவணம்",
-    "emergencyDocSubtitle": "திறக்காமலேயே கிடைக்கச் செய்யுங்கள்",
     "replaceFile": "கோப்பை மாற்று",
     "updateConfirm": "இந்த ஆவணத்தின் மாற்றங்களைச் சேமிக்கவா?",
     "notFound": "ஆவணம் கிடைக்கவில்லை",
@@ -167,14 +165,6 @@
     "expiresIn": "{{days}} நாட்களில் காலாவதியாகும்",
     "expiredDaysAgo": "{{days}} நாட்களுக்கு முன் காலாவதியானது",
     "expiresToday": "இன்று காலாவதியாகிறது!"
-  },
-  "emergency": {
-    "title": "அவசர அணுகல்",
-    "subtitle": "முக்கியமான ஆவணங்களுக்கு விரைவான அணுகல்",
-    "addDocs": "அவசர அணுகலுக்கு ஆவணங்களை பின் செய்யுங்கள்",
-    "noDocs": "எந்த அவசர ஆவணமும் பின் செய்யப்படவில்லை",
-    "pinned": "அவசர அணுகலில் சேர்க்கப்பட்டது",
-    "unpinned": "அவசர அணுகலிலிருந்து நீக்கப்பட்டது"
   },
   "share": {
     "title": "ஆவணம் பகிர்",
@@ -221,7 +211,8 @@
       "immediately": "உடனடியாக",
       "after1min": "1 நிமிடத்திற்கு பிறகு",
       "after5mins": "5 நிமிடங்களுக்கு பிறகு",
-      "after15mins": "15 நிமிடங்களுக்கு பிறகு"
+      "after15mins": "15 நிமிடங்களுக்கு பிறகு",
+      "after30secs": "After 30 seconds"
     }
   },
   "backup": {
@@ -557,5 +548,22 @@
     "reminderDescOld": "உங்கள் கடைசி காப்புப்பிரதியிலிருந்து 30 நாட்களுக்கு மேல் ஆகிவிட்டது.",
     "reminderDescNew": "நீங்கள் இன்னும் உங்கள் வால்ட்டை காப்புப் பெறவில்லை.",
     "backUpAction": "காப்புநகல் எடு"
+  },
+  "pin": {
+    "currentPin": "Current PIN",
+    "enterCurrentPin": "Enter your current PIN",
+    "newPin": "New PIN",
+    "createNewPin": "Create a new PIN",
+    "confirmPin": "Confirm PIN",
+    "confirmNewPin": "Confirm your new PIN",
+    "pinsDontMatch": "PINs don't match",
+    "incorrectCurrentPin": "Incorrect current PIN",
+    "pinChangedSuccess": "PIN changed successfully"
+  },
+  "privacyPolicy": {
+    "title": "தனியுரிமைக் கொள்கை"
+  },
+  "termsOfUse": {
+    "title": "பயன்பாட்டு விதிமுறைகள்"
   }
 }

@@ -22,13 +22,20 @@ import DocumentFormScreen from '../screens/DocumentFormScreen';
 import DocumentViewerScreen from '../screens/DocumentViewerScreen';
 import VaultScreen from '../screens/VaultScreen';
 import RemindersScreen from '../screens/RemindersScreen';
-import EmergencyScreen from '../screens/EmergencyScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import SearchScreen from '../screens/SearchScreen';
 import MembersScreen from '../screens/MembersScreen';
 import VaultHealthScreen from '../screens/VaultHealthScreen';
 import BackupCenterScreen from '../screens/BackupCenterScreen';
 import BackupDetailsScreen from '../screens/BackupDetailsScreen';
+import PlaceholderScreen from '../screens/PlaceholderScreen';
+import HelpCenterScreen from '../screens/HelpCenterScreen';
+import ContactSupportScreen from '../screens/ContactSupportScreen';
+import SendFeedbackScreen from '../screens/SendFeedbackScreen';
+import RateAppScreen from '../screens/RateAppScreen';
+import PrivacyPolicyScreen from '../screens/PrivacyPolicyScreen';
+import TermsOfUseScreen from '../screens/TermsOfUseScreen';
+import AboutScreen from '../screens/AboutScreen';
 import MemberPickerSheet from '../components/MemberPickerSheet';
 
 const Stack = createNativeStackNavigator();
@@ -122,14 +129,14 @@ const MainTabNavigator = ({ navigation }) => {
       >
         <Tab.Screen name="HomeTab" component={HomeStackNavigator} />
         <Tab.Screen name="Vault" component={VaultScreen} />
-        <Tab.Screen 
-          name="Add" 
-          component={View} 
+        <Tab.Screen
+          name="Add"
+          component={View}
           options={{
             tabBarButton: (props) => (
               <FloatingActionButton onPress={handleAddPress} />
             )
-          }} 
+          }}
         />
         <Tab.Screen name="Reminders" component={RemindersScreen} />
         <Tab.Screen name="Settings" component={SettingsScreen} />
@@ -145,7 +152,7 @@ const MainTabNavigator = ({ navigation }) => {
 };
 
 const RootNavigator = () => {
-  const { hasOnboarded, hasPin, isUnlocked, isEmergencyMode } = useAppContext();
+  const { hasOnboarded, hasPin, isUnlocked } = useAppContext();
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
 
@@ -158,14 +165,6 @@ const RootNavigator = () => {
       ) : !hasPin ? (
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           <Stack.Screen name="Pin" component={PinScreen} />
-        </Stack.Navigator>
-      ) : isEmergencyMode ? (
-        <Stack.Navigator screenOptions={{
-          headerStyle: { backgroundColor: '#DC2626' },
-          headerTintColor: COLORS.white,
-        }}>
-          <Stack.Screen name="Emergency" component={EmergencyScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="DocumentViewer" component={DocumentViewerScreen} options={{ title: t('documents.title', 'View Document') }} />
         </Stack.Navigator>
       ) : (
         <Stack.Navigator screenOptions={{
@@ -181,6 +180,14 @@ const RootNavigator = () => {
           <Stack.Screen name="VaultHealth" component={VaultHealthScreen} options={{ headerShown: false }} />
           <Stack.Screen name="BackupCenter" component={BackupCenterScreen} options={{ headerShown: false }} />
           <Stack.Screen name="BackupDetails" component={BackupDetailsScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="Placeholder" component={PlaceholderScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="HelpCenter" component={HelpCenterScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="ContactSupport" component={ContactSupportScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="SendFeedback" component={SendFeedbackScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="RateApp" component={RateAppScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="TermsOfUse" component={TermsOfUseScreen} options={{ headerShown: false }} />
+          <Stack.Screen name="About" component={AboutScreen} options={{ headerShown: false }} />
         </Stack.Navigator>
       )}
 

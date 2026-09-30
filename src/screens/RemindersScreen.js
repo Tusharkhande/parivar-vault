@@ -239,8 +239,10 @@ const RemindersScreen = ({ navigation }) => {
   const activeFilterCount = filters.members.length + (filters.sort !== 'dueDate' ? 1 : 0);
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
-      {isFocused && <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />}
+    <View style={styles.container}>
+      <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.white }} />
+      <SafeAreaView edges={['left', 'right']} style={styles.container}>
+      {isFocused && <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />}
       
       <SelectionHeader allSelectableIds={filteredDocs.map(d => d.id)} />
       
@@ -460,6 +462,7 @@ const RemindersScreen = ({ navigation }) => {
       />
 
     </SafeAreaView>
+    </View>
   );
 };
 

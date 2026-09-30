@@ -141,8 +141,6 @@
     },
     "chooseType": "పత్రం రకాన్ని ఎంచుకోండి",
     "documentDetails": "పత్రం వివరాలు",
-    "emergencyDoc": "అత్యవసర పత్రం",
-    "emergencyDocSubtitle": "అన్లాక్ లేకుండా అందుబాటులో ఉంచండి",
     "replaceFile": "ఫైల్ను భర్తీ చేయండి",
     "updateConfirm": "ఈ పత్రం మార్పులను సేవ్ చేయాలా?",
     "notFound": "పత్రం కనుగొనబడలేదు",
@@ -167,14 +165,6 @@
     "expiresIn": "{{days}} రోజులలో గడువు",
     "expiredDaysAgo": "{{days}} రోజుల క్రితం గడువు మించింది",
     "expiresToday": "ఈరోజు గడువు!"
-  },
-  "emergency": {
-    "title": "అత్యవసర యాక్సెస్",
-    "subtitle": "ముఖ్యమైన పత్రాలకు త్వరిత యాక్సెస్",
-    "addDocs": "అత్యవసర యాక్సెస్ కోసం పత్రాలను పిన్ చేయండి",
-    "noDocs": "అత్యవసర పత్రాలు పిన్ చేయబడలేదు",
-    "pinned": "అత్యవసర యాక్సెస్లో జోడించబడింది",
-    "unpinned": "అత్యవసర యాక్సెస్ నుండి తొలగించబడింది"
   },
   "share": {
     "title": "పత్రం పంచుకో",
@@ -221,7 +211,8 @@
       "immediately": "వెంటనే",
       "after1min": "1 నిమిషం తర్వాత",
       "after5mins": "5 నిమిషాల తర్వాత",
-      "after15mins": "15 నిమిషాల తర్వాత"
+      "after15mins": "15 నిమిషాల తర్వాత",
+      "after30secs": "After 30 seconds"
     }
   },
   "backup": {
@@ -557,5 +548,22 @@
     "reminderDescOld": "మీ చివరి బ్యాకప్ నుండి 30 రోజులకు పైగా అయింది.",
     "reminderDescNew": "మీరు ఇంకా మీ వాల్ట్‌ను బ్యాకప్ చేయలేదు.",
     "backUpAction": "బ్యాకప్ చేయండి"
+  },
+  "pin": {
+    "currentPin": "Current PIN",
+    "enterCurrentPin": "Enter your current PIN",
+    "newPin": "New PIN",
+    "createNewPin": "Create a new PIN",
+    "confirmPin": "Confirm PIN",
+    "confirmNewPin": "Confirm your new PIN",
+    "pinsDontMatch": "PINs don't match",
+    "incorrectCurrentPin": "Incorrect current PIN",
+    "pinChangedSuccess": "PIN changed successfully"
+  },
+  "privacyPolicy": {
+    "title": "గోప్యతా విధానం"
+  },
+  "termsOfUse": {
+    "title": "వాడుక నియమాలు"
   }
 }

@@ -202,7 +202,7 @@ export const restoreBackup = async (filePath, password, onProgress) => {
           const destPath = `${appDocDir}/${fileName}`;
           if (await RNFS.exists(destPath)) await RNFS.unlink(destPath);
           await RNFS.copyFile(restoredFilePath, destPath);
-          doc.filePath = destPath;
+          doc.filePath = `file://${destPath}`;
         }
       }
       mergedDocuments.push(doc);

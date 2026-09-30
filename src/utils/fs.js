@@ -2,7 +2,7 @@ import RNFS from 'react-native-fs';
 
 const BASE_DIR = RNFS.DocumentDirectoryPath;
 export const DOCUMENTS_DIR = `${BASE_DIR}/kutumb_docs`;
-const AVATARS_DIR = `${BASE_DIR}/kutumb_avatars`;
+export const AVATARS_DIR = `${BASE_DIR}/kutumb_avatars`;
 
 export const initFS = async () => {
   try {
@@ -17,6 +17,29 @@ export const initFS = async () => {
     }
   } catch (err) {
     if (__DEV__) console.error('Error initializing FS:', err);
+  }
+};
+
+export const resetFS = async () => {
+  try {
+    // Delete the directories and all contents
+    if (await RNFS.exists(DOCUMENTS_DIR)) {
+      await RNFS.unlink(DOCUMENTS_DIR);
+    }
+    if (await RNFS.exists(AVATARS_DIR)) {
+      await RNFS.unlink(AVATARS_DIR);
+    }
+    // Delete any backup files if present
+    const files = await RNFS.readDir(BASE_DIR);
+    for (const file of files) {
+      if (file.name.endsWith('.kdb') || file.name === 'backup_temp.zip') {
+        await RNFS.unlink(file.path);
+      }
+    }
+    // Recreate empty directories
+    await initFS();
+  } catch (err) {
+    if (__DEV__) console.error('Error resetting FS:', err);
   }
 };
 

@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import i18n from '../i18n';
 import RNFS from 'react-native-fs';
-import { deleteFile } from '../utils/fs';
+import { deleteFile, resetFS } from '../utils/fs';
 import { logActivity } from '../utils/dashboardUtils';
 import { getStorageBreakdown } from '../utils/storageUtils';
 
@@ -25,9 +25,7 @@ export const AppProvider = ({ children }) => {
   const [isBiometricEnabled, setIsBiometricEnabled] = useState(storage.getBoolean('biometric_enabled') || false);
 
   // Phase 3 states
-  const [isEmergencyMode, setIsEmergencyMode] = useState(false);
-  const [emergencyPin, setEmergencyPin] = useState(storage.getString('emergency_pin') || null);
-  const [lockTimeout, setLockTimeout] = useState(storage.getString('lock_timeout') || 'immediate');
+  const [lockTimeout, setLockTimeout] = useState(storage.getString('lock_timeout') || '30s');
   const [language, setLanguage] = useState(() => {
     const s = storage.getString('language');
     if (s) i18n.changeLanguage(s);
@@ -99,13 +97,19 @@ export const AppProvider = ({ children }) => {
         if (bgTime) {
           const bgDuration = Date.now() - bgTime;
           let timeoutMs = 0; // immediate
+          if (lockTimeout === '30s') timeoutMs = 30 * 1000;
           if (lockTimeout === '1m') timeoutMs = 60 * 1000;
           if (lockTimeout === '5m') timeoutMs = 5 * 60 * 1000;
-          if (lockTimeout === '15m') timeoutMs = 15 * 60 * 1000;
-
-          if (bgDuration > timeoutMs && isUnlockedRef.current && !isLockSuspendedRef.current) {
+          
+          if (lockTimeout !== 'never' && bgDuration > timeoutMs && isUnlockedRef.current && !isLockSuspendedRef.current) {
             setIsUnlocked(false);
-            setIsEmergencyMode(false);
+          }
+
+          // Clear suspension automatically once safely active
+          if (isLockSuspendedRef.current) {
+            setTimeout(() => {
+              isLockSuspendedRef.current = false;
+            }, 1000);
           }
         }
       }
@@ -199,12 +203,6 @@ export const AppProvider = ({ children }) => {
   const verifyPin = (pin) => {
     if (pin === storage.getString('app_pin')) {
       setIsUnlocked(true);
-      setIsEmergencyMode(false);
-      return true;
-    }
-    if (emergencyPin && pin === emergencyPin) {
-      setIsUnlocked(true);
-      setIsEmergencyMode(true);
       return true;
     }
     return false;
@@ -212,12 +210,10 @@ export const AppProvider = ({ children }) => {
 
   const unlockApp = () => {
     setIsUnlocked(true);
-    setIsEmergencyMode(false);
   };
 
   const lockApp = () => {
     setIsUnlocked(false);
-    setIsEmergencyMode(false);
   };
 
   const suspendLock = () => {
@@ -225,23 +221,16 @@ export const AppProvider = ({ children }) => {
   };
 
   const resumeLock = () => {
-    // Add a slight delay to allow the AppState 'active' event 
-    // to fire before we remove the suspension flag.
+    // Add a slight delay. Also check if the app is active, 
+    // because some intents (like Share) might resolve prematurely.
     setTimeout(() => {
-      isLockSuspendedRef.current = false;
+      if (AppState.currentState === 'active') {
+        isLockSuspendedRef.current = false;
+      }
     }, 1500);
   };
 
 
-
-  const setEmergencyPinValue = (pin) => {
-    setEmergencyPin(pin);
-    if (pin === null) {
-      storage.remove('emergency_pin');
-    } else {
-      storage.set('emergency_pin', pin);
-    }
-  };
 
   const setLockTimeoutValue = (val) => {
     setLockTimeout(val);
@@ -259,15 +248,14 @@ export const AppProvider = ({ children }) => {
     storage.set('hasOnboarded', true);
   };
 
-  const resetApp = () => {
+  const resetApp = async () => {
     storage.clearAll();
+    await resetFS();
     setMembers([]);
     setDocuments([]);
     setHasPin(false);
     setIsUnlocked(false);
     setIsBiometricEnabled(false);
-    setIsEmergencyMode(false);
-    setEmergencyPin(null);
     setLockTimeout('immediate');
     setHasOnboarded(false);
     setBackupHistory([]);
@@ -291,9 +279,6 @@ export const AppProvider = ({ children }) => {
         resumeLock,
         isBiometricEnabled,
         toggleBiometric,
-        isEmergencyMode,
-        emergencyPin,
-        setEmergencyPinValue,
         lockTimeout,
         setLockTimeoutValue,
         language,

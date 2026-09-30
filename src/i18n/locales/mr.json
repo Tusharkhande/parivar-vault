@@ -141,8 +141,6 @@
     },
     "chooseType": "दस्तऐवजाचा प्रकार निवडा",
     "documentDetails": "दस्तऐवजाचे तपशील",
-    "emergencyDoc": "आणीबाणी दस्तऐवज",
-    "emergencyDocSubtitle": "अनलॉकशिवाय उपलब्ध करा",
     "replaceFile": "फाईल बदला",
     "updateConfirm": "या दस्तऐवजाचे बदल जतन करायचे?",
     "notFound": "दस्तऐवज सापडला नाही",
@@ -167,14 +165,6 @@
     "expiresIn": "{{days}} दिवसांत संपेल",
     "expiredDaysAgo": "{{days}} दिवसांपूर्वी संपले",
     "expiresToday": "आज संपत आहे!"
-  },
-  "emergency": {
-    "title": "आणीबाणी प्रवेश",
-    "subtitle": "महत्त्वाच्या दस्तऐवजांपर्यंत जलद प्रवेश",
-    "addDocs": "आणीबाणी प्रवेशासाठी दस्तऐवज पिन करा",
-    "noDocs": "कोणतेही आणीबाणी दस्तऐवज पिन केले नाही",
-    "pinned": "आणीबाणी प्रवेशात जोडले",
-    "unpinned": "आणीबाणी प्रवेशातून हटवले"
   },
   "share": {
     "title": "दस्तऐवज शेअर करा",
@@ -221,7 +211,8 @@
       "immediately": "लगेच",
       "after1min": "1 मिनिटानंतर",
       "after5mins": "5 मिनिटांनंतर",
-      "after15mins": "15 मिनिटांनंतर"
+      "after15mins": "15 मिनिटांनंतर",
+      "after30secs": "After 30 seconds"
     }
   },
   "backup": {
@@ -529,5 +520,22 @@
     "reminderDescOld": "तुमच्या शेवटच्या बॅकअपला 30 दिवसांहून अधिक काळ लोटला आहे.",
     "reminderDescNew": "तुम्ही अद्याप तुमच्या व्हॉल्टचा बॅकअप घेतलेला नाही.",
     "backUpAction": "बॅकअप घ्या"
+  },
+  "pin": {
+    "currentPin": "Current PIN",
+    "enterCurrentPin": "Enter your current PIN",
+    "newPin": "New PIN",
+    "createNewPin": "Create a new PIN",
+    "confirmPin": "Confirm PIN",
+    "confirmNewPin": "Confirm your new PIN",
+    "pinsDontMatch": "PINs don't match",
+    "incorrectCurrentPin": "Incorrect current PIN",
+    "pinChangedSuccess": "PIN changed successfully"
+  },
+  "privacyPolicy": {
+    "title": "गोपनीयता धोरण"
+  },
+  "termsOfUse": {
+    "title": "वापराच्या अटी"
   }
 }

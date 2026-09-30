@@ -57,13 +57,17 @@ const DocumentFormScreen = ({ route, navigation }) => {
 
   const [name, setName] = useState(editMode ? existingDoc.name : '');
   const [category, setCategory] = useState(editMode ? existingDoc.category : 'Aadhaar');
-  const [fileUri, setFileUri] = useState(editMode ? existingDoc.filePath : null);
+  const [fileUri, setFileUri] = useState(() => {
+    if (!editMode || !existingDoc.filePath) return null;
+    let uri = existingDoc.filePath;
+    if (!uri.startsWith('file://') && !uri.startsWith('http')) uri = `file://${uri}`;
+    return uri;
+  });
   const [fileType, setFileType] = useState(editMode ? existingDoc.type : null);
   const [pageCount, setPageCount] = useState(editMode ? (existingDoc.pageCount || 1) : 1);
   const [loading, setLoading] = useState(false);
   const [fieldValues, setFieldValues] = useState(editMode ? (existingDoc.fields || {}) : {});
   const [expiryDate, setExpiryDate] = useState(editMode ? (existingDoc.expiryDate || '') : '');
-  const [isEmergencyDoc, setIsEmergencyDoc] = useState(editMode ? (existingDoc.isEmergencyDoc || false) : false);
   const [note, setNote] = useState(editMode ? (existingDoc.note || '') : '');
   const [relatedDocs, setRelatedDocs] = useState(editMode ? (existingDoc.relatedDocs || []) : []);
   const [docPickerVisible, setDocPickerVisible] = useState(false);
@@ -331,7 +335,6 @@ const DocumentFormScreen = ({ route, navigation }) => {
         category,
         fields: fieldValues,
         expiryDate: template.hasExpiry ? expiryDate : null,
-        isEmergencyDoc,
         note: note ? note.trim() : '',
         relatedDocs,
         filePath: finalPath,
@@ -596,20 +599,6 @@ const DocumentFormScreen = ({ route, navigation }) => {
               </View>
               <Icon name="chevron-down" size={22} color={COLORS.textMuted} />
             </TouchableOpacity>
-          </View>
-
-          {/* Security Row */}
-          <View style={styles.switchContainer}>
-            <View style={{ flex: 1, paddingRight: 16 }}>
-              <Text style={[styles.fieldLabel, { fontFamily, color: COLORS.textPrimary, marginBottom: 4 }]}>{t('documents.emergencyDoc', 'Emergency Document')}</Text>
-              <Text style={[styles.fieldLabel, { fontFamily, fontSize: 13, marginBottom: 0 }]}>{t('documents.emergencyDocSubtitle', 'Make available without app unlock')}</Text>
-            </View>
-            <Switch
-              value={isEmergencyDoc}
-              onValueChange={setIsEmergencyDoc}
-              trackColor={{ false: COLORS.border, true: COLORS.saffron + '60' }}
-              thumbColor={isEmergencyDoc ? COLORS.saffron : '#f4f3f4'}
-            />
           </View>
         </View>
 

@@ -79,11 +79,7 @@ const DocumentCard = React.memo(({ item, isSelectionMode, isSelected, onToggle, 
               <Text style={[styles.badgeText, { color: COLORS.error, fontFamily }]}>{t('common.expired', 'Expired')}</Text>
             </View>
           )}
-          {item.isEmergencyDoc && (
-            <View style={[styles.badge, { backgroundColor: COLORS.warningSoft }]}>
-              <Text style={[styles.badgeText, { color: COLORS.warning, fontFamily }]}>{t('documents.emergency', 'Emergency')}</Text>
-            </View>
-          )}
+
           {isLarge && (
             <View style={[styles.badge, { backgroundColor: COLORS.warningSoft }]}>
               <Text style={[styles.badgeText, { color: COLORS.warning, fontFamily }]}>{t('documents.largeFile', 'Large File')}</Text>

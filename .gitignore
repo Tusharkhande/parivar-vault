@@ -77,3 +77,6 @@ yarn-error.log
 android/app/*.keystore
 android/app/*.jks
 android/gradle.properties
+
+# Environment variables
+.env

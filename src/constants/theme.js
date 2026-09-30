@@ -90,7 +90,6 @@ export const GRADIENTS = {
   header: ['#1A3A6B', '#2554A0'],
   headerDeep: ['#0F2547', '#1A3A6B'],
   fab: ['#F97316', '#EA6C00'],
-  emergency: ['#DC2626', '#B91C1C'],
   pin: ['#0F2547', '#1A3A6B', '#2554A0'],
   onboarding1: ['#EEF2FF', '#DBEAFE'],
   onboarding2: ['#FFF7ED', '#FFEDD5'],

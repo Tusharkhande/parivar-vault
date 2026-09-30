@@ -141,8 +141,6 @@
     },
     "chooseType": "दस्तावेज़ का प्रकार चुनें",
     "documentDetails": "दस्तावेज़ का विवरण",
-    "emergencyDoc": "आपातकालीन दस्तावेज़",
-    "emergencyDocSubtitle": "अनलॉक किए बिना उपलब्ध कराएं",
     "replaceFile": "फ़ाइल बदलें",
     "updateConfirm": "क्या इस दस्तावेज़ के बदलाव सहेजना चाहते हैं?",
     "notFound": "दस्तावेज़ नहीं मिला",
@@ -167,14 +165,6 @@
     "expiresIn": "{{days}} दिनों में समाप्त",
     "expiredDaysAgo": "{{days}} दिन पहले समाप्त हुआ",
     "expiresToday": "आज समाप्त हो रहा है!"
-  },
-  "emergency": {
-    "title": "आपातकालीन एक्सेस",
-    "subtitle": "महत्वपूर्ण दस्तावेज़ों तक त्वरित पहुंच",
-    "addDocs": "आपातकालीन एक्सेस के लिए दस्तावेज़ पिन करें",
-    "noDocs": "कोई आपातकालीन दस्तावेज़ पिन नहीं किया गया",
-    "pinned": "आपातकालीन एक्सेस में जोड़ा गया",
-    "unpinned": "आपातकालीन एक्सेस से हटाया गया"
   },
   "share": {
     "title": "दस्तावेज़ साझा करें",
@@ -221,7 +211,8 @@
       "immediately": "तुरंत",
       "after1min": "1 मिनट बाद",
       "after5mins": "5 मिनट बाद",
-      "after15mins": "15 मिनट बाद"
+      "after15mins": "15 मिनट बाद",
+      "after30secs": "After 30 seconds"
     }
   },
   "backup": {
@@ -557,5 +548,22 @@
     "reminderDescOld": "आपके अंतिम बैकअप को 30 दिन से अधिक हो चुके हैं।",
     "reminderDescNew": "आपने अभी तक अपने वॉल्ट का बैकअप नहीं लिया है।",
     "backUpAction": "बैकअप लें"
+  },
+  "pin": {
+    "currentPin": "Current PIN",
+    "enterCurrentPin": "Enter your current PIN",
+    "newPin": "New PIN",
+    "createNewPin": "Create a new PIN",
+    "confirmPin": "Confirm PIN",
+    "confirmNewPin": "Confirm your new PIN",
+    "pinsDontMatch": "PINs don't match",
+    "incorrectCurrentPin": "Incorrect current PIN",
+    "pinChangedSuccess": "PIN changed successfully"
+  },
+  "privacyPolicy": {
+    "title": "गोपनीयता नीति"
+  },
+  "termsOfUse": {
+    "title": "उपयोग की शर्तें"
   }
 }

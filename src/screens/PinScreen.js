@@ -232,7 +232,7 @@ const PinScreen = ({ isOverlay = false }) => {
         </TouchableOpacity>
       </View>
 
-      <ConfirmModal 
+      <ConfirmModal
         visible={showBiometricModal}
         title={t('settings.enableBiometric', 'Enable Biometrics')}
         message={t('onboarding.biometricPrompt', 'Would you like to use your fingerprint/face to unlock the app?')}

@@ -171,8 +171,17 @@ const DocumentViewerScreen = ({ route, navigation }) => {
     return documents.filter(d => doc.relatedDocs.includes(d.id));
   }, [doc?.relatedDocs, documents]);
 
-  const pdfSource = React.useMemo(() => ({ uri: doc.filePath, cache: true }), [doc.filePath]);
-  const imageSource = React.useMemo(() => ({ uri: doc.filePath, cache: 'force-cache' }), [doc.filePath]);
+  const pdfSource = React.useMemo(() => {
+    let uri = doc.filePath;
+    if (uri && !uri.startsWith('file://') && !uri.startsWith('http')) uri = `file://${uri}`;
+    return { uri, cache: true };
+  }, [doc.filePath]);
+
+  const imageSource = React.useMemo(() => {
+    let uri = doc.filePath;
+    if (uri && !uri.startsWith('file://') && !uri.startsWith('http')) uri = `file://${uri}`;
+    return { uri, cache: 'force-cache' };
+  }, [doc.filePath]);
 
   // Status Indicators
   const lastShareStr = React.useMemo(() => {

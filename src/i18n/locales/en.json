@@ -143,8 +143,6 @@
     },
     "chooseType": "Choose Document Type",
     "documentDetails": "Document Details",
-    "emergencyDoc": "Emergency Document",
-    "emergencyDocSubtitle": "Make available without unlock",
     "replaceFile": "Replace File",
     "updateConfirm": "Save changes to this document?",
     "notFound": "Document not found",
@@ -169,14 +167,6 @@
     "expiresIn": "Expires in {{days}} days",
     "expiredDaysAgo": "Expired {{days}} days ago",
     "expiresToday": "Expires today!"
-  },
-  "emergency": {
-    "title": "Emergency Access",
-    "subtitle": "Quick access to critical documents",
-    "addDocs": "Pin documents for emergency access",
-    "noDocs": "No emergency documents pinned",
-    "pinned": "Added to Emergency Access",
-    "unpinned": "Removed from Emergency Access"
   },
   "share": {
     "title": "Share Document",
@@ -223,7 +213,8 @@
       "immediately": "Immediately",
       "after1min": "After 1 minute",
       "after5mins": "After 5 minutes",
-      "after15mins": "After 15 minutes"
+      "after15mins": "After 15 minutes",
+      "after30secs": "After 30 seconds"
     }
   },
   "backup": {
@@ -559,5 +550,22 @@
     "reminderDescOld": "It's been over 30 days since your last backup.",
     "reminderDescNew": "You haven't backed up your vault yet.",
     "backUpAction": "Back Up"
+  },
+  "pin": {
+    "currentPin": "Current PIN",
+    "enterCurrentPin": "Enter your current PIN",
+    "newPin": "New PIN",
+    "createNewPin": "Create a new PIN",
+    "confirmPin": "Confirm PIN",
+    "confirmNewPin": "Confirm your new PIN",
+    "pinsDontMatch": "PINs don't match",
+    "incorrectCurrentPin": "Incorrect current PIN",
+    "pinChangedSuccess": "PIN changed successfully"
+  },
+  "privacyPolicy": {
+    "title": "Privacy Policy"
+  },
+  "termsOfUse": {
+    "title": "Terms of Use"
   }
 }

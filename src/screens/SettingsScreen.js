@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Text, TextInput, Switch, Modal, StatusBar, Platform, Linking } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppContext, storage } from '../store';
 import { deleteFile } from '../utils/fs';
@@ -17,6 +18,7 @@ import { formatDate } from '../utils/dateUtils';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { logActivity } from '../utils/dashboardUtils';
 import Share from 'react-native-share';
+import { version as appVersion } from '../../package.json';
 import { useIsFocused } from '@react-navigation/native';
 import LanguagePickerSheet from '../components/LanguagePickerSheet';
 import BottomSheetContainer from '../components/ui/BottomSheetContainer';
@@ -47,9 +49,9 @@ const SectionCard = ({ title, children, fontFamily }) => (
 const SettingsScreen = ({ navigation }) => {
   const isFocused = useIsFocused();
   const {
-    lockApp, members, saveMembers, documents, saveDocuments, verifyPin,
+    lockApp, members, saveMembers, documents, saveDocuments, verifyPin, savePin,
     isBiometricEnabled, toggleBiometric,
-    emergencyPin, setEmergencyPinValue,
+
     lockTimeout, setLockTimeoutValue,
     language, setLanguageValue,
     resetApp,
@@ -62,8 +64,10 @@ const SettingsScreen = ({ navigation }) => {
   const fontFamily = useLanguageFont();
   const insets = useSafeAreaInsets();
 
-  const [pinModal, setPinModal] = useState(false);
-  const [newEmergencyPin, setNewEmergencyPin] = useState('');
+  const [pinChangeStep, setPinChangeStep] = useState(0);
+  const [currentPinInput, setCurrentPinInput] = useState('');
+  const [newPinInput, setNewPinInput] = useState('');
+  const [confirmPinInput, setConfirmPinInput] = useState('');
   const [timeoutModal, setTimeoutModal] = useState(false);
   const [backupModal, setBackupModal] = useState(false);
   const [backupPwd, setBackupPwd] = useState('');
@@ -102,9 +106,7 @@ const SettingsScreen = ({ navigation }) => {
 
   const executeClearData = async () => {
     setClearDataModal(false);
-    for (const doc of documents) { if (doc.filePath) await deleteFile(doc.filePath); }
-    for (const member of members) { if (member.avatarPath) await deleteFile(member.avatarPath); }
-    resetApp();
+    await resetApp();
     showInfo(t('settings.resetAll'), t('common.done'));
   };
 
@@ -239,8 +241,10 @@ const SettingsScreen = ({ navigation }) => {
   const renderDivider = () => <View style={styles.divider} />;
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
-      {isFocused && <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />}
+    <View style={styles.container}>
+      <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.white }} />
+      <SafeAreaView edges={['left', 'right']} style={styles.container}>
+      {isFocused && <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} />}
       
       {/* APP BAR */}
       <View style={styles.appBar}>
@@ -307,13 +311,18 @@ const SettingsScreen = ({ navigation }) => {
             icon="lock-reset"
             title={t('settings.changePin')}
             fontFamily={fontFamily}
-            onPress={() => setPinModal(true)}
+            onPress={() => {
+              setCurrentPinInput('');
+              setNewPinInput('');
+              setConfirmPinInput('');
+              setPinChangeStep(1);
+            }}
           />
           {renderDivider()}
           <SettingItem
             icon="timer-outline"
             title={t('settings.lockTimeout')}
-            subtitle={lockTimeout === 'immediate' ? t('settings.timeoutOptions.immediately') : lockTimeout === '1m' ? t('settings.timeoutOptions.after1min') : lockTimeout === '15m' ? t('settings.timeoutOptions.after15mins') : t('settings.timeoutOptions.after5mins')}
+            subtitle={lockTimeout === 'immediate' ? t('settings.timeoutOptions.immediately') : lockTimeout === '30s' ? t('settings.timeoutOptions.after30secs') : lockTimeout === '1m' ? t('settings.timeoutOptions.after1min') : lockTimeout === 'never' ? t('settings.timeoutOptions.never', 'Never') : t('settings.timeoutOptions.after5mins')}
             fontFamily={fontFamily}
             onPress={() => setTimeoutModal(true)}
           />
@@ -327,18 +336,77 @@ const SettingsScreen = ({ navigation }) => {
           />
         </SectionCard>
 
-        <SectionCard title={t('settings.about', 'ABOUT')} fontFamily={fontFamily}>
+        <SectionCard title={t('settings.helpSupport', 'HELP & SUPPORT')} fontFamily={fontFamily}>
+          <SettingItem
+            icon="help-circle-outline"
+            title={t('settings.helpCenter', 'Help Center')}
+            subtitle={t('settings.helpCenterSub', 'Find answers to common questions')}
+            fontFamily={fontFamily}
+            onPress={() => navigation.navigate('HelpCenter')}
+          />
+          {renderDivider()}
+          <SettingItem
+            icon="email-outline"
+            title={t('settings.contactSupport', 'Contact Support')}
+            subtitle={t('settings.contactSupportSub', 'Get help with ParivarVault')}
+            fontFamily={fontFamily}
+            onPress={() => navigation.navigate('ContactSupport')}
+          />
+          {renderDivider()}
+          <SettingItem
+            icon="message-alert-outline"
+            title={t('settings.sendFeedback', 'Send Feedback')}
+            subtitle={t('settings.sendFeedbackSub', 'Share suggestions or report an issue')}
+            fontFamily={fontFamily}
+            onPress={() => navigation.navigate('SendFeedback')}
+          />
+        </SectionCard>
+
+        <SectionCard title={t('settings.privacyLegal', 'PRIVACY & LEGAL')} fontFamily={fontFamily}>
+          <SettingItem
+            icon="shield-lock-outline"
+            title={t('settings.privacyPolicy', 'Privacy Policy')}
+            fontFamily={fontFamily}
+            onPress={() => navigation.navigate('PrivacyPolicy')}
+          />
+          {renderDivider()}
+          <SettingItem
+            icon="file-document-outline"
+            title={t('settings.termsOfUse', 'Terms of Use')}
+            fontFamily={fontFamily}
+            onPress={() => navigation.navigate('TermsOfUse')}
+          />
+        </SectionCard>
+
+        <SectionCard title={t('settings.aboutSection', 'ABOUT')} fontFamily={fontFamily}>
+          <SettingItem
+            icon="information-outline"
+            title={t('settings.aboutParivarVault', 'About ParivarVault')}
+            subtitle={t('settings.aboutParivarVaultSub', 'Learn more about ParivarVault')}
+            fontFamily={fontFamily}
+            onPress={() => navigation.navigate('About')}
+          />
+          {renderDivider()}
           <SettingItem
             icon="share-variant-outline"
             title={t('settings.shareApp', 'Share App')}
+            subtitle={t('settings.shareAppSub', 'Share ParivarVault with family')}
             fontFamily={fontFamily}
             onPress={handleShareApp}
           />
           {renderDivider()}
           <SettingItem
-            icon="information-outline"
-            title={t('settings.version')}
-            subtitle="1.0.0"
+            icon="star-outline"
+            title={t('settings.rateApp', 'Rate the App')}
+            subtitle={t('settings.rateAppSub', 'Enjoying ParivarVault? Leave a review')}
+            fontFamily={fontFamily}
+            onPress={() => navigation.navigate('RateApp')}
+          />
+          {renderDivider()}
+          <SettingItem
+            icon="cellphone-information"
+            title={t('settings.version', 'Version')}
+            subtitle={appVersion}
             fontFamily={fontFamily}
             right={<View />}
           />
@@ -366,40 +434,111 @@ const SettingsScreen = ({ navigation }) => {
         onCancel={() => setClearDataModal(false)}
       />
 
-      {/* Emergency PIN Modal */}
-      <Modal visible={pinModal} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
+      {/* Change PIN Modal */}
+      <Modal visible={pinChangeStep > 0} transparent animationType="fade">
+        <View style={[styles.modalOverlay, { padding: 0 }]}>
+          <KeyboardAwareScrollView
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}
+            style={{ width: '100%' }}
+            enableOnAndroid={true}
+            extraScrollHeight={Platform.OS === 'ios' ? 20 : 40}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
               <View style={[styles.modalIconWrap, { backgroundColor: COLORS.primary + '15' }]}>
                 <Icon name="lock-reset" size={24} color={COLORS.primary} />
               </View>
               <Text style={[styles.modalTitle, { fontFamily }]}>{t('settings.changePin')}</Text>
             </View>
-            <Text style={[styles.modalDesc, { fontFamily }]}>{t('auth.enterPin')}</Text>
-            <TextInput
-              style={[styles.modalInput, { fontFamily }]}
-              keyboardType="number-pad"
-              secureTextEntry
-              maxLength={4}
-              value={newEmergencyPin}
-              onChangeText={setNewEmergencyPin}
-              placeholder="* * * *"
-              placeholderTextColor={COLORS.textMuted}
-            />
+            
+            {pinChangeStep === 1 && (
+              <>
+                <Text style={[styles.modalDesc, { fontFamily }]}>{t('pin.enterCurrentPin', 'Enter your current PIN')}</Text>
+                <TextInput
+                  style={[styles.modalInput, { fontFamily }]}
+                  keyboardType="number-pad"
+                  secureTextEntry
+                  maxLength={4}
+                  value={currentPinInput}
+                  onChangeText={setCurrentPinInput}
+                  placeholder="* * * *"
+                  placeholderTextColor={COLORS.textMuted}
+                />
+              </>
+            )}
+
+            {pinChangeStep === 2 && (
+              <>
+                <Text style={[styles.modalDesc, { fontFamily }]}>{t('pin.createNewPin', 'Create a new PIN')}</Text>
+                <TextInput
+                  style={[styles.modalInput, { fontFamily, marginBottom: 15 }]}
+                  keyboardType="number-pad"
+                  secureTextEntry
+                  maxLength={4}
+                  value={newPinInput}
+                  onChangeText={setNewPinInput}
+                  placeholder="* * * *"
+                  placeholderTextColor={COLORS.textMuted}
+                />
+              </>
+            )}
+
+            {pinChangeStep === 3 && (
+              <>
+                <Text style={[styles.modalDesc, { fontFamily }]}>{t('pin.confirmNewPin', 'Confirm your new PIN')}</Text>
+                <TextInput
+                  style={[styles.modalInput, { fontFamily }]}
+                  keyboardType="number-pad"
+                  secureTextEntry
+                  maxLength={4}
+                  value={confirmPinInput}
+                  onChangeText={setConfirmPinInput}
+                  placeholder="* * * *"
+                  placeholderTextColor={COLORS.textMuted}
+                />
+              </>
+            )}
+
             <View style={styles.modalBtns}>
-              <TouchableOpacity style={styles.modalBtnSecondary} onPress={() => { setEmergencyPinValue(null); setPinModal(false); }}>
-                <Text style={[styles.modalBtnSecondaryText, { fontFamily }]}>{t('common.cancel')}</Text>
+              <TouchableOpacity style={styles.modalBtnSecondary} onPress={() => {
+                if (pinChangeStep === 2) setPinChangeStep(1);
+                else setPinChangeStep(0);
+              }}>
+                <Text style={[styles.modalBtnSecondaryText, { fontFamily }]}>{pinChangeStep === 2 ? t('common.back', 'Back') : t('common.cancel', 'Cancel')}</Text>
               </TouchableOpacity>
+              
               <TouchableOpacity
-                style={[styles.modalBtnPrimary, newEmergencyPin.length !== 4 && { opacity: 0.5 }]}
-                disabled={newEmergencyPin.length !== 4}
-                onPress={() => { if (newEmergencyPin.length === 4) { setEmergencyPinValue(newEmergencyPin); setPinModal(false); showSuccess(t('toast.settingSaved')); } }}
+                style={[styles.modalBtnPrimary, ((pinChangeStep === 1 && currentPinInput.length !== 4) || (pinChangeStep === 2 && newPinInput.length !== 4) || (pinChangeStep === 3 && confirmPinInput.length !== 4)) && { opacity: 0.5 }]}
+                disabled={(pinChangeStep === 1 && currentPinInput.length !== 4) || (pinChangeStep === 2 && newPinInput.length !== 4) || (pinChangeStep === 3 && confirmPinInput.length !== 4)}
+                onPress={() => {
+                  if (pinChangeStep === 1) {
+                    if (verifyPin(currentPinInput)) {
+                      setPinChangeStep(2);
+                    } else {
+                      showError(t('common.error', 'Error'), t('pin.incorrectCurrentPin', 'Incorrect current PIN'));
+                      setCurrentPinInput('');
+                    }
+                  } else if (pinChangeStep === 2) {
+                    setPinChangeStep(3);
+                  } else if (pinChangeStep === 3) {
+                    if (newPinInput === confirmPinInput) {
+                      savePin(newPinInput);
+                      setPinChangeStep(0);
+                      showSuccess(t('pin.pinChangedSuccess', 'PIN changed successfully'));
+                    } else {
+                      showError(t('common.error', 'Error'), t('pin.pinsDontMatch', "PINs don't match"));
+                      setConfirmPinInput('');
+                    }
+                  }
+                }}
               >
-                <Text style={[styles.modalBtnPrimaryText, { fontFamily }]}>{t('common.save')}</Text>
+                <Text style={[styles.modalBtnPrimaryText, { fontFamily }]}>{pinChangeStep === 3 ? t('common.save') : t('common.next')}</Text>
               </TouchableOpacity>
             </View>
           </View>
+          </KeyboardAwareScrollView>
         </View>
       </Modal>
 
@@ -414,7 +553,7 @@ const SettingsScreen = ({ navigation }) => {
               <Text style={[styles.modalTitle, { fontFamily }]}>{t('settings.lockTimeout')}</Text>
             </View>
             <View style={styles.radioGroup}>
-              {['immediate', '1m', '5m', '15m'].map(val => (
+              {['immediate', '30s', '1m', '5m', 'never'].map(val => (
                 <TouchableOpacity
                   key={val}
                   style={[styles.radioRow, lockTimeout === val && styles.radioRowActive]}
@@ -425,49 +564,60 @@ const SettingsScreen = ({ navigation }) => {
                   }}
                 >
                   <Text style={[styles.radioLabel, { fontFamily }, lockTimeout === val && { color: COLORS.primary, fontWeight: '600' }]}>
-                    {val === 'immediate' ? t('settings.timeoutOptions.immediately') : val === '1m' ? t('settings.timeoutOptions.after1min') : val === '15m' ? t('settings.timeoutOptions.after15mins') : t('settings.timeoutOptions.after5mins')}
+                    {val === 'immediate' ? t('settings.timeoutOptions.immediately') : val === '30s' ? t('settings.timeoutOptions.after30secs') : val === '1m' ? t('settings.timeoutOptions.after1min') : val === 'never' ? t('settings.timeoutOptions.never', 'Never') : t('settings.timeoutOptions.after5mins')}
                   </Text>
                   <Icon name={lockTimeout === val ? 'radiobox-marked' : 'radiobox-blank'} size={24} color={lockTimeout === val ? COLORS.primary : COLORS.border} />
                 </TouchableOpacity>
               ))}
             </View>
-            <TouchableOpacity style={styles.modalBtnSecondary} onPress={() => setTimeoutModal(false)}>
-              <Text style={[styles.modalBtnSecondaryText, { fontFamily }]}>{t('common.cancel')}</Text>
-            </TouchableOpacity>
+            <View style={styles.modalBtns}>
+              <TouchableOpacity style={styles.modalBtnSecondary} onPress={() => setTimeoutModal(false)}>
+                <Text style={[styles.modalBtnSecondaryText, { fontFamily }]}>{t('common.cancel')}</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>
 
       {/* Backup Modal */}
       <Modal visible={backupModal} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <View style={[styles.modalIconWrap, { backgroundColor: COLORS.primary + '15' }]}>
-                <Icon name={isRestoring ? 'cloud-download-outline' : 'cloud-upload-outline'} size={24} color={COLORS.primary} />
+        <View style={[styles.modalOverlay, { padding: 0 }]}>
+          <KeyboardAwareScrollView
+            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}
+            style={{ width: '100%' }}
+            enableOnAndroid={true}
+            extraScrollHeight={Platform.OS === 'ios' ? 20 : 40}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <View style={[styles.modalIconWrap, { backgroundColor: COLORS.primary + '15' }]}>
+                  <Icon name={isRestoring ? 'cloud-download-outline' : 'cloud-upload-outline'} size={24} color={COLORS.primary} />
+                </View>
+                <Text style={[styles.modalTitle, { fontFamily }]}>{isRestoring ? t('backup.restoreTitle') : t('backup.createBackup')}</Text>
               </View>
-              <Text style={[styles.modalTitle, { fontFamily }]}>{isRestoring ? t('backup.restoreTitle') : t('backup.createBackup')}</Text>
+              <Text style={[styles.modalDesc, { fontFamily }]}>{isRestoring ? t('backup.restorePassword') : t('backup.backupPassword')}</Text>
+              <TextInput
+                style={[styles.modalInput, { fontFamily }]}
+                secureTextEntry
+                value={backupPwd}
+                onChangeText={setBackupPwd}
+                placeholder="PIN"
+                keyboardType="number-pad"
+                maxLength={4}
+                placeholderTextColor={COLORS.textMuted}
+              />
+              <View style={styles.modalBtns}>
+                <TouchableOpacity style={styles.modalBtnSecondary} onPress={() => setBackupModal(false)}>
+                  <Text style={[styles.modalBtnSecondaryText, { fontFamily }]}>{t('common.cancel')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={[styles.modalBtnPrimary, backupPwd.length < 4 && { opacity: 0.5 }]} disabled={backupPwd.length < 4} onPress={isRestoring ? handleRestore : handleCreateBackup}>
+                  <Text style={[styles.modalBtnPrimaryText, { fontFamily }]}>{t('common.confirm')}</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-            <Text style={[styles.modalDesc, { fontFamily }]}>{isRestoring ? t('backup.restorePassword') : t('backup.backupPassword')}</Text>
-            <TextInput
-              style={[styles.modalInput, { fontFamily }]}
-              secureTextEntry
-              value={backupPwd}
-              onChangeText={setBackupPwd}
-              placeholder="PIN"
-              keyboardType="number-pad"
-              maxLength={4}
-              placeholderTextColor={COLORS.textMuted}
-            />
-            <View style={styles.modalBtns}>
-              <TouchableOpacity style={styles.modalBtnSecondary} onPress={() => setBackupModal(false)}>
-                <Text style={[styles.modalBtnSecondaryText, { fontFamily }]}>{t('common.cancel')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.modalBtnPrimary, backupPwd.length < 4 && { opacity: 0.5 }]} disabled={backupPwd.length < 4} onPress={isRestoring ? handleRestore : handleCreateBackup}>
-                <Text style={[styles.modalBtnPrimaryText, { fontFamily }]}>{t('common.confirm')}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+          </KeyboardAwareScrollView>
         </View>
       </Modal>
 
@@ -584,6 +734,7 @@ const SettingsScreen = ({ navigation }) => {
             </ScrollView>
       </BottomSheetContainer>
     </SafeAreaView>
+    </View>
   );
 };
 
