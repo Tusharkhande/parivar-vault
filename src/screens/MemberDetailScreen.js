@@ -129,25 +129,24 @@ const MemberDetailScreen = ({ route, navigation }) => {
 
   const relationTranslated = t(`relations.${member.relation.toLowerCase()}`, member.relation);
 
-  if (!member || loading) {
-    return (
-      <View style={styles.container}>
-        <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.white }} />
-        <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} translucent={false} />
-        <View style={styles.appBar}>
-          <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.goBack()}>
-            <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
-          </TouchableOpacity>
-        </View>
-        <MemberDetailSkeleton />
-      </View>
-    );
-  }
+
 
   return (
     <View style={styles.container}>
       <SafeAreaView edges={['top']} style={{ backgroundColor: COLORS.white }} />
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.white} translucent={false} />
+
+      {loading ? (
+        <>
+          <View style={styles.appBar}>
+            <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.goBack()}>
+              <Icon name="arrow-left" size={24} color={COLORS.textPrimary} />
+            </TouchableOpacity>
+          </View>
+          <MemberDetailSkeleton />
+        </>
+      ) : (
+        <>
 
       <SelectionHeader allSelectableIds={filteredDocs.map(d => d.id)} />
 
@@ -234,6 +233,8 @@ const MemberDetailScreen = ({ route, navigation }) => {
           contentContainerStyle={[styles.list, { paddingBottom: Math.max(insets.bottom + 88, 104) }]}
           showsVerticalScrollIndicator={false}
         />
+      )}
+      </>
       )}
 
       {/* Floating Action Button */}

@@ -6,9 +6,9 @@
     "edit": "संपादित करा",
     "share": "शेअर करा",
     "back": "मागे",
-    "next": "पुढे",
+    "next": "पुढील",
     "skip": "वगळा",
-    "done": "झाले",
+    "done": "पूर्ण",
     "yes": "होय",
     "no": "नाही",
     "loading": "लोड होत आहे...",
@@ -23,12 +23,32 @@
     "replace": "बदला",
     "pleaseSelectDate": "कृपया एक तारीख निवडा",
     "deleting": "हटवले जात आहे...",
-    "success": "यश",
+    "success": "यशस्वी",
     "sharing": "शेअर केले जात आहे...",
     "preparing": "तयार करत आहे...",
     "error": "त्रुटी",
     "saving": "जतन करत आहे...",
-    "enable": "सक्षम करा"
+    "enable": "सक्षम करा",
+    "continue": "पुढे जा",
+    "invalidDate": "अवैध तारीख",
+    "unknown": "अज्ञात",
+    "expired": "कालबाह्य",
+    "move": "हलवा",
+    "month": "Month",
+    "year": "Year",
+    "selectMonthYear": "Select Month & Year",
+    "all": "सर्व",
+    "submit": "सबमिट करा",
+    "processing": "प्रक्रिया करत आहे...",
+    "retry": "पुन्हा प्रयत्न करा",
+    "viewAll": "सर्व पहा",
+    "noDob": "जन्मतारीख नाही",
+    "moved": "हलवले",
+    "deleted": "हटवले",
+    "review": "पुनरावलोकन",
+    "clearFilters": "फिल्टर साफ करा",
+    "saved": "जतन केले",
+    "updated": "अपडेट केले"
   },
   "auth": {
     "enterPin": "तुमचा PIN टाका",
@@ -58,7 +78,9 @@
     "slide3Subtitle": "आणीबाणीच्या परिस्थितीत महत्त्वाच्या कागदपत्रांपर्यंत त्वरित प्रवेश करा",
     "getStarted": "सुरू करा",
     "restoreBackup": "आधीच बॅकअप आहे? पुनर्संचयित करा",
-    "biometricPrompt": "अॅप अनलॉक करण्यासाठी तुम्ही तुमचा फिंगरप्रिंट/चेहरा वापरू इच्छिता?"
+    "biometricPrompt": "अ‍ॅप अनलॉक करण्यासाठी तुम्हाला तुमच्या फिंगरप्रिंट/चेहऱ्याचा वापर करायचा आहे का?",
+    "chooseLanguage": "तुमची भाषा निवडा",
+    "selectPreferredLanguage": "तुमची पसंतीची भाषा निवडा"
   },
   "home": {
     "title": "परिवार व्हॉल्ट",
@@ -68,7 +90,9 @@
     "storageUsed": "वापरलेले स्टोरेज",
     "addMember": "सदस्य जोडा",
     "noMembers": "अद्याप कोणताही कुटुंब सदस्य जोडला नाही",
-    "noMembersSubtitle": "पहिला सदस्य जोडण्यासाठी + दाबा"
+    "noMembersSubtitle": "पहिला सदस्य जोडण्यासाठी + दाबा",
+    "addDocument": "दस्तऐवज जोडा",
+    "recentDocuments": "अलीकडील दस्तऐवज"
   },
   "member": {
     "addTitle": "सदस्य जोडा",
@@ -105,7 +129,12 @@
     "editMember": "सदस्य संपादित करा",
     "deleteMember": "सदस्य हटवा",
     "deleteWarningSubtitle": "हा सदस्य आणि सर्व संबंधित दस्तऐवज हटवा.",
-    "addAction": "सदस्य जोडा"
+    "addAction": "सदस्य जोडा",
+    "galleryError": "गॅलरीमध्ये प्रवेश नाही.",
+    "duplicateError": "सदस्य आधीपासून अस्तित्वात आहे.",
+    "namePlaceholder": "e.g. Rajesh Kumar",
+    "cannotDeleteLast": "शेवटच्या सदस्याला हटवू शकत नाही.",
+    "deleteError": "हटवण्यात अयशस्वी."
   },
   "documents": {
     "title": "दस्तऐवज",
@@ -155,7 +184,36 @@
     "all": "सर्व",
     "selectMultiple": "एकाधिक निवडा",
     "count_one": "1 दस्तऐवज",
-    "count_other": "{{count}} दस्तऐवज"
+    "count_other": "{{count}} दस्तऐवज",
+    "notes": "नोट्स",
+    "relatedDocs": "संबंधित दस्तऐवज",
+    "largeFile": "मोठी फाईल",
+    "uploadSource": "फाईल स्रोत निवडा",
+    "sourceGallery": "गॅलरी",
+    "sourceFiles": "PDF फाईल",
+    "sourceScan": "दस्तऐवज स्कॅन करा",
+    "importError": "फाईल आयात करता आली नाही.",
+    "galleryError": "गॅलरीमध्ये प्रवेश नाही.",
+    "cameraPermission": "कॅमेरा परवानगी आवश्यक आहे.",
+    "scannerFailed": "कॅप्चर अयशस्वी.",
+    "duplicateError": "हा दस्तऐवज आधीपासून अस्तित्वात आहे.",
+    "expiryBeforeIssue": "समाप्ती तारीख जारी करण्याच्या तारखेपूर्वी असू शकत नाही.",
+    "saveError": "सेव्ह करण्यात अक्षम.",
+    "editDoc": "दस्तऐवज संपादित करा",
+    "addDoc": "दस्तऐवज जोडा",
+    "uploadDoc": "दस्तऐवज अपलोड करा",
+    "uploadSubtitle": "गॅलरी, फाईल्स किंवा स्कॅन",
+    "fields": {
+      "owner": "कुटुंबातील सदस्य"
+    },
+    "deleteError": "हटवण्यात अयशस्वी.",
+    "shareError": "शेअर करण्यात अयशस्वी.",
+    "moveError": "हलवण्यात अयशस्वी.",
+    "fileErrorTitle": "दिखवण्यास अक्षम",
+    "fileErrorSub": "फाईल करप्ट असू शकते.",
+    "noDocumentsYet": "अद्याप कोणतेही दस्तऐवज नाहीत",
+    "addFirstDoc": "पहिला दस्तऐवज जोडण्यासाठी + वापरा.",
+    "selectMemberTitle": "सदस्य निवडा"
   },
   "reminders": {
     "title": "स्मरणपत्रे",
@@ -212,8 +270,32 @@
       "after1min": "1 मिनिटानंतर",
       "after5mins": "5 मिनिटांनंतर",
       "after15mins": "15 मिनिटांनंतर",
-      "after30secs": "After 30 seconds"
-    }
+      "after30secs": "After 30 seconds",
+      "never": "कधीही नाही"
+    },
+    "enterPin": "अ‍ॅप पिन प्रविष्ट करा",
+    "wrongPin": "चुकीचा पिन",
+    "enableBiometric": "बायोमेट्रिक्स सक्षम करा",
+    "vault": "वॉल्ट",
+    "appearance": "देखावा",
+    "helpSupport": "मदत आणि समर्थन",
+    "helpCenter": "मदत केंद्र",
+    "helpCenterSub": "सामान्य प्रश्नांची उत्तरे शोधा",
+    "contactSupport": "समर्थनाशी संपर्क साधा",
+    "contactSupportSub": "परिवार वॉल्ट बाबत मदत मिळवा",
+    "sendFeedback": "अभिप्राय पाठवा",
+    "sendFeedbackSub": "सूचना शेअर करा किंवा समस्येची तक्रार करा",
+    "privacyLegal": "गोपनीयता आणि कायदेशीर",
+    "privacyPolicy": "गोपनीयता धोरण",
+    "termsOfUse": "वापराच्या अटी",
+    "aboutSection": "याबद्दल",
+    "aboutParivarVault": "परिवार वॉल्ट बद्दल",
+    "aboutParivarVaultSub": "परिवार वॉल्ट बद्दल अधिक जाणून घ्या",
+    "shareApp": "ॲप शेअर करा",
+    "shareAppSub": "कुटुंबासोबत शेअर करा",
+    "rateApp": "ॲपला रेट करा",
+    "rateAppSub": "पुनरावलोकन द्या",
+    "resetAllDesc": "हे सर्व काही हटवेल."
   },
   "backup": {
     "title": "बॅकअप आणि पुनर्संचयन",
@@ -230,7 +312,17 @@
     "restoreStarted": "डेटा पुनर्संचयित होत आहे...",
     "restoreSuccess": "सर्व डेटा यशस्वीरित्या पुनर्संचयित झाला",
     "restoreFailed": "पुनर्संचयन अयशस्वी. अवैध फाईल किंवा चुकीचा पासवर्ड.",
-    "wrongPassword": "चुकीचा पासवर्ड. बॅकअप डिक्रिप्ट होऊ शकला नाही."
+    "wrongPassword": "चुकीचा पासवर्ड. बॅकअप डिक्रिप्ट होऊ शकला नाही.",
+    "enterPassword": "पासवर्ड टाका",
+    "passwordDesc": "कृपया पासवर्ड टाका.",
+    "password": "पासवर्ड",
+    "shareTitle": "बॅकअप शेअर करा",
+    "shareMessage": "ही माझी बॅकअप फाईल आहे.",
+    "corruptFormat": "फाईल अवैध आहे.",
+    "passwordLength": "पिन किमान 4 अंकी असावा",
+    "storageFull": "स्टोरेज पूर्ण असू शकते.",
+    "backupCreated": "बॅकअप तयार केले",
+    "shareDesc": "हे सुरक्षित ठेवा!"
   },
   "storage": {
     "title": "स्टोरेज",
@@ -244,7 +336,9 @@
     "freeUp": "स्टोरेज व्यवस्थापित करा",
     "freed": "{{size}} मुक्त केले",
     "optimized": "सर्व काही उत्तम दिसत आहे!",
-    "optimizedDesc": "तुमचा स्टोरेज पूर्णपणे ऑप्टिमाइझ केला आहे. कोणत्याही मोठ्या किंवा गहाळ फाइल्स आढळल्या नाहीत."
+    "optimizedDesc": "तुमचा स्टोरेज पूर्णपणे ऑप्टिमाइझ केला आहे. कोणत्याही मोठ्या किंवा गहाळ फाइल्स आढळल्या नाहीत.",
+    "largeFiles": "Large Files",
+    "duplicates": "Duplicates"
   },
   "toast": {
     "pinWrong": "चुकीचा PIN",
@@ -291,7 +385,15 @@
     "sort_az": "नाव A-Z",
     "sort_za": "नाव Z-A",
     "sort_newest": "नवीनतम प्रथम",
-    "sort_expiring": "सर्वात लवकर संपणारे"
+    "sort_expiring": "सर्वात लवकर संपणारे",
+    "reset": "रीसेट करा",
+    "type": "TYPE",
+    "categoryLabel": "CATEGORY",
+    "memberLabel": "MEMBER",
+    "status_upcoming": "आगामी",
+    "status_today": "आज",
+    "status_overdue": "थकीत",
+    "clearFilters": "फिल्टर साफ करा"
   },
   "dashboard": {
     "goodMorning": "शुभ सकाळ",
@@ -312,7 +414,7 @@
     "validDocuments": "वैध दस्तऐवज",
     "expiredDocuments": "कालबाह्य दस्तऐवज",
     "storageUsed": "स्टोरेज वापर",
-    "urgentAlerts": "⚠️ लक्ष द्या",
+    "urgentAlerts": "लक्ष द्या",
     "seeAll": "सर्व पहा",
     "renewNow": "आता नूतनीकरण करा",
     "addDocument": "दस्तऐवज जोडा",
@@ -340,7 +442,11 @@
     "moreCategories": "आणखी {{count}} श्रेण्या",
     "selectMember": "सदस्य निवडा",
     "selectMemberSubtitle": "कोणासाठी दस्तऐवज जोडायचे ते निवडा",
-    "backupRestored": "बॅकअप रिस्टोअर केला"
+    "backupRestored": "बॅकअप रिस्टोअर केला",
+    "secureSubtitle": "तुमच्या कुटुंबाची वॉल्ट सुरक्षित आहे",
+    "overview": "आढावा",
+    "noDocumentsText": "आवश्यक दस्तऐवज गहाळ आहेत",
+    "documents": "दस्तऐवज"
   },
   "bulk": {
     "selected": "{{count}} निवडले",
@@ -375,7 +481,11 @@
     "zipTitle": "ZIP तयार करा",
     "zipDesc": "शेअर करण्यापूर्वी निवडलेले दस्तऐवज ZIP संग्रहात संकुचित करा.",
     "downloadTitle": "डाउनलोड करा",
-    "downloadDesc": "निवडलेले दस्तऐवज डाउनलोड फोल्डरमध्ये जतन करा."
+    "downloadDesc": "निवडलेले दस्तऐवज डाउनलोड फोल्डरमध्ये जतन करा.",
+    "shareZipDesc": "शेअर करण्यासाठी एक .zip फाईल तयार करा.",
+    "saveToDevice": "डिव्हाइसमध्ये सेव्ह करा",
+    "saveDesc": "थेट फोन स्टोरेजमध्ये डाउनलोड करा.",
+    "moveBody": "दस्तऐवज हलवण्यासाठी सदस्य निवडा"
   },
   "ocr": {
     "bannerTitle": "प्रतिमेवरून स्वयं-भरा",
@@ -398,7 +508,14 @@
     "tip3": "संपूर्ण दस्तऐवज फ्रेममध्ये ठेवा",
     "tip4": "अस्पष्टता टाळण्यासाठी कॅमेरा स्थिर ठेवा",
     "fieldFilled": "स्वयं-भरले",
-    "expiryFilled": "समाप्ती तारीख आपोआप सापडली"
+    "expiryFilled": "समाप्ती तारीख आपोआप सापडली",
+    "autoFilledSuccess": "✨ दस्तऐवज तपशील काढले",
+    "noFields": "कोणतेही फील्ड आढळले नाही.",
+    "noTextDetected": "कोणताही मजकूर आढळला नाही.",
+    "failed": "स्कॅन अयशस्वी.",
+    "autoFilled": "ऑटो-फील",
+    "extracting": "तपशील काढत आहे...",
+    "autoDetectHelper": "स्वयंचलितपणे शोधले जाईल."
   },
   "relations": {
     "self": "स्वतः",
@@ -442,7 +559,8 @@
     "linkedCount": "{{count}} लिंक केलेले",
     "noRelatedDocs": "कोणतीही संबंधित कागदपत्रे नाहीत",
     "manageLinks": "लिंक व्यवस्थापित करा",
-    "searchPlaceholder": "कागदपत्रे शोधा..."
+    "searchPlaceholder": "कागदपत्रे शोधा...",
+    "subtitle": "लिंक करण्यासाठी दस्तऐवज निवडा"
   },
   "health": {
     "title": "तिजोरीचे आरोग्य",
@@ -519,23 +637,158 @@
     "reminderTitle": "बॅकअपची शिफारस केली आहे",
     "reminderDescOld": "तुमच्या शेवटच्या बॅकअपला 30 दिवसांहून अधिक काळ लोटला आहे.",
     "reminderDescNew": "तुम्ही अद्याप तुमच्या व्हॉल्टचा बॅकअप घेतलेला नाही.",
-    "backUpAction": "बॅकअप घ्या"
+    "backUpAction": "बॅकअप घ्या",
+    "statusRestored": "बॅकअप पुनर्संचयित",
+    "restoredDesc": "तुमचे दस्तऐवज तुमच्या वॉल्टमध्ये विलीन केले आहेत."
   },
   "pin": {
     "currentPin": "Current PIN",
-    "enterCurrentPin": "Enter your current PIN",
+    "enterCurrentPin": "तुमचा सध्याचा पिन टाका",
     "newPin": "New PIN",
-    "createNewPin": "Create a new PIN",
+    "createNewPin": "नवीन पिन तयार करा",
     "confirmPin": "Confirm PIN",
-    "confirmNewPin": "Confirm your new PIN",
-    "pinsDontMatch": "PINs don't match",
-    "incorrectCurrentPin": "Incorrect current PIN",
-    "pinChangedSuccess": "PIN changed successfully"
+    "confirmNewPin": "तुमच्या नवीन पिनची पुष्टी करा",
+    "pinsDontMatch": "पिन जुळत नाहीत",
+    "incorrectCurrentPin": "सध्याचा पिन चुकीचा आहे",
+    "pinChangedSuccess": "पिन यशस्वीरित्या बदलला",
+    "wrongPin": "चुकीचा पिन"
   },
   "privacyPolicy": {
     "title": "गोपनीयता धोरण"
   },
   "termsOfUse": {
     "title": "वापराच्या अटी"
+  },
+  "about": {
+    "title": "About ParivarVault",
+    "tagline": "तुमची कागदपत्रे एका जागी",
+    "desc": "परिवार वॉल्ट महत्त्वाची कागदपत्रे व्यवस्थापित करण्यात मदत करते.",
+    "keyFeatures": "मुख्य वैशिष्ट्ये",
+    "featVault": "दस्तऐवज वॉल्ट",
+    "featVaultDesc": "कागदपत्रे साठवा आणि व्यवस्थापित करा",
+    "featMembers": "कुटुंबातील सदस्य",
+    "featMembersDesc": "प्रोफाइल व्यवस्थापित करा",
+    "featSearch": "शोध",
+    "featSearchDesc": "कोणतेही दस्तऐवज शोधा",
+    "featReminders": "स्मरणपत्रे",
+    "featRemindersDesc": "नूतनीकरण ट्रॅक करा",
+    "featBackup": "बॅकअप आणि रिस्टोअर",
+    "featBackupDesc": "एनक्रिप्टेड बॅकअप",
+    "featSecurity": "पिन सुरक्षा",
+    "featSecurityDesc": "तुमचा डेटा सुरक्षित ठेवा",
+    "appInfo": "ॲप माहिती",
+    "version": "आवृत्ती",
+    "madeFor": "कुटुंबांसाठी बनवले आहे.",
+    "copyright": "© ${currentYear} परिवार वॉल्ट"
+  },
+  "contactSupport": {
+    "notConfigured": "Not Configured",
+    "whatsappNotConfigured": "WhatsApp कॉन्फिगर केलेले नाही.",
+    "whatsappPrefill": "नमस्कार, मला मदत हवी आहे.",
+    "whatsappNotInstalled": "WhatsApp इंस्टॉल केलेले नाही.",
+    "whatsappError": "WhatsApp उघडता आले नाही.",
+    "title": "समर्थनाशी संपर्क साधा",
+    "intro": "तुम्हाला मदत हवी आहे का?",
+    "desc": "आमच्याशी संपर्क साधा.",
+    "contactOptions": "संपर्क पर्याय",
+    "emailSupport": "ईमेल समर्थन",
+    "whatsappSupport": "WhatsApp समर्थन",
+    "whatsappDesc": "WhatsApp वर चॅट करा",
+    "beforeContacting": "संपर्क करण्यापूर्वी",
+    "checkHelpCenter": "मदत केंद्र पहा.",
+    "openHelpCenter": "मदत केंद्र उघडा"
+  },
+  "helpCenter": {
+    "gettingStarted": "सुरुवात करा",
+    "qWhatIs": "परिवार वॉल्ट काय आहे?",
+    "aWhatIs": "परिवार वॉल्ट हे एक स्थानिक ॲप्लिकेशन आहे जे कुटुंबांना त्यांच्या डिव्हाइसवर महत्त्वाची कागदपत्रे सुरक्षितपणे व्यवस्थापित करण्यात मदत करते.",
+    "qAddMember": "मी कुटुंबातील सदस्याला कसे जोडू?",
+    "aAddMember": "कुटुंब टॅबवर जा आणि नवीन सदस्य जोडण्यासाठी '+' बटणावर टॅप करा.",
+    "qAddDoc": "मी दस्तऐवज कसा जोडू?",
+    "aAddDoc": "दस्तऐवज टॅबवर जा आणि '+' बटणावर टॅप करा, किंवा एखादा सदस्य निवडा आणि त्यांच्या प्रोफाईल अंतर्गत दस्तऐवज जोडा.",
+    "documents": "दस्तऐवज",
+    "qFindDoc": "मी दस्तऐवज कसा शोधू?",
+    "aFindDoc": "नाव किंवा श्रेणीनुसार शोधण्यासाठी होम किंवा दस्तऐवज स्क्रीनच्या शीर्षस्थानी असलेल्या शोध बारचा वापर करा.",
+    "qViewDoc": "मी दस्तऐवज कसा पाहू?",
+    "aViewDoc": "दस्तऐवज व्ह्यूअर उघडण्यासाठी सूचीतील कोणत्याही दस्तऐवजावर टॅप करा.",
+    "qOrganizeDoc": "मी दस्तऐवज कसे व्यवस्थापित करू?",
+    "aOrganizeDoc": "दस्तऐवज कुटुंबातील सदस्य आणि श्रेणीनुसार स्वयंचलितपणे व्यवस्थापित केले जातात. तुम्ही दस्तऐवज सदस्यांदरम्यान हलवू शकता.",
+    "reminders": "स्मरणपत्रे",
+    "qRemindersWork": "स्मरणपत्रे कशी काम करतात?",
+    "aRemindersWork": "तुम्ही सानुकूल स्मरणपत्रे सेट करू शकता किंवा समाप्ती तारखा असलेल्या दस्तऐवजांसाठी स्वयंचलित अनुस्मारकांवर विसंबून राहू शकता.",
+    "qUpcomingReminders": "मी आगामी स्मरणपत्रे कुठे पाहू शकतो?",
+    "aUpcomingReminders": "स्मरणपत्रे टॅबमध्ये तुमचे सर्व आगामी अलर्ट पहा.",
+    "security": "सुरक्षा",
+    "qChangePin": "मी माझा पिन कसा बदलू?",
+    "aChangePin": "सेटिंग्ज > पिन बदला वर जा, तुमचा सध्याचा पिन टाका आणि नंतर नवीन पिन तयार करा.",
+    "qBiometric": "बायोमेट्रिक अनलॉक कसे काम करते?",
+    "aBiometric": "जर तुमचे डिव्हाइस फिंगरप्रिंट किंवा फेस अनलॉकला सपोर्ट करत असेल, तर तुम्ही बायोमेट्रिक अनलॉक सक्षम करू शकता.",
+    "qLock": "वॉल्ट कधी लॉक होते?",
+    "aLock": "पार्श्वभूमीत पाठवल्यावर तुमची लॉक टाइमआउट सेटिंगच्या आधारे ॲप आपोआप लॉक होते.",
+    "backupRestore": "बॅकअप आणि पुनर्संचयित करा",
+    "qBackup": "मी बॅकअप कसा तयार करू?",
+    "aBackup": "सेटिंग्ज > बॅकअप केंद्र > बॅकअप तयार करा वर जा.",
+    "qRestore": "मी माझी वॉल्ट कशी पुनर्संचयित करू?",
+    "aRestore": "सेटिंग्ज > बॅकअप केंद्र > बॅकअप पुनर्संचयित करा वर जा.",
+    "settings": "सेटिंग्ज",
+    "qLang": "मी ॲपची भाषा कशी बदलू?",
+    "aLang": "तुमची आवडती भाषा निवडण्यासाठी सेटिंग्ज > भाषा वर जा.",
+    "qLockTimeout": "मी लॉक टाइमआउट कसा बदलू?",
+    "aLockTimeout": "सेटिंग्ज > लॉक टाइमआउट वर जा आणि तुमचा कालावधी निवडा.",
+    "qReset": "जेव्हा मी सर्व डेटा रीसेट करतो तेव्हा काय होते?",
+    "aReset": "सर्व डेटा रीसेट केल्याने तुमच्या डिव्हाइसवरून सर्व सदस्य आणि दस्तऐवज कायमचे हटवले जातात.",
+    "title": "मदत केंद्र",
+    "intro": "परिवार वॉल्ट वापरण्याबद्दल सामान्य प्रश्नांची उत्तरे शोधा.",
+    "stillNeedHelp": "अजूनही मदत हवी आहे का?",
+    "cantFind": "जे हवे आहे ते सापडले नाही?",
+    "openContactSupport": "समर्थनाशी संपर्क साधा",
+    "openSendFeedback": "अभिप्राय पाठवा"
+  },
+  "emptyState": {
+    "documents": {
+      "title": "अद्याप कोणतेही दस्तऐवज नाहीत",
+      "desc": "तुमचा पहिला दस्तऐवज जोडून तुमच्या कुटुंबाची सुरक्षित वॉल्ट बनवण्यास सुरुवात करा."
+    },
+    "members": {
+      "title": "कोणतेही कुटुंब सदस्य नाहीत",
+      "desc": "प्रथम सदस्य जोडा."
+    },
+    "reminders": {
+      "title": "तुम्ही सर्व पूर्ण केले आहे",
+      "desc": "सध्या कोणत्याही कृतीची आवश्यकता नाही."
+    },
+    "noResults": {
+      "title": "कोणतेही निकाल आढळले नाहीत",
+      "desc": "दुसरा कीवर्ड वापरून पहा."
+    },
+    "search": {
+      "title": "तुमचे वॉल्ट शोधा",
+      "desc": "दस्तऐवज, सदस्य शोधा."
+    },
+    "category": {
+      "title": "या श्रेणीत कोणतेही दस्तऐवज नाहीत",
+      "desc": "दुसरी श्रेणी वापरून पहा."
+    }
+  },
+  "rateApp": {
+    "unavailable": "लिंक उपलब्ध नाही.",
+    "title": "रेट करा",
+    "enjoying": "ॲप आवडले?",
+    "desc": "आम्हाला तुमचे मत सांगा.",
+    "shareExp": "Google Play वर पुनरावलोकन द्या.",
+    "ratePlayStore": "Google Play वर रेट करा"
+  },
+  "sendFeedback": {
+    "emptyError": "अभिप्राय रिक्त असू शकत नाही.",
+    "emailError": "ईमेल ॲप उघडले नाही.",
+    "title": "अभिप्राय पाठवा",
+    "intro": "आम्हाला तुमचे मत सांगा.",
+    "feedbackType": "अभिप्रायाचा प्रकार",
+    "yourFeedback": "तुमचा अभिप्राय",
+    "placeholder": "आम्हाला सांगा...",
+    "send": "पाठवा"
+  },
+  "tab": {
+    "settings": "सेटिंग्ज"
   }
 }

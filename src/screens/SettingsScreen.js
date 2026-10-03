@@ -657,14 +657,14 @@ const SettingsScreen = ({ navigation }) => {
             if (history.length === 0) return (
               <EmptyState icon="history" title="No Share History" subtitle="Documents you share will appear here." />
             );
-            return history.map(item => (
-              <View key={item.id} style={styles.historyCard}>
+            return history.map((item, index) => (
+              <View key={`${item.id}_${index}`} style={styles.historyCard}>
                 <View style={styles.historyIcon}>
                   <Icon name="share-variant" size={20} color={COLORS.primary} />
                 </View>
                 <View style={styles.historyInfo}>
-                  <Text style={[styles.historyTitle, { fontFamily }]}>{item.docName}</Text>
-                  <Text style={[styles.historySub, { fontFamily }]}>Shared {formatDate(item.timestamp)}</Text>
+                  <Text style={[styles.historyTitle, { fontFamily }]}>{item.documentName || t('common.unknown', 'Unknown Document')}</Text>
+                  <Text style={[styles.historySub, { fontFamily }]}>Shared {formatDate(item.sharedAt)}</Text>
                 </View>
               </View>
             ));
@@ -701,7 +701,7 @@ const SettingsScreen = ({ navigation }) => {
 
               {largeFiles.length > 0 && (
                 <View style={styles.storageGroup}>
-                  <Text style={[styles.storageGroupTitle, { fontFamily }]}>Large Files</Text>
+                  <Text style={[styles.storageGroupTitle, { fontFamily }]}>{t('storage.largeFiles', 'Large Files')}</Text>
                   {largeFiles.map(doc => (
                     <View key={doc.id} style={styles.storageCard}>
                       <View style={styles.storageCardInfo}>
@@ -718,7 +718,7 @@ const SettingsScreen = ({ navigation }) => {
 
               {duplicates.length > 0 && (
                 <View style={styles.storageGroup}>
-                  <Text style={[styles.storageGroupTitle, { fontFamily }]}>Duplicates</Text>
+                  <Text style={[styles.storageGroupTitle, { fontFamily }]}>{t('storage.duplicates', 'Duplicates')}</Text>
                   {duplicates.map(doc => (
                     <View key={doc.id} style={styles.storageCard}>
                       <View style={styles.storageCardInfo}>

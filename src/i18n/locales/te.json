@@ -1,22 +1,22 @@
 {
   "common": {
-    "save": "సేవ్ చేయి",
-    "cancel": "రద్దు చేయి",
-    "delete": "తొలగించు",
+    "save": "సేవ్ చేయండి",
+    "cancel": "రద్దు చేయండి",
+    "delete": "తొలగించండి",
     "edit": "సవరించు",
-    "share": "పంచుకో",
-    "back": "వెనక్కి",
+    "share": "భాగస్వామ్యం చేయండి",
+    "back": "వెనుకకు",
     "next": "తదుపరి",
-    "skip": "దాటవేయి",
-    "done": "పూర్తైంది",
+    "skip": "వదిలేయండి",
+    "done": "పూర్తయింది",
     "yes": "అవును",
     "no": "కాదు",
-    "loading": "లోడవుతోంది...",
-    "search": "వెతుకు",
+    "loading": "లోడ్ అవుతోంది...",
+    "search": "శోధించండి",
     "filter": "ఫిల్టర్",
     "sort": "క్రమబద్ధీకరించు",
-    "close": "మూసివేయి",
-    "confirm": "నిర్ధారించు",
+    "close": "మూసివేయండి",
+    "confirm": "నిర్ధారించండి",
     "update": "నవీకరించు",
     "add": "జోడించు",
     "view": "చూడు",
@@ -28,7 +28,27 @@
     "preparing": "సిద్ధం చేస్తోంది...",
     "error": "లోపం",
     "saving": "సేవ్ చేస్తోంది...",
-    "enable": "ప్రారంభించండి"
+    "enable": "ప్రారంభించండి",
+    "continue": "కొనసాగించండి",
+    "invalidDate": "చెల్లని తేదీ",
+    "unknown": "తెలియదు",
+    "expired": "గడువు ముగిసింది",
+    "move": "తరలించు",
+    "month": "Month",
+    "year": "Year",
+    "selectMonthYear": "Select Month & Year",
+    "all": "అన్నీ",
+    "submit": "సమర్పించు",
+    "processing": "ప్రాసెస్ అవుతోంది...",
+    "retry": "మళ్ళీ ప్రయత్నించండి",
+    "viewAll": "అన్నీ చూడండి",
+    "noDob": "పుట్టిన తేదీ లేదు",
+    "moved": "తరలించబడింది",
+    "deleted": "తొలగించబడింది",
+    "review": "సమీక్ష",
+    "clearFilters": "ఫిల్టర్‌లను క్లియర్ చేయండి",
+    "saved": "సేవ్ చేయబడింది",
+    "updated": "నవీకరించబడింది"
   },
   "auth": {
     "enterPin": "మీ PIN నమోదు చేయండి",
@@ -58,7 +78,9 @@
     "slide3Subtitle": "అత్యవసర పరిస్థితులలో ముఖ్యమైన పత్రాలను వెంటనే యాక్సెస్ చేయండి",
     "getStarted": "ప్రారంభించు",
     "restoreBackup": "ఇప్పటికే బ్యాకప్ ఉందా? పునరుద్ధరించు",
-    "biometricPrompt": "యాప్‌ను అన్‌లాక్ చేయడానికి మీరు మీ వేలిముద్ర/ముఖాన్ని ఉపయోగించాలనుకుంటున్నారా?"
+    "biometricPrompt": "యాప్‌ను అన్‌లాక్ చేయడానికి మీరు మీ వేలిముద్ర/ముఖాన్ని ఉపయోగించాలనుకుంటున్నారా?",
+    "chooseLanguage": "మీ భాషను ఎంచుకోండి",
+    "selectPreferredLanguage": "మీకు ఇష్టమైన భాషను ఎంచుకోండి"
   },
   "home": {
     "title": "హోమ్",
@@ -68,7 +90,9 @@
     "storageUsed": "ఉపయోగించిన నిల్వ",
     "addMember": "సభ్యుడిని జోడించు",
     "noMembers": "ఇంకా కుటుంబ సభ్యులు జోడించబడలేదు",
-    "noMembersSubtitle": "మొదటి సభ్యుడిని జోడించడానికి + నొక్కండి"
+    "noMembersSubtitle": "మొదటి సభ్యుడిని జోడించడానికి + నొక్కండి",
+    "addDocument": "పత్రం జోడించండి",
+    "recentDocuments": "ఇటీవలి పత్రాలు"
   },
   "member": {
     "addTitle": "సభ్యుడిని జోడించు",
@@ -105,7 +129,12 @@
     "editMember": "సభ్యుడిని సవరించండి",
     "deleteMember": "సభ్యుడిని తొలగించండి",
     "deleteWarningSubtitle": "ఈ సభ్యుడిని మరియు అనుబంధిత పత్రాలన్నింటినీ తీసివేయండి.",
-    "addAction": "సభ్యుడిని జోడించండి"
+    "addAction": "సభ్యుడిని జోడించండి",
+    "galleryError": "గ్యాలరీకి ప్రాప్యత లేదు.",
+    "duplicateError": "సభ్యుడు ఇప్పటికే ఉన్నాడు.",
+    "namePlaceholder": "e.g. Rajesh Kumar",
+    "cannotDeleteLast": "చివరి సభ్యుడిని తొలగించలేరు.",
+    "deleteError": "తొలగించడం విఫలమైంది."
   },
   "documents": {
     "title": "పత్రాలు",
@@ -155,10 +184,39 @@
     "all": "అన్ని",
     "selectMultiple": "బహుళ ఎంచుకోండి",
     "count_one": "1 పత్రం",
-    "count_other": "{{count}} పత్రాలు"
+    "count_other": "{{count}} పత్రాలు",
+    "notes": "గమనికలు",
+    "relatedDocs": "సంబంధిత పత్రాలు",
+    "largeFile": "పెద్ద ఫైల్",
+    "uploadSource": "ఫైల్ మూలాన్ని ఎంచుకోండి",
+    "sourceGallery": "గ్యాలరీ",
+    "sourceFiles": "PDF ఫైల్",
+    "sourceScan": "పత్రాన్ని స్కాన్ చేయండి",
+    "importError": "ఫైల్‌ను దిగుమతి చేయడం సాధ్యపడలేదు.",
+    "galleryError": "గ్యాలరీకి ప్రాప్యత లేదు.",
+    "cameraPermission": "కెమెరా అనుమతి అవసరం.",
+    "scannerFailed": "క్యాప్చర్ విఫలమైంది.",
+    "duplicateError": "ఈ పత్రం ఇప్పటికే ఉంది.",
+    "expiryBeforeIssue": "గడువు తేదీ జారీ తేదీకి ముందు ఉండకూడదు.",
+    "saveError": "సేవ్ చేయడం సాధ్యపడలేదు.",
+    "editDoc": "పత్రాన్ని సవరించండి",
+    "addDoc": "పత్రం జోడించండి",
+    "uploadDoc": "పత్రాన్ని అప్‌లోడ్ చేయండి",
+    "uploadSubtitle": "గ్యాలరీ, ఫైల్‌లు లేదా స్కాన్",
+    "fields": {
+      "owner": "కుటుంబ సభ్యుడు"
+    },
+    "deleteError": "తొలగించడం విఫలమైంది.",
+    "shareError": "భాగస్వామ్యం చేయడం విఫలమైంది.",
+    "moveError": "తరలించడం విఫలమైంది.",
+    "fileErrorTitle": "చూపడం సాధ్యపడలేదు",
+    "fileErrorSub": "ఫైల్ పాడైపోయి ఉండవచ్చు.",
+    "noDocumentsYet": "పత్రాలు లేవు",
+    "addFirstDoc": "మొదటి పత్రాన్ని జోడించడానికి + ను ఉపయోగించండి.",
+    "selectMemberTitle": "సభ్యుడిని ఎంచుకోండి"
   },
   "reminders": {
-    "title": "రిమైండర్లు",
+    "title": "రిమైండర్‌లు",
     "upcoming": "రాబోయే పునరుద్ధరణలు",
     "overdue": "గడువు మించినవి",
     "noReminders": "అన్ని పత్రాలు అప్టు డేట్గా ఉన్నాయి 🎉",
@@ -212,8 +270,32 @@
       "after1min": "1 నిమిషం తర్వాత",
       "after5mins": "5 నిమిషాల తర్వాత",
       "after15mins": "15 నిమిషాల తర్వాత",
-      "after30secs": "After 30 seconds"
-    }
+      "after30secs": "After 30 seconds",
+      "never": "ఎప్పటికీ కాదు"
+    },
+    "enterPin": "యాప్ పిన్ నమోదు చేయండి",
+    "wrongPin": "తప్పు పిన్",
+    "enableBiometric": "బయోమెట్రిక్స్ ప్రారంభించండి",
+    "vault": "వాల్ట్",
+    "appearance": "కనిపించే తీరు",
+    "helpSupport": "సహాయం మరియు మద్దతు",
+    "helpCenter": "సహాయ కేంద్రం",
+    "helpCenterSub": "సాధారణ ప్రశ్నలకు సమాధానాలు కనుగొనండి",
+    "contactSupport": "మద్దతును సంప్రదించండి",
+    "contactSupportSub": "పరివార్ వాల్ట్‌తో సహాయం పొందండి",
+    "sendFeedback": "అభిప్రాయాన్ని పంపండి",
+    "sendFeedbackSub": "సూచనలను భాగస్వామ్యం చేయండి లేదా సమస్యను నివేదించండి",
+    "privacyLegal": "గోప్యత మరియు చట్టపరమైన",
+    "privacyPolicy": "గోప్యతా విధానం",
+    "termsOfUse": "ఉపయోగ నిబంధనలు",
+    "aboutSection": "గురించి",
+    "aboutParivarVault": "పరివార్ వాల్ట్ గురించి",
+    "aboutParivarVaultSub": "పరివార్ వాల్ట్ గురించి మరింత తెలుసుకోండి",
+    "shareApp": "యాప్‌ను భాగస్వామ్యం చేయండి",
+    "shareAppSub": "కుటుంబంతో భాగస్వామ్యం చేయండి",
+    "rateApp": "యాప్‌ను రేట్ చేయండి",
+    "rateAppSub": "సమీక్షించండి",
+    "resetAllDesc": "ఇది అన్నింటినీ తొలగిస్తుంది."
   },
   "backup": {
     "title": "బ్యాకప్ & పునరుద్ధరణ",
@@ -230,7 +312,17 @@
     "restoreStarted": "డేటా పునరుద్ధరిస్తోంది...",
     "restoreSuccess": "అన్ని డేటా విజయవంతంగా పునరుద్ధరించబడింది",
     "restoreFailed": "పునరుద్ధరణ విఫలమైంది. చెల్లని ఫైల్ లేదా తప్పు పాస్వర్డ్.",
-    "wrongPassword": "తప్పు పాస్వర్డ్. బ్యాకప్ను డీక్రిప్ట్ చేయలేకపోయాము."
+    "wrongPassword": "తప్పు పాస్వర్డ్. బ్యాకప్ను డీక్రిప్ట్ చేయలేకపోయాము.",
+    "enterPassword": "పాస్‌వర్డ్ నమోదు చేయండి",
+    "passwordDesc": "దయచేసి పాస్‌వర్డ్ నమోదు చేయండి.",
+    "password": "పాస్‌వర్డ్",
+    "shareTitle": "బ్యాకప్‌ను భాగస్వామ్యం చేయండి",
+    "shareMessage": "ఇది నా బ్యాకప్ ఫైల్.",
+    "corruptFormat": "ఫైల్ చెల్లదు.",
+    "passwordLength": "పిన్ కనీసం 4 అంకెలు ఉండాలి",
+    "storageFull": "నిల్వ నిండి ఉండవచ్చు.",
+    "backupCreated": "బ్యాకప్ సృష్టించబడింది",
+    "shareDesc": "దీన్ని సురక్షితంగా ఉంచండి!"
   },
   "storage": {
     "title": "నిల్వ",
@@ -244,7 +336,9 @@
     "freeUp": "నిల్వను నిర్వహించు",
     "freed": "{{size}} విడుదల చేయబడింది",
     "optimized": "అంతా బాగుంది!",
-    "optimizedDesc": "మీ నిల్వ ఆప్టిమైజ్ చేయబడింది. పెద్ద లేదా తప్పిపోయిన ఫైల్‌లు ఏవీ కనుగొనబడలేదు."
+    "optimizedDesc": "మీ నిల్వ ఆప్టిమైజ్ చేయబడింది. పెద్ద లేదా తప్పిపోయిన ఫైల్‌లు ఏవీ కనుగొనబడలేదు.",
+    "largeFiles": "Large Files",
+    "duplicates": "Duplicates"
   },
   "toast": {
     "pinWrong": "తప్పు PIN",
@@ -273,7 +367,7 @@
     "filterBy": "ఫిల్టర్",
     "sortBy": "క్రమబద్ధీకరించు",
     "resetFilters": "ఫిల్టర్లను రీసెట్ చేయండి",
-    "apply": "వర్తించు",
+    "apply": "అనువర్తించండి",
     "activeFilters": "{{count}} ఫిల్టర్లు యాక్టివ్‌గా ఉన్నాయి",
     "searchInDocuments": "పత్రాలలో '{{query}}' కోసం శోధించండి",
     "searchInMembers": "సభ్యులలో '{{query}}' కోసం శోధించండి",
@@ -291,7 +385,15 @@
     "sort_az": "పేరు A-Z",
     "sort_za": "పేరు Z-A",
     "sort_newest": "సరికొత్తవి మొదట",
-    "sort_expiring": "త్వరలో గడువు ముగిసేవి మొదట"
+    "sort_expiring": "త్వరలో గడువు ముగిసేవి మొదట",
+    "reset": "రీసెట్ చేయండి",
+    "type": "TYPE",
+    "categoryLabel": "CATEGORY",
+    "memberLabel": "MEMBER",
+    "status_upcoming": "రాబోయేవి",
+    "status_today": "నేడు",
+    "status_overdue": "గడువు ముగిసినవి",
+    "clearFilters": "ఫిల్టర్‌లను క్లియర్ చేయండి"
   },
   "dashboard": {
     "goodMorning": "శుభోదయం",
@@ -312,7 +414,7 @@
     "validDocuments": "చెల్లుబాటు అయ్యే పత్రాలు",
     "expiredDocuments": "గడువు ముగిసిన పత్రాలు",
     "storageUsed": "నిల్వ వినియోగం",
-    "urgentAlerts": "⚠️ శ్రద్ధ అవసరం",
+    "urgentAlerts": "శ్రద్ధ అవసరం",
     "seeAll": "అన్నింటినీ చూడండి",
     "renewNow": "ఇప్పుడే పునరుద్ధరించండి",
     "addDocument": "పత్రాన్ని జోడించండి",
@@ -340,7 +442,11 @@
     "moreCategories": "మరిన్ని {{count}} వర్గాలు",
     "selectMember": "సభ్యుడిని ఎంచుకోండి",
     "selectMemberSubtitle": "ఎవరి కోసం పత్రాన్ని జోడించాలో ఎంచుకోండి",
-    "backupRestored": "బ్యాకప్ పునరుద్ధరించబడింది"
+    "backupRestored": "బ్యాకప్ పునరుద్ధరించబడింది",
+    "secureSubtitle": "మీ కుటుంబ వాల్ట్ సురక్షితంగా ఉంది",
+    "overview": "అవలోకనం",
+    "noDocumentsText": "అవసరమైన పత్రాలు లేవు",
+    "documents": "పత్రాలు"
   },
   "bulk": {
     "selected": "{{count}} ఎంచుకోబడింది",
@@ -375,7 +481,11 @@
     "zipTitle": "ZIP సృష్టించండి",
     "zipDesc": "భాగస్వామ్యం చేయడానికి ముందు ఎంచుకున్న పత్రాలను ZIP ఆర్కైవ్‌లోకి కుదించండి.",
     "downloadTitle": "డౌన్‌లోడ్ చేయండి",
-    "downloadDesc": "ఎంచుకున్న పత్రాలను డౌన్‌లోడ్ల ఫోల్డర్‌లో సేవ్ చేయండి."
+    "downloadDesc": "ఎంచుకున్న పత్రాలను డౌన్‌లోడ్ల ఫోల్డర్‌లో సేవ్ చేయండి.",
+    "shareZipDesc": "భాగస్వామ్యం చేయడానికి .zip ఫైల్‌ను సృష్టించండి.",
+    "saveToDevice": "పరికరం కు సేవ్ చేయండి",
+    "saveDesc": "ఫోన్ నిల్వకు నేరుగా డౌన్‌లోడ్ చేయండి.",
+    "moveBody": "పత్రాన్ని తరలించడానికి సభ్యుడిని ఎంచుకోండి"
   },
   "ocr": {
     "bannerTitle": "చిత్రం నుండి ఆటో-ఫిల్",
@@ -398,7 +508,14 @@
     "tip3": "పూర్తి పత్రాన్ని ఫ్రేమ్‌లో ఉంచండి",
     "tip4": "మసకబారకుండా ఉండేందుకు కెమెరాను స్థిరంగా పట్టుకోండి",
     "fieldFilled": "ఆటో-ఫిల్ చేయబడింది",
-    "expiryFilled": "గడువు తేదీ స్వయంచాలకంగా కనుగొనబడింది"
+    "expiryFilled": "గడువు తేదీ స్వయంచాలకంగా కనుగొనబడింది",
+    "autoFilledSuccess": "✨ పత్ర వివరాలు సంగ్రహించబడ్డాయి",
+    "noFields": "ఏ ఫీల్డ్‌లు కనుగొనబడలేదు.",
+    "noTextDetected": "వచనం కనుగొనబడలేదు.",
+    "failed": "స్కాన్ విఫలమైంది.",
+    "autoFilled": "ఆటో-ఫిల్",
+    "extracting": "వివరాలను సంగ్రహిస్తోంది...",
+    "autoDetectHelper": "స్వయంచాలకంగా కనుగొనబడుతుంది."
   },
   "relations": {
     "self": "స్వయం",
@@ -427,28 +544,28 @@
   "dashboard.statusWarningSub": "రిమైండర్లను చూడటానికి ట్యాప్ చేయండి",
   "emptyState": {
     "documents": {
-      "title": "No Documents Yet",
-      "desc": "Start building your family's secure vault by adding your first document."
+      "title": "ఇంకా పత్రాలు లేవు",
+      "desc": "మీ మొదటి పత్రాన్ని జోడించడం ద్వారా మీ కుటుంబ సురక్షిత వాల్ట్‌ను నిర్మించడం ప్రారంభించండి."
     },
     "members": {
-      "title": "No Family Members",
-      "desc": "Add your family members before organizing documents."
+      "title": "కుటుంబ సభ్యులు లేరు",
+      "desc": "ముందుగా సభ్యులను జోడించండి."
     },
     "search": {
-      "title": "Search Your Vault",
-      "desc": "Search documents, members, or categories."
+      "title": "మీ వాల్ట్‌ను శోధించండి",
+      "desc": "పత్రాలు, సభ్యులను శోధించండి."
     },
     "noResults": {
-      "title": "No Results Found",
-      "desc": "Try another keyword or adjust your filters."
+      "title": "ఎటువంటి ఫలితాలు కనుగొనబడలేదు",
+      "desc": "వేరొక కీవర్డ్ ప్రయత్నించండి."
     },
     "reminders": {
-      "title": "మీరు అన్ని పూర్తి చేసారు",
-      "desc": "ప్రస్తుతం ఏ చర్యకూ మీ శ్రద్ధ అవసరం లేదు."
+      "title": "మీరు అన్నీ పూర్తి చేసారు",
+      "desc": "ప్రస్తుతం ఎలాంటి చర్య అవసరం లేదు."
     },
     "category": {
-      "title": "No Documents in this Category",
-      "desc": "Try another category or add a new document."
+      "title": "ఈ వర్గంలో పత్రాలు లేవు",
+      "desc": "వేరొక వర్గాన్ని ప్రయత్నించండి."
     }
   },
   "notes": {
@@ -470,7 +587,8 @@
     "linkedCount": "{{count}} లింక్ చేయబడింది",
     "noRelatedDocs": "సంబంధిత పత్రాలు లేవు",
     "manageLinks": "లింక్‌లను నిర్వహించండి",
-    "searchPlaceholder": "పత్రాలను శోధించండి..."
+    "searchPlaceholder": "పత్రాలను శోధించండి...",
+    "subtitle": "లింక్ చేయడానికి పత్రాలను ఎంచుకోండి"
   },
   "health": {
     "title": "వాల్ట్ ఆరోగ్యం",
@@ -547,23 +665,132 @@
     "reminderTitle": "బ్యాకప్ సిఫార్సు చేయబడింది",
     "reminderDescOld": "మీ చివరి బ్యాకప్ నుండి 30 రోజులకు పైగా అయింది.",
     "reminderDescNew": "మీరు ఇంకా మీ వాల్ట్‌ను బ్యాకప్ చేయలేదు.",
-    "backUpAction": "బ్యాకప్ చేయండి"
+    "backUpAction": "బ్యాకప్ చేయండి",
+    "statusRestored": "బ్యాకప్ పునరుద్ధరించబడింది",
+    "restoredDesc": "మీ పత్రాలు మీ వాల్ట్‌లో విలీనం చేయబడ్డాయి."
   },
   "pin": {
     "currentPin": "Current PIN",
-    "enterCurrentPin": "Enter your current PIN",
+    "enterCurrentPin": "మీ ప్రస్తుత పిన్‌ను నమోదు చేయండి",
     "newPin": "New PIN",
-    "createNewPin": "Create a new PIN",
+    "createNewPin": "కొత్త పిన్‌ని సృష్టించండి",
     "confirmPin": "Confirm PIN",
-    "confirmNewPin": "Confirm your new PIN",
-    "pinsDontMatch": "PINs don't match",
-    "incorrectCurrentPin": "Incorrect current PIN",
-    "pinChangedSuccess": "PIN changed successfully"
+    "confirmNewPin": "మీ కొత్త పిన్‌ని నిర్ధారించండి",
+    "pinsDontMatch": "పిన్‌లు సరిపోలడం లేదు",
+    "incorrectCurrentPin": "ప్రస్తుత పిన్ తప్పు",
+    "pinChangedSuccess": "పిన్ విజయవంతంగా మార్చబడింది",
+    "wrongPin": "తప్పు పిన్"
   },
   "privacyPolicy": {
     "title": "గోప్యతా విధానం"
   },
   "termsOfUse": {
     "title": "వాడుక నియమాలు"
+  },
+  "about": {
+    "title": "About ParivarVault",
+    "tagline": "మీ పత్రాలు ఒకే చోట",
+    "desc": "ముఖ్యమైన పత్రాలను నిర్వహించడంలో పరివార్ వాల్ట్ సహాయపడుతుంది.",
+    "keyFeatures": "ముఖ్య లక్షణాలు",
+    "featVault": "పత్ర వాల్ట్",
+    "featVaultDesc": "పత్రాలను నిల్వ చేయండి మరియు నిర్వహించండి",
+    "featMembers": "కుటుంబ సభ్యులు",
+    "featMembersDesc": "ప్రొఫైల్‌లను నిర్వహించండి",
+    "featSearch": "శోధన",
+    "featSearchDesc": "ఏదైనా పత్రాన్ని శోధించండి",
+    "featReminders": "రిమైండర్‌లు",
+    "featRemindersDesc": "పునరుద్ధరణలను ట్రాక్ చేయండి",
+    "featBackup": "బ్యాకప్ మరియు పునరుద్ధరించు",
+    "featBackupDesc": "గుప్తీకరించిన బ్యాకప్",
+    "featSecurity": "పిన్ భద్రత",
+    "featSecurityDesc": "మీ డేటాను సురక్షితంగా ఉంచండి",
+    "appInfo": "యాప్ సమాచారం",
+    "version": "వెర్షన్",
+    "madeFor": "కుటుంబాల కోసం తయారు చేయబడింది.",
+    "copyright": "© ${currentYear} పరివార్ వాల్ట్"
+  },
+  "contactSupport": {
+    "notConfigured": "Not Configured",
+    "whatsappNotConfigured": "WhatsApp కాన్ఫిగర్ చేయబడలేదు.",
+    "whatsappPrefill": "నమస్కారం, నాకు సహాయం కావాలి.",
+    "whatsappNotInstalled": "WhatsApp ఇన్‌స్టాల్ చేయబడలేదు.",
+    "whatsappError": "WhatsApp తెరవబడలేదు.",
+    "title": "మద్దతును సంప్రదించండి",
+    "intro": "మీకు సహాయం కావాలా?",
+    "desc": "మమ్మల్ని సంప్రదించండి.",
+    "contactOptions": "సంప్రదింపు ఎంపికలు",
+    "emailSupport": "ఇమెయిల్ మద్దతు",
+    "whatsappSupport": "WhatsApp మద్దతు",
+    "whatsappDesc": "WhatsApp లో చాట్ చేయండి",
+    "beforeContacting": "సంప్రదించడానికి ముందు",
+    "checkHelpCenter": "సహాయ కేంద్రాన్ని చూడండి.",
+    "openHelpCenter": "సహాయ కేంద్రాన్ని తెరవండి"
+  },
+  "helpCenter": {
+    "gettingStarted": "ప్రారంభించండి",
+    "qWhatIs": "పరివార్ వాల్ట్ అంటే ఏమిటి?",
+    "aWhatIs": "పరివార్ వాల్ట్ అనేది కుటుంబాలు తమ పరికరంలో ముఖ్యమైన పత్రాలను సురక్షితంగా నిర్వహించడంలో సహాయపడే స్థానిక అప్లికేషన్.",
+    "qAddMember": "నేను కుటుంబ సభ్యుడిని ఎలా జోడించాలి?",
+    "aAddMember": "కుటుంబం ట్యాబ్‌కు వెళ్లి కొత్త సభ్యుడిని జోడించడానికి '+' బటన్‌ను నొక్కండి.",
+    "qAddDoc": "నేను పత్రాన్ని ఎలా జోడించాలి?",
+    "aAddDoc": "పత్రాలు ట్యాబ్‌కు వెళ్లి '+' బటన్‌ను నొక్కండి లేదా సభ్యుడిని ఎంచుకుని పత్రాన్ని జోడించండి.",
+    "documents": "పత్రాలు",
+    "qFindDoc": "నేను పత్రాన్ని ఎలా కనుగొనాలి?",
+    "aFindDoc": "పేరు లేదా వర్గం ద్వారా శోధించడానికి హోమ్ లేదా పత్రాల స్క్రీన్ ఎగువన ఉన్న శోధన పట్టీని ఉపయోగించండి.",
+    "qViewDoc": "నేను పత్రాన్ని ఎలా చూడాలి?",
+    "aViewDoc": "డాక్యుమెంట్ వ్యూయర్‌ను తెరవడానికి జాబితాలోని ఏదైనా పత్రంపై నొక్కండి.",
+    "qOrganizeDoc": "నేను పత్రాలను ఎలా నిర్వహించాలి?",
+    "aOrganizeDoc": "పత్రాలు కుటుంబ సభ్యుడు మరియు వర్గం ద్వారా స్వయంచాలకంగా నిర్వహించబడతాయి.",
+    "reminders": "రిమైండర్‌లు",
+    "qRemindersWork": "రిమైండర్‌లు ఎలా పని చేస్తాయి?",
+    "aRemindersWork": "మీరు అనుకూల రిమైండర్‌లను సెట్ చేయవచ్చు లేదా గడువు రిమైండర్‌లపై ఆధారపడవచ్చు.",
+    "qUpcomingReminders": "రాబోయే రిమైండర్‌లను నేను ఎక్కడ చూడగలను?",
+    "aUpcomingReminders": "రిమైండర్‌ల ట్యాబ్‌లో మీ అన్ని హెచ్చరికలను చూడండి.",
+    "security": "భద్రత",
+    "qChangePin": "నేను నా పిన్‌ను ఎలా మార్చాలి?",
+    "aChangePin": "సెట్టింగ్‌లు > పిన్ మార్చు కు వెళ్లండి.",
+    "qBiometric": "బయోమెట్రిక్ అన్‌లాక్ ఎలా పని చేస్తుంది?",
+    "aBiometric": "మీ పరికరం వేలిముద్ర లేదా ఫేస్ అన్‌లాక్‌కు మద్దతు ఇస్తే, మీరు బయోమెట్రిక్ అన్‌లాక్‌ను ప్రారంభించవచ్చు.",
+    "qLock": "వాల్ట్ ఎప్పుడు లాక్ అవుతుంది?",
+    "aLock": "యాప్ నేపథ్యంలోకి పంపబడినప్పుడు స్వయంచాలకంగా లాక్ అవుతుంది.",
+    "backupRestore": "బ్యాకప్ మరియు పునరుద్ధరించు",
+    "qBackup": "నేను బ్యాకప్‌ను ఎలా సృష్టించాలి?",
+    "aBackup": "సెట్టింగ్‌లు > బ్యాకప్ కేంద్రం కు వెళ్లండి.",
+    "qRestore": "నేను నా వాల్ట్‌ను ఎలా పునరుద్ధరించాలి?",
+    "aRestore": "సెట్టింగ్‌లు > బ్యాకప్ కేంద్రం కు వెళ్లండి.",
+    "settings": "సెట్టింగ్‌లు",
+    "qLang": "నేను యాప్ భాషను ఎలా మార్చాలి?",
+    "aLang": "మీకు ఇష్టమైన భాషను ఎంచుకోవడానికి సెట్టింగ్‌లకు వెళ్లండి.",
+    "qLockTimeout": "నేను లాక్ సమయాన్ని ఎలా మార్చాలి?",
+    "aLockTimeout": "సెట్టింగ్‌లు > లాక్ సమయానికి వెళ్లండి.",
+    "qReset": "నేను మొత్తం డేటాను రీసెట్ చేసినప్పుడు ఏమవుతుంది?",
+    "aReset": "మొత్తం డేటాను రీసెట్ చేయడం వలన శాశ్వతంగా తొలగించబడుతుంది.",
+    "title": "సహాయ కేంద్రం",
+    "intro": "పరివార్ వాల్ట్‌ను ఉపయోగించడం గురించి సాధారణ ప్రశ్నలకు సమాధానాలు కనుగొనండి.",
+    "stillNeedHelp": "ఇంకా సహాయం కావాలా?",
+    "cantFind": "కావాల్సింది దొరకలేదా?",
+    "openContactSupport": "మద్దతును సంప్రదించండి",
+    "openSendFeedback": "అభిప్రాయాన్ని పంపండి"
+  },
+  "rateApp": {
+    "unavailable": "లింక్ అందుబాటులో లేదు.",
+    "title": "రేట్ చేయండి",
+    "enjoying": "యాప్ నచ్చిందా?",
+    "desc": "మీ అభిప్రాయాన్ని చెప్పండి.",
+    "shareExp": "Google Play లో సమీక్షించండి.",
+    "ratePlayStore": "Google Play లో రేట్ చేయండి"
+  },
+  "sendFeedback": {
+    "emptyError": "అభిప్రాయం ఖాళీగా ఉండకూడదు.",
+    "emailError": "ఇమెయిల్ యాప్ తెరవబడలేదు.",
+    "title": "అభిప్రాయాన్ని పంపండి",
+    "intro": "మీ అభిప్రాయాన్ని చెప్పండి.",
+    "feedbackType": "అభిప్రాయ రకం",
+    "yourFeedback": "మీ అభిప్రాయం",
+    "placeholder": "మాకు చెప్పండి...",
+    "send": "పంపండి"
+  },
+  "tab": {
+    "settings": "సెట్టింగ్‌లు"
   }
 }

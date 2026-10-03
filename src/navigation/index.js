@@ -22,6 +22,7 @@ import DocumentFormScreen from '../screens/DocumentFormScreen';
 import DocumentViewerScreen from '../screens/DocumentViewerScreen';
 import VaultScreen from '../screens/VaultScreen';
 import RemindersScreen from '../screens/RemindersScreen';
+import LanguageSelectionScreen from '../screens/LanguageSelectionScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import SearchScreen from '../screens/SearchScreen';
 import MembersScreen from '../screens/MembersScreen';
@@ -160,6 +161,7 @@ const RootNavigator = () => {
     <NavigationContainer>
       {!hasOnboarded ? (
         <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="LanguageSelection" component={LanguageSelectionScreen} />
           <Stack.Screen name="Onboarding" component={OnboardingScreen} />
         </Stack.Navigator>
       ) : !hasPin ? (
@@ -175,7 +177,7 @@ const RootNavigator = () => {
           <Stack.Screen name="Main" component={MainTabNavigator} options={{ headerShown: false }} />
           <Stack.Screen name="MemberDetail" component={MemberDetailScreen} options={{ headerShown: false }} />
           <Stack.Screen name="MemberForm" component={MemberFormScreen} options={{ title: t('member.addTitle', 'Add Member') }} />
-          <Stack.Screen name="DocumentViewer" component={DocumentViewerScreen} options={{ title: t('common.view', 'View Document') }} />
+          <Stack.Screen name="DocumentViewer" component={DocumentViewerScreen} options={{ headerShown: false }} />
           <Stack.Screen name="DocumentForm" component={DocumentFormScreen} options={{ title: t('documents.uploadFile', 'Upload Document') }} />
           <Stack.Screen name="VaultHealth" component={VaultHealthScreen} options={{ headerShown: false }} />
           <Stack.Screen name="BackupCenter" component={BackupCenterScreen} options={{ headerShown: false }} />

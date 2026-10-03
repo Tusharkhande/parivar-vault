@@ -1,25 +1,38 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, TouchableOpacity } from 'react-native';
-import Animated, { SlideInDown, FadeOut } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, SHADOWS } from '../../constants/theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const PrimaryFAB = ({ onPress, visible = true, icon = "plus", bottomOffset = 16, rightOffset = 24 }) => {
   const insets = useSafeAreaInsets();
+  
+  // Initialize to 1 if visible, 0 if not.
+  const progress = useSharedValue(visible ? 1 : 0);
 
-  if (!visible) return null;
+  useEffect(() => {
+    progress.value = withSpring(visible ? 1 : 0, { damping: 18, stiffness: 150 });
+  }, [visible, progress]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateY: (1 - progress.value) * 100 },
+      { scale: 0.5 + (progress.value * 0.5) }
+    ],
+    opacity: progress.value,
+  }));
 
   return (
     <Animated.View 
-      entering={SlideInDown.duration(400).delay(300)} 
-      exiting={FadeOut.duration(200)}
+      pointerEvents={visible ? 'auto' : 'none'}
       style={[
         styles.fab, 
         { 
           bottom: Math.max(insets.bottom + bottomOffset, 24),
           right: rightOffset
-        }
+        },
+        animatedStyle
       ]}
     >
       <TouchableOpacity 

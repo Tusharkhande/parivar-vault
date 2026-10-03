@@ -42,7 +42,7 @@ const MonthYearPicker = ({ minYear, maxYear, selectedMonth, selectedYear, onConf
       <View style={styles.listsContainer}>
         {/* Months List */}
         <View style={styles.column}>
-          <Text style={[styles.columnHeader, { fontFamily }]}>Month</Text>
+          <Text style={[styles.columnHeader, { fontFamily }]}>{t('common.month', 'Month')}</Text>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
             {MONTHS.map((m, index) => {
               const isSelected = month === index;
@@ -66,7 +66,7 @@ const MonthYearPicker = ({ minYear, maxYear, selectedMonth, selectedYear, onConf
 
         {/* Years List */}
         <View style={styles.column}>
-          <Text style={[styles.columnHeader, { fontFamily }]}>Year</Text>
+          <Text style={[styles.columnHeader, { fontFamily }]}>{t('common.year', 'Year')}</Text>
           <ScrollView 
             ref={yearScrollRef}
             showsVerticalScrollIndicator={false} 
@@ -100,7 +100,7 @@ const MonthYearPicker = ({ minYear, maxYear, selectedMonth, selectedYear, onConf
           style={styles.confirmBtn} 
           onPress={() => onConfirm(month, year)}
         >
-          <Text style={[styles.confirmText, { fontFamily }]}>Select Month & Year</Text>
+          <Text style={[styles.confirmText, { fontFamily }]}>{t('common.selectMonthYear', 'Select Month & Year')}</Text>
         </TouchableOpacity>
       </View>
     </View>

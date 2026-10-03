@@ -196,7 +196,7 @@ const MemberFormScreen = ({ route, navigation }) => {
                 { fontFamily }, 
                 (!name && showValidation) && styles.inputError
               ]}
-              placeholder="e.g. Rajesh Kumar"
+              placeholder={t('member.namePlaceholder', 'e.g. Rajesh Kumar')}
               placeholderTextColor={COLORS.textMuted}
               value={name}
               onChangeText={setName}

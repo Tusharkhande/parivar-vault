@@ -27,7 +27,7 @@ const Bullet = ({ children, fontFamily }) => (
 );
 
 const PrivacyPolicyScreen = ({ navigation }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const fontFamily = useLanguageFont();
 
   return (
@@ -45,6 +45,13 @@ const PrivacyPolicyScreen = ({ navigation }) => {
         </View>
 
         <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
+          {i18n.language !== 'en' && (
+            <View style={{ backgroundColor: COLORS.warning + '15', padding: 16, borderRadius: 8, marginBottom: 20, borderWidth: 1, borderColor: COLORS.warning + '30' }}>
+              <Text style={{ fontSize: 14, color: COLORS.warning, textAlign: 'center', fontWeight: '500', fontFamily }}>
+                {t('common.legalDisclaimer', 'For legal accuracy and compliance, this document is only available in English.')}
+              </Text>
+            </View>
+          )}
           <Paragraph fontFamily={fontFamily} bold>Effective Date: October 1, 2026</Paragraph>
           
           <Section title="1. Introduction" fontFamily={fontFamily}>

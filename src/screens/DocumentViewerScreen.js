@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useState, useEffect } from 'react';
-import { View, StyleSheet, Image, Dimensions, ScrollView, TouchableOpacity, Text, StatusBar, Modal, TextInput } from 'react-native';
+import { View, StyleSheet, Image, ScrollView, TouchableOpacity, Text, StatusBar, Modal, TextInput, useWindowDimensions, Dimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Pdf from 'react-native-pdf';
 import ImageZoom from 'react-native-image-pan-zoom';
@@ -80,21 +80,41 @@ const DocumentViewerScreen = ({ route, navigation }) => {
   };
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 300);
-    return () => clearTimeout(timer);
+    // Native SurfaceViews (used by react-native-pdf) and intensive pan responders can glitch
+    // or render as dark blocks if mounted while the React Navigation transition animation is still running.
+    // We defer mounting the actual document preview until the interaction (transition) is complete.
+    let isCancelled = false;
+    let fallbackTimer;
+
+    const task = requestIdleCallback(() => {
+      if (!isCancelled) {
+        clearTimeout(fallbackTimer);
+        setLoading(false);
+      }
+    });
+
+    // Fallback just in case the interaction event queue gets stuck
+    fallbackTimer = setTimeout(() => {
+      if (!isCancelled) setLoading(false);
+    }, 800);
+
+    return () => {
+      isCancelled = true;
+      cancelIdleCallback(task);
+      clearTimeout(fallbackTimer);
+    };
   }, []);
 
   const { t } = useTranslation();
   const fontFamily = useLanguageFont();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
 
   const doc = documents.find(d => d.id === documentId);
   const member = members.find(m => m.id === doc?.memberId);
   const memberName = member?.name || 'Member';
 
-  useLayoutEffect(() => {
-    navigation.setOptions({ headerShown: false });
-  }, [navigation]);
+
 
   const handleEdit = () => {
     navigation.navigate('DocumentForm', { memberId: doc.memberId, editMode: true, document: doc });
@@ -262,9 +282,9 @@ const DocumentViewerScreen = ({ route, navigation }) => {
           ) : (
             <View style={styles.previewMedia}>
               <ImageZoom 
-                cropWidth={Dimensions.get('window').width - 24}
+                cropWidth={width - 24}
                 cropHeight={404}
-                imageWidth={Dimensions.get('window').width - 24}
+                imageWidth={width - 24}
                 imageHeight={404}
                 minScale={1}
                 maxScale={4}

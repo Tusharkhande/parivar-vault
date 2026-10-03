@@ -6,7 +6,7 @@ import { COLORS, RADIUS, SHADOWS } from '../constants/theme';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import BottomSheetContainer from './ui/BottomSheetContainer';
 
-const languages = [
+export const SUPPORTED_LANGUAGES = [
   { code: 'en', name: 'English', flag: '🇬🇧' },
   { code: 'hi', name: 'हिन्दी', flag: '🇮🇳' },
   { code: 'mr', name: 'मराठी', flag: '🇮🇳' },
@@ -30,7 +30,7 @@ const LanguagePickerSheet = ({ visible, onClose, currentLanguage, onChangeLangua
       title={t('settings.selectLanguage', 'Select Language')}
     >
       <View style={styles.content}>
-        {languages.map((lang) => {
+        {SUPPORTED_LANGUAGES.map((lang) => {
           const isActive = currentLanguage === lang.code;
           return (
             <TouchableOpacity

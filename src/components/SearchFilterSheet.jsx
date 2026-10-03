@@ -46,7 +46,7 @@ const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members, hid
         {/* TYPE */}
         {!hideTypes && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>TYPE</Text>
+            <Text style={styles.sectionTitle}>{t('search.type', 'TYPE')}</Text>
             <View style={styles.chipRow}>
               {['member', 'document'].map(typeKey => {
                 const isActive = filters.types.includes(typeKey);
@@ -70,7 +70,7 @@ const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members, hid
 
         {/* CATEGORY */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>CATEGORY</Text>
+          <Text style={styles.sectionTitle}>{t('search.categoryLabel', 'CATEGORY')}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hScroll}>
             <TouchableOpacity 
               style={[styles.chip, filters.categories.length === 0 && styles.chipActive]}
@@ -78,7 +78,7 @@ const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members, hid
               activeOpacity={0.7}
             >
               {filters.categories.length === 0 && <Icon name="check" size={16} color={COLORS.white} style={styles.checkIcon} />}
-              <Text style={[styles.chipText, filters.categories.length === 0 && styles.chipTextActive]}>All</Text>
+              <Text style={[styles.chipText, filters.categories.length === 0 && styles.chipTextActive]}>{t('common.all', 'All')}</Text>
             </TouchableOpacity>
             {CATEGORIES.map(cat => {
               const isActive = filters.categories.includes(cat);
@@ -101,7 +101,7 @@ const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members, hid
 
         {/* MEMBER */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>MEMBER</Text>
+          <Text style={styles.sectionTitle}>{t('search.memberLabel', 'MEMBER')}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hScroll}>
             <TouchableOpacity 
               style={[styles.chip, filters.members.length === 0 && styles.chipActive]}
@@ -109,7 +109,7 @@ const SearchFilterSheet = ({ visible, onClose, filters, setFilters, members, hid
               activeOpacity={0.7}
             >
               {filters.members.length === 0 && <Icon name="check" size={16} color={COLORS.white} style={styles.checkIcon} />}
-              <Text style={[styles.chipText, filters.members.length === 0 && styles.chipTextActive]}>All</Text>
+              <Text style={[styles.chipText, filters.members.length === 0 && styles.chipTextActive]}>{t('common.all', 'All')}</Text>
             </TouchableOpacity>
             {members.map(member => {
               const isActive = filters.members.includes(member.id);

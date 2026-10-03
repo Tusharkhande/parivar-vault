@@ -5,10 +5,10 @@
     "delete": "हटाएं",
     "edit": "संपादित करें",
     "share": "साझा करें",
-    "back": "वापस",
-    "next": "आगे",
+    "back": "पीछे",
+    "next": "अगला",
     "skip": "छोड़ें",
-    "done": "हो गया",
+    "done": "पूर्ण",
     "yes": "हाँ",
     "no": "नहीं",
     "loading": "लोड हो रहा है...",
@@ -23,12 +23,32 @@
     "replace": "बदलें",
     "pleaseSelectDate": "कृपया एक तिथि चुनें",
     "deleting": "हटाया जा रहा है...",
-    "success": "सफलता",
+    "success": "सफल",
     "sharing": "साझा किया जा रहा है...",
     "preparing": "तैयार किया जा रहा है...",
     "error": "त्रुटि",
     "saving": "सहेजा जा रहा है...",
-    "enable": "सक्षम करें"
+    "enable": "सक्षम करें",
+    "continue": "जारी रखें",
+    "invalidDate": "अमान्य तिथि",
+    "unknown": "अज्ञात",
+    "expired": "समाप्त",
+    "move": "स्थानांतरित करें",
+    "month": "Month",
+    "year": "Year",
+    "selectMonthYear": "Select Month & Year",
+    "all": "सभी",
+    "submit": "जमा करें",
+    "processing": "संसाधित हो रहा है...",
+    "retry": "पुनः प्रयास करें",
+    "viewAll": "सभी देखें",
+    "noDob": "कोई जन्म तिथि नहीं",
+    "moved": "स्थानांतरित किया गया",
+    "deleted": "हटाया गया",
+    "review": "समीक्षा",
+    "clearFilters": "फ़िल्टर साफ़ करें",
+    "saved": "सहेजा गया",
+    "updated": "अपडेट किया गया"
   },
   "auth": {
     "enterPin": "अपना PIN डालें",
@@ -58,7 +78,9 @@
     "slide3Subtitle": "आपातकालीन स्थितियों में तुरंत महत्वपूर्ण दस्तावेज़ एक्सेस करें",
     "getStarted": "शुरू करें",
     "restoreBackup": "क्या आपके पास पहले से बैकअप है? पुनर्स्थापित करें",
-    "biometricPrompt": "क्या आप ऐप अनलॉक करने के लिए अपने फ़िंगरप्रिंट/चेहरे का उपयोग करना चाहेंगे?"
+    "biometricPrompt": "क्या आप ऐप को अनलॉक करने के लिए अपने फिंगरप्रिंट/चेहरे का उपयोग करना चाहेंगे?",
+    "chooseLanguage": "अपनी भाषा चुनें",
+    "selectPreferredLanguage": "अपनी पसंदीदा भाषा का चयन करें"
   },
   "home": {
     "title": "होम",
@@ -68,7 +90,9 @@
     "storageUsed": "उपयोग किया गया",
     "addMember": "सदस्य जोड़ें",
     "noMembers": "अभी कोई परिवार सदस्य नहीं जोड़ा गया",
-    "noMembersSubtitle": "पहला सदस्य जोड़ने के लिए + दबाएं"
+    "noMembersSubtitle": "पहला सदस्य जोड़ने के लिए + दबाएं",
+    "addDocument": "दस्तावेज़ जोड़ें",
+    "recentDocuments": "हाल के दस्तावेज़"
   },
   "member": {
     "addTitle": "सदस्य जोड़ें",
@@ -105,7 +129,12 @@
     "editMember": "सदस्य संपादित करें",
     "deleteMember": "सदस्य हटाएं",
     "deleteWarningSubtitle": "इस सदस्य और सभी संबंधित दस्तावेज़ों को हटा दें।",
-    "addAction": "सदस्य जोड़ें"
+    "addAction": "सदस्य जोड़ें",
+    "galleryError": "गैलरी तक पहुंच नहीं।",
+    "duplicateError": "सदस्य पहले से मौजूद है।",
+    "namePlaceholder": "e.g. Rajesh Kumar",
+    "cannotDeleteLast": "अंतिम सदस्य को नहीं हटा सकते।",
+    "deleteError": "हटाने में विफल।"
   },
   "documents": {
     "title": "दस्तावेज़",
@@ -155,7 +184,36 @@
     "all": "सभी",
     "selectMultiple": "एकाधिक चुनें",
     "count_one": "1 दस्तावेज़",
-    "count_other": "{{count}} दस्तावेज़"
+    "count_other": "{{count}} दस्तावेज़",
+    "notes": "नोट्स",
+    "relatedDocs": "संबंधित दस्तावेज़",
+    "largeFile": "बड़ी फ़ाइल",
+    "uploadSource": "फ़ाइल स्रोत चुनें",
+    "sourceGallery": "गैलरी",
+    "sourceFiles": "PDF फ़ाइल",
+    "sourceScan": "दस्तावेज़ स्कैन करें",
+    "importError": "फ़ाइल आयात नहीं हो सकी।",
+    "galleryError": "गैलरी तक पहुंच नहीं।",
+    "cameraPermission": "कैमरा अनुमति आवश्यक है।",
+    "scannerFailed": "कैप्चर विफल।",
+    "duplicateError": "यह दस्तावेज़ पहले से मौजूद है।",
+    "expiryBeforeIssue": "समाप्ति तिथि जारी करने की तिथि से पहले नहीं हो सकती।",
+    "saveError": "सहेजने में असमर्थ।",
+    "editDoc": "दस्तावेज़ संपादित करें",
+    "addDoc": "दस्तावेज़ जोड़ें",
+    "uploadDoc": "दस्तावेज़ अपलोड करें",
+    "uploadSubtitle": "गैलरी, फ़ाइलें, या स्कैन",
+    "fields": {
+      "owner": "परिवार का सदस्य"
+    },
+    "deleteError": "हटाने में विफल।",
+    "shareError": "साझा करने में विफल।",
+    "moveError": "स्थानांतरित करने में विफल।",
+    "fileErrorTitle": "दिखाने में असमर्थ",
+    "fileErrorSub": "फ़ाइल दूषित हो सकती है।",
+    "noDocumentsYet": "कोई दस्तावेज़ नहीं",
+    "addFirstDoc": "पहला दस्तावेज़ जोड़ने के लिए + का उपयोग करें।",
+    "selectMemberTitle": "सदस्य चुनें"
   },
   "reminders": {
     "title": "अनुस्मारक",
@@ -212,8 +270,32 @@
       "after1min": "1 मिनट बाद",
       "after5mins": "5 मिनट बाद",
       "after15mins": "15 मिनट बाद",
-      "after30secs": "After 30 seconds"
-    }
+      "after30secs": "After 30 seconds",
+      "never": "कभी नहीं"
+    },
+    "enterPin": "ऐप पिन दर्ज करें",
+    "wrongPin": "गलत पिन",
+    "enableBiometric": "बायोमेट्रिक्स सक्षम करें",
+    "vault": "वॉल्ट",
+    "appearance": "दिखावट",
+    "helpSupport": "सहायता और समर्थन",
+    "helpCenter": "सहायता केंद्र",
+    "helpCenterSub": "सामान्य प्रश्नों के उत्तर खोजें",
+    "contactSupport": "समर्थन से संपर्क करें",
+    "contactSupportSub": "परिवार वॉल्ट के साथ सहायता प्राप्त करें",
+    "sendFeedback": "प्रतिक्रिया भेजें",
+    "sendFeedbackSub": "सुझाव साझा करें या किसी समस्या की रिपोर्ट करें",
+    "privacyLegal": "गोपनीयता और कानूनी",
+    "privacyPolicy": "गोपनीयता नीति",
+    "termsOfUse": "उपयोग की शर्तें",
+    "aboutSection": "बारे में",
+    "aboutParivarVault": "परिवार वॉल्ट के बारे में",
+    "aboutParivarVaultSub": "परिवार वॉल्ट के बारे में और जानें",
+    "shareApp": "ऐप साझा करें",
+    "shareAppSub": "परिवार के साथ साझा करें",
+    "rateApp": "ऐप को रेट करें",
+    "rateAppSub": "समीक्षा छोड़ें",
+    "resetAllDesc": "यह सब कुछ हटा देगा।"
   },
   "backup": {
     "title": "बैकअप और पुनर्स्थापना",
@@ -230,7 +312,17 @@
     "restoreStarted": "डेटा पुनर्स्थापित हो रहा है...",
     "restoreSuccess": "सभी डेटा सफलतापूर्वक पुनर्स्थापित हुआ",
     "restoreFailed": "पुनर्स्थापना विफल। अमान्य फ़ाइल या गलत पासवर्ड।",
-    "wrongPassword": "गलत पासवर्ड। बैकअप डिक्रिप्ट नहीं हो सका।"
+    "wrongPassword": "गलत पासवर्ड। बैकअप डिक्रिप्ट नहीं हो सका।",
+    "enterPassword": "पासवर्ड दर्ज करें",
+    "passwordDesc": "कृपया पासवर्ड दर्ज करें।",
+    "password": "पासवर्ड",
+    "shareTitle": "बैकअप साझा करें",
+    "shareMessage": "यह मेरी बैकअप फ़ाइल है।",
+    "corruptFormat": "फ़ाइल अमान्य है।",
+    "passwordLength": "पिन कम से कम 4 अंकों का होना चाहिए",
+    "storageFull": "स्टोरेज फुल हो सकता है।",
+    "backupCreated": "बैकअप बनाया गया",
+    "shareDesc": "इसे सुरक्षित रखें!"
   },
   "storage": {
     "title": "स्टोरेज",
@@ -244,7 +336,9 @@
     "freeUp": "स्टोरेज प्रबंधित करें",
     "freed": "{{size}} मुक्त किया गया",
     "optimized": "सब कुछ सही लग रहा है!",
-    "optimizedDesc": "आपका स्टोरेज पूरी तरह से अनुकूलित है। कोई बड़ी या गायब फ़ाइलें नहीं मिलीं।"
+    "optimizedDesc": "आपका स्टोरेज पूरी तरह से अनुकूलित है। कोई बड़ी या गायब फ़ाइलें नहीं मिलीं।",
+    "largeFiles": "Large Files",
+    "duplicates": "Duplicates"
   },
   "toast": {
     "pinWrong": "गलत PIN",
@@ -291,7 +385,15 @@
     "sort_az": "नाम A-Z",
     "sort_za": "नाम Z-A",
     "sort_newest": "नवीनतम पहले",
-    "sort_expiring": "जल्द समाप्त होने वाले"
+    "sort_expiring": "जल्द समाप्त होने वाले",
+    "reset": "रीसेट करें",
+    "type": "TYPE",
+    "categoryLabel": "CATEGORY",
+    "memberLabel": "MEMBER",
+    "status_upcoming": "आगामी",
+    "status_today": "आज",
+    "status_overdue": "अतिदेय",
+    "clearFilters": "फ़िल्टर साफ़ करें"
   },
   "dashboard": {
     "goodMorning": "सुप्रभात",
@@ -312,7 +414,7 @@
     "validDocuments": "वैध दस्तावेज़",
     "expiredDocuments": "समाप्त दस्तावेज़",
     "storageUsed": "भंडारण उपयोग",
-    "urgentAlerts": "⚠️ ध्यान दें",
+    "urgentAlerts": "ध्यान दें",
     "seeAll": "सभी देखें",
     "renewNow": "अभी नवीनीकृत करें",
     "addDocument": "दस्तावेज़ जोड़ें",
@@ -340,7 +442,11 @@
     "moreCategories": "{{count}} और श्रेणियां",
     "selectMember": "सदस्य चुनें",
     "selectMemberSubtitle": "चुनें कि किसके लिए दस्तावेज़ जोड़ना है",
-    "backupRestored": "बैकअप रीस्टोर किया गया"
+    "backupRestored": "बैकअप रीस्टोर किया गया",
+    "secureSubtitle": "आपके परिवार का वॉल्ट सुरक्षित है",
+    "overview": "अवलोकन",
+    "noDocumentsText": "आवश्यक दस्तावेज़ गायब",
+    "documents": "दस्तावेज़"
   },
   "bulk": {
     "selected": "{{count}} चयनित",
@@ -375,7 +481,11 @@
     "zipTitle": "ZIP बनाएँ",
     "zipDesc": "साझा करने से पहले चयनित दस्तावेज़ों को ZIP संग्रह में संपीड़ित करें।",
     "downloadTitle": "डाउनलोड करें",
-    "downloadDesc": "चयनित दस्तावेज़ों को डाउनलोड फ़ोल्डर में सहेजें।"
+    "downloadDesc": "चयनित दस्तावेज़ों को डाउनलोड फ़ोल्डर में सहेजें।",
+    "shareZipDesc": "साझा करने के लिए एक .zip फ़ाइल बनाएं।",
+    "saveToDevice": "डिवाइस में सहेजें",
+    "saveDesc": "फ़ोन स्टोरेज में सीधे डाउनलोड करें।",
+    "moveBody": "दस्तावेज़ ले जाने के लिए सदस्य चुनें"
   },
   "ocr": {
     "bannerTitle": "छवि से ऑटो-फिल करें",
@@ -398,7 +508,14 @@
     "tip3": "पूरे दस्तावेज़ को फ्रेम में रखें",
     "tip4": "धुंधलापन से बचने के लिए कैमरा स्थिर रखें",
     "fieldFilled": "ऑटो-फिल किया गया",
-    "expiryFilled": "समाप्ति तिथि स्वतः प्राप्त हुई"
+    "expiryFilled": "समाप्ति तिथि स्वतः प्राप्त हुई",
+    "autoFilledSuccess": "✨ दस्तावेज़ विवरण निकाला गया",
+    "noFields": "कोई फ़ील्ड नहीं मिला।",
+    "noTextDetected": "कोई टेक्स्ट नहीं मिला।",
+    "failed": "स्कैन विफल रहा।",
+    "autoFilled": "स्वतः भरा गया",
+    "extracting": "विवरण निकाल रहा है...",
+    "autoDetectHelper": "स्वचालित रूप से पता लगाया जाएगा।"
   },
   "relations": {
     "self": "स्वयं",
@@ -427,28 +544,28 @@
   "dashboard.statusWarningSub": "रिमाइंडर देखने के लिए टैप करें",
   "emptyState": {
     "documents": {
-      "title": "No Documents Yet",
-      "desc": "Start building your family's secure vault by adding your first document."
+      "title": "अभी तक कोई दस्तावेज़ नहीं",
+      "desc": "अपना पहला दस्तावेज़ जोड़कर अपने परिवार का सुरक्षित वॉल्ट बनाना शुरू करें।"
     },
     "members": {
-      "title": "No Family Members",
-      "desc": "Add your family members before organizing documents."
+      "title": "कोई परिवार सदस्य नहीं",
+      "desc": "पहले सदस्य जोड़ें।"
     },
     "search": {
-      "title": "Search Your Vault",
-      "desc": "Search documents, members, or categories."
+      "title": "अपना वॉल्ट खोजें",
+      "desc": "दस्तावेज़, सदस्य खोजें।"
     },
     "noResults": {
-      "title": "No Results Found",
-      "desc": "Try another keyword or adjust your filters."
+      "title": "कोई परिणाम नहीं मिला",
+      "desc": "अन्य कीवर्ड का प्रयास करें।"
     },
     "reminders": {
-      "title": "आप पूरी तरह से अद्यतित हैं",
-      "desc": "अभी किसी कार्रवाई पर ध्यान देने की आवश्यकता नहीं है।"
+      "title": "आपने सब पूरा कर लिया है",
+      "desc": "अभी किसी भी कार्रवाई की आवश्यकता नहीं है।"
     },
     "category": {
-      "title": "No Documents in this Category",
-      "desc": "Try another category or add a new document."
+      "title": "इस श्रेणी में कोई दस्तावेज़ नहीं",
+      "desc": "अन्य श्रेणी का प्रयास करें।"
     }
   },
   "notes": {
@@ -470,7 +587,8 @@
     "linkedCount": "{{count}} लिंक किए गए",
     "noRelatedDocs": "कोई संबंधित दस्तावेज़ नहीं",
     "manageLinks": "लिंक प्रबंधित करें",
-    "searchPlaceholder": "दस्तावेज़ खोजें..."
+    "searchPlaceholder": "दस्तावेज़ खोजें...",
+    "subtitle": "लिंक करने के लिए दस्तावेज़ चुनें"
   },
   "health": {
     "title": "तिजोरी का स्वास्थ्य",
@@ -547,23 +665,132 @@
     "reminderTitle": "बैकअप अनुशंसित",
     "reminderDescOld": "आपके अंतिम बैकअप को 30 दिन से अधिक हो चुके हैं।",
     "reminderDescNew": "आपने अभी तक अपने वॉल्ट का बैकअप नहीं लिया है।",
-    "backUpAction": "बैकअप लें"
+    "backUpAction": "बैकअप लें",
+    "statusRestored": "बैकअप पुनर्स्थापित",
+    "restoredDesc": "आपके दस्तावेज़ आपके वॉल्ट में मर्ज कर दिए गए हैं।"
   },
   "pin": {
     "currentPin": "Current PIN",
-    "enterCurrentPin": "Enter your current PIN",
+    "enterCurrentPin": "अपना वर्तमान पिन दर्ज करें",
     "newPin": "New PIN",
-    "createNewPin": "Create a new PIN",
+    "createNewPin": "नया पिन बनाएं",
     "confirmPin": "Confirm PIN",
-    "confirmNewPin": "Confirm your new PIN",
-    "pinsDontMatch": "PINs don't match",
-    "incorrectCurrentPin": "Incorrect current PIN",
-    "pinChangedSuccess": "PIN changed successfully"
+    "confirmNewPin": "अपने नए पिन की पुष्टि करें",
+    "pinsDontMatch": "पिन मेल नहीं खाते",
+    "incorrectCurrentPin": "वर्तमान पिन गलत है",
+    "pinChangedSuccess": "पिन सफलतापूर्वक बदल गया",
+    "wrongPin": "गलत पिन"
   },
   "privacyPolicy": {
     "title": "गोपनीयता नीति"
   },
   "termsOfUse": {
     "title": "उपयोग की शर्तें"
+  },
+  "about": {
+    "title": "About ParivarVault",
+    "tagline": "आपके दस्तावेज़ एक जगह",
+    "desc": "परिवार वॉल्ट महत्वपूर्ण दस्तावेज़ों को प्रबंधित करने में मदद करता है।",
+    "keyFeatures": "मुख्य विशेषताएं",
+    "featVault": "दस्तावेज़ वॉल्ट",
+    "featVaultDesc": "दस्तावेज़ संग्रहीत और व्यवस्थित करें",
+    "featMembers": "परिवार के सदस्य",
+    "featMembersDesc": "प्रोफ़ाइल प्रबंधित करें",
+    "featSearch": "खोज",
+    "featSearchDesc": "कोई भी दस्तावेज़ खोजें",
+    "featReminders": "अनुस्मारक",
+    "featRemindersDesc": "नवीनीकरण ट्रैक करें",
+    "featBackup": "बैकअप और रिस्टोर",
+    "featBackupDesc": "एन्क्रिप्टेड बैकअप",
+    "featSecurity": "पिन सुरक्षा",
+    "featSecurityDesc": "अपना डेटा सुरक्षित रखें",
+    "appInfo": "ऐप जानकारी",
+    "version": "संस्करण",
+    "madeFor": "परिवारों के लिए बनाया गया।",
+    "copyright": "© ${currentYear} परिवार वॉल्ट"
+  },
+  "contactSupport": {
+    "notConfigured": "Not Configured",
+    "whatsappNotConfigured": "WhatsApp कॉन्फ़िगर नहीं है।",
+    "whatsappPrefill": "नमस्ते, मुझे मदद चाहिए।",
+    "whatsappNotInstalled": "WhatsApp इंस्टॉल नहीं है।",
+    "whatsappError": "WhatsApp नहीं खोला जा सका।",
+    "title": "समर्थन से संपर्क करें",
+    "intro": "क्या आपको मदद चाहिए?",
+    "desc": "हमसे संपर्क करें।",
+    "contactOptions": "संपर्क विकल्प",
+    "emailSupport": "ईमेल समर्थन",
+    "whatsappSupport": "WhatsApp समर्थन",
+    "whatsappDesc": "WhatsApp पर चैट करें",
+    "beforeContacting": "संपर्क करने से पहले",
+    "checkHelpCenter": "सहायता केंद्र देखें।",
+    "openHelpCenter": "सहायता केंद्र खोलें"
+  },
+  "helpCenter": {
+    "gettingStarted": "शुरुआत करें",
+    "qWhatIs": "परिवार वॉल्ट क्या है?",
+    "aWhatIs": "परिवार वॉल्ट परिवारों को उनके डिवाइस पर महत्वपूर्ण दस्तावेज़ों को सुरक्षित रूप से व्यवस्थित करने में मदद करने के लिए एक स्थानीय एप्लिकेशन है।",
+    "qAddMember": "मैं परिवार के किसी सदस्य को कैसे जोड़ूँ?",
+    "aAddMember": "परिवार टैब पर जाएं और नया सदस्य जोड़ने के लिए '+' बटन पर टैप करें।",
+    "qAddDoc": "मैं दस्तावेज़ कैसे जोड़ूँ?",
+    "aAddDoc": "दस्तावेज़ टैब पर जाएँ और '+' बटन पर टैप करें, या किसी सदस्य का चयन करें और उनकी प्रोफ़ाइल के अंतर्गत दस्तावेज़ जोड़ें।",
+    "documents": "दस्तावेज़",
+    "qFindDoc": "मैं दस्तावेज़ कैसे ढूँढूँ?",
+    "aFindDoc": "नाम या श्रेणी के आधार पर खोजने के लिए होम या दस्तावेज़ स्क्रीन के शीर्ष पर खोज बार का उपयोग करें।",
+    "qViewDoc": "मैं दस्तावेज़ कैसे देखूँ?",
+    "aViewDoc": "दस्तावेज़ व्यूअर खोलने के लिए सूची में किसी भी दस्तावेज़ पर टैप करें।",
+    "qOrganizeDoc": "मैं दस्तावेज़ों को कैसे व्यवस्थित करूँ?",
+    "aOrganizeDoc": "दस्तावेज़ स्वचालित रूप से परिवार के सदस्य और श्रेणी द्वारा व्यवस्थित होते हैं। आप दस्तावेज़ों को सदस्यों के बीच ले जा भी सकते हैं।",
+    "reminders": "अनुस्मारक",
+    "qRemindersWork": "अनुस्मारक कैसे काम करते हैं?",
+    "aRemindersWork": "आप कस्टम अनुस्मारक सेट कर सकते हैं या समाप्ति तिथि वाले दस्तावेज़ों के लिए स्वचालित अनुस्मारकों पर निर्भर रह सकते हैं।",
+    "qUpcomingReminders": "मैं आगामी अनुस्मारक कहाँ देख सकता हूँ?",
+    "aUpcomingReminders": "अनुस्मारक टैब में अपने सभी आगामी अलर्ट देखें।",
+    "security": "सुरक्षा",
+    "qChangePin": "मैं अपना पिन कैसे बदलूँ?",
+    "aChangePin": "सेटिंग्स > पिन बदलें पर जाएं, अपना वर्तमान पिन दर्ज करें, और फिर एक नया पिन बनाएं।",
+    "qBiometric": "बायोमेट्रिक अनलॉक कैसे काम करता है?",
+    "aBiometric": "यदि आपका डिवाइस फिंगरप्रिंट या फेस अनलॉक का समर्थन करता है, तो आप पिन दर्ज करने से बचने के लिए बायोमेट्रिक अनलॉक सक्षम कर सकते हैं।",
+    "qLock": "वॉल्ट कब लॉक होता है?",
+    "aLock": "पृष्ठभूमि में भेजे जाने पर ऐप आपकी लॉक टाइमआउट सेटिंग के आधार पर स्वचालित रूप से लॉक हो जाता है।",
+    "backupRestore": "बैकअप और पुनर्स्थापना",
+    "qBackup": "मैं बैकअप कैसे बनाऊं?",
+    "aBackup": "सेटिंग्स > बैकअप सेंटर > बैकअप बनाएं पर जाएं।",
+    "qRestore": "मैं अपना वॉल्ट कैसे पुनर्स्थापित करूँ?",
+    "aRestore": "सेटिंग्स > बैकअप सेंटर > बैकअप पुनर्स्थापित करें पर जाएं।",
+    "settings": "सेटिंग्स",
+    "qLang": "मैं ऐप की भाषा कैसे बदलूँ?",
+    "aLang": "अपनी पसंदीदा भाषा चुनने के लिए सेटिंग्स > भाषा पर जाएं।",
+    "qLockTimeout": "मैं लॉक टाइमआउट कैसे बदलूँ?",
+    "aLockTimeout": "सेटिंग्स > लॉक टाइमआउट पर जाएं और अपनी अवधि चुनें।",
+    "qReset": "जब मैं सारा डेटा रीसेट करता हूँ तो क्या होता है?",
+    "aReset": "सभी डेटा रीसेट करने से आपके डिवाइस से सभी सदस्य और दस्तावेज़ स्थायी रूप से हट जाते हैं।",
+    "title": "सहायता केंद्र",
+    "intro": "परिवार वॉल्ट का उपयोग करने के बारे में सामान्य प्रश्नों के उत्तर खोजें।",
+    "stillNeedHelp": "क्या अभी भी मदद चाहिए?",
+    "cantFind": "जो चाहिए वह नहीं मिला?",
+    "openContactSupport": "समर्थन से संपर्क करें",
+    "openSendFeedback": "प्रतिक्रिया भेजें"
+  },
+  "rateApp": {
+    "unavailable": "लिंक उपलब्ध नहीं है।",
+    "title": "मूल्यांकन करें",
+    "enjoying": "ऐप पसंद है?",
+    "desc": "हमें अपनी राय बताएं।",
+    "shareExp": "Google Play पर समीक्षा छोड़ें।",
+    "ratePlayStore": "Google Play पर रेट करें"
+  },
+  "sendFeedback": {
+    "emptyError": "प्रतिक्रिया खाली नहीं हो सकती।",
+    "emailError": "ईमेल ऐप नहीं खुला।",
+    "title": "प्रतिक्रिया भेजें",
+    "intro": "हमें अपनी राय बताएं।",
+    "feedbackType": "प्रतिक्रिया का प्रकार",
+    "yourFeedback": "आपकी प्रतिक्रिया",
+    "placeholder": "हमें बताएं...",
+    "send": "भेजें"
+  },
+  "tab": {
+    "settings": "सेटिंग्स"
   }
 }

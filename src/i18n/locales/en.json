@@ -28,7 +28,25 @@
     "preparing": "Preparing...",
     "error": "Error",
     "saving": "Saving...",
-    "enable": "Enable"
+    "enable": "Enable",
+    "continue": "Continue",
+    "invalidDate": "Invalid date format",
+    "unknown": "Unknown",
+    "expired": "Expired",
+    "move": "Move",
+    "month": "Month",
+    "year": "Year",
+    "selectMonthYear": "Select Month & Year",
+    "all": "All",
+    "submit": "Submit",
+    "processing": "Processing...",
+    "retry": "Retry",
+    "viewAll": "View All",
+    "noDob": "No DOB",
+    "moved": "Moved",
+    "deleted": "Deleted",
+    "review": "Review",
+    "clearFilters": "Clear Filters"
   },
   "auth": {
     "enterPin": "Enter your PIN",
@@ -58,7 +76,9 @@
     "slide3Subtitle": "Access critical documents instantly even in urgent situations",
     "getStarted": "Get Started",
     "restoreBackup": "Already have a backup? Restore",
-    "biometricPrompt": "Would you like to use your fingerprint/face to unlock the app?"
+    "biometricPrompt": "Would you like to use your fingerprint/face to unlock the app?",
+    "chooseLanguage": "Choose your language",
+    "selectPreferredLanguage": "Select your preferred language"
   },
   "home": {
     "title": "Home",
@@ -68,7 +88,9 @@
     "storageUsed": "Storage Used",
     "addMember": "Add Member",
     "noMembers": "No family members added yet",
-    "noMembersSubtitle": "Tap + to add your first family member"
+    "noMembersSubtitle": "Tap + to add your first family member",
+    "addDocument": "Add Document",
+    "recentDocuments": "Recent Documents"
   },
   "member": {
     "addTitle": "Add Member",
@@ -105,7 +127,12 @@
     "editMember": "Edit Member",
     "deleteMember": "Delete Member",
     "deleteWarningSubtitle": "Remove this member and all associated documents.",
-    "addAction": "Add Member"
+    "addAction": "Add Member",
+    "galleryError": "Cannot access gallery. Please check storage permissions.",
+    "duplicateError": "A family member with this name already exists.",
+    "namePlaceholder": "e.g. Rajesh Kumar",
+    "cannotDeleteLast": "Cannot delete the only family member.",
+    "deleteError": "Could not delete member. Please try again."
   },
   "documents": {
     "title": "Documents",
@@ -157,7 +184,34 @@
     "all": "All",
     "selectMultiple": "Select Multiple",
     "count_one": "1 Document",
-    "count_other": "{{count}} Documents"
+    "count_other": "{{count}} Documents",
+    "notes": "Notes",
+    "relatedDocs": "Related Documents",
+    "largeFile": "Large File",
+    "uploadSource": "Choose File Source",
+    "sourceGallery": "Gallery",
+    "sourceFiles": "PDF File",
+    "sourceScan": "Scan Document",
+    "importError": "Could not import file. Please check file format and try again.",
+    "galleryError": "Cannot access gallery. Please check storage permissions and try again.",
+    "cameraPermission": "Camera permission required. Please allow access in Settings.",
+    "scannerFailed": "Could not capture document. Please try again or choose another file.",
+    "duplicateError": "A document with this name already exists for this family member.",
+    "expiryBeforeIssue": "Expiry date cannot be before issue date.",
+    "saveError": "Unable to save document. Device storage may be full.",
+    "editDoc": "Edit Document",
+    "uploadSubtitle": "Choose from Gallery, Files, or Scan",
+    "fields": {
+      "owner": "Family Member"
+    },
+    "deleteError": "Could not delete document. Please try again.",
+    "shareError": "Could not share document. Please check file permissions.",
+    "moveError": "Could not move document.",
+    "fileErrorTitle": "Unable to display document",
+    "fileErrorSub": "The file may be corrupted, missing, or password-protected.",
+    "noDocumentsYet": "No documents yet",
+    "addFirstDoc": "Use the + button to add the first document for this member.",
+    "selectMemberTitle": "Select Family Member"
   },
   "reminders": {
     "title": "Reminders",
@@ -214,8 +268,32 @@
       "after1min": "After 1 minute",
       "after5mins": "After 5 minutes",
       "after15mins": "After 15 minutes",
-      "after30secs": "After 30 seconds"
-    }
+      "after30secs": "After 30 seconds",
+      "never": "Never"
+    },
+    "enterPin": "Enter App PIN",
+    "wrongPin": "Incorrect PIN",
+    "enableBiometric": "Enable Biometrics",
+    "vault": "VAULT",
+    "appearance": "APPEARANCE",
+    "helpSupport": "HELP & SUPPORT",
+    "helpCenter": "Help Center",
+    "helpCenterSub": "Find answers to common questions",
+    "contactSupport": "Contact Support",
+    "contactSupportSub": "Get help with ParivarVault",
+    "sendFeedback": "Send Feedback",
+    "sendFeedbackSub": "Share suggestions or report an issue",
+    "privacyLegal": "PRIVACY & LEGAL",
+    "privacyPolicy": "Privacy Policy",
+    "termsOfUse": "Terms of Use",
+    "aboutSection": "ABOUT",
+    "aboutParivarVault": "About ParivarVault",
+    "aboutParivarVaultSub": "Learn more about ParivarVault",
+    "shareApp": "Share App",
+    "shareAppSub": "Share ParivarVault with family",
+    "rateApp": "Rate the App",
+    "rateAppSub": "Enjoying ParivarVault? Leave a review",
+    "resetAllDesc": "This will delete all documents and family members. This action cannot be undone."
   },
   "backup": {
     "title": "Backup & Restore",
@@ -232,7 +310,17 @@
     "restoreStarted": "Restoring data...",
     "restoreSuccess": "All data restored successfully",
     "restoreFailed": "Restore failed. Invalid file or wrong password.",
-    "wrongPassword": "Wrong password. Could not decrypt backup."
+    "wrongPassword": "Wrong password. Could not decrypt backup.",
+    "enterPassword": "Enter Password",
+    "passwordDesc": "Please enter a password to secure your backup.",
+    "password": "Password",
+    "shareTitle": "Share Backup",
+    "shareMessage": "Here is my Parivar Vault backup file.",
+    "corruptFormat": "Corrupted backup file. The file format is invalid.",
+    "passwordLength": "PIN must be at least 4 digits",
+    "storageFull": "Unable to create backup. Device storage may be full.",
+    "backupCreated": "Backup Created",
+    "shareDesc": "Your backup has been securely created. Keep it safe!"
   },
   "storage": {
     "title": "Storage",
@@ -246,7 +334,9 @@
     "freeUp": "Manage Storage",
     "freed": "Freed up {{size}}",
     "optimized": "Looking good!",
-    "optimizedDesc": "Your storage is fully optimized. No large or missing files found."
+    "optimizedDesc": "Your storage is fully optimized. No large or missing files found.",
+    "largeFiles": "Large Files",
+    "duplicates": "Duplicates"
   },
   "toast": {
     "pinWrong": "Incorrect PIN",
@@ -293,7 +383,15 @@
     "sort_az": "Name A-Z",
     "sort_za": "Name Z-A",
     "sort_newest": "Newest First",
-    "sort_expiring": "Expiry Soonest"
+    "sort_expiring": "Expiry Soonest",
+    "reset": "Reset",
+    "type": "TYPE",
+    "categoryLabel": "CATEGORY",
+    "memberLabel": "MEMBER",
+    "status_upcoming": "Upcoming",
+    "status_today": "Today",
+    "status_overdue": "Overdue",
+    "clearFilters": "Clear Filters"
   },
   "dashboard": {
     "goodMorning": "Good Morning",
@@ -314,7 +412,7 @@
     "validDocuments": "Valid Documents",
     "expiredDocuments": "Expired",
     "storageUsed": "Storage Used",
-    "urgentAlerts": "⚠️ Needs Attention",
+    "urgentAlerts": "Needs Attention",
     "seeAll": "See all",
     "renewNow": "Renew Now",
     "addDocument": "Add Document",
@@ -342,7 +440,10 @@
     "moreCategories": "{{count}} more categories",
     "selectMember": "Select Member",
     "selectMemberSubtitle": "Choose who to add the document for",
-    "backupRestored": "Backup Restored"
+    "backupRestored": "Backup Restored",
+    "secureSubtitle": "Your family\\'s vault is secure",
+    "overview": "Overview",
+    "noDocumentsText": "Missing required documents"
   },
   "bulk": {
     "selected": "{{count}} selected",
@@ -377,7 +478,11 @@
     "zipTitle": "Create ZIP",
     "zipDesc": "Compress the selected documents into a ZIP archive before sharing.",
     "downloadTitle": "Download",
-    "downloadDesc": "Save the selected documents to the Downloads folder."
+    "downloadDesc": "Save the selected documents to the Downloads folder.",
+    "shareZipDesc": "Combine into a single .zip file for easy sharing.",
+    "saveToDevice": "Save to Device",
+    "saveDesc": "Download copies directly to your phone storage.",
+    "moveBody": "Select a family member to move this document to"
   },
   "ocr": {
     "bannerTitle": "Auto-fill from image",
@@ -400,7 +505,14 @@
     "tip3": "Capture the full document within frame",
     "tip4": "Hold camera steady to avoid blur",
     "fieldFilled": "Auto-filled",
-    "expiryFilled": "Expiry date auto-detected"
+    "expiryFilled": "Expiry date auto-detected",
+    "autoFilledSuccess": "✨ Document details extracted successfully",
+    "noFields": "No standard fields detected. You can enter details manually below.",
+    "noTextDetected": "No text could be detected. Try taking a clearer photo in good lighting.",
+    "failed": "Could not scan document automatically. You can enter details manually below.",
+    "autoFilled": "Auto-filled",
+    "extracting": "Extracting document details...",
+    "autoDetectHelper": "Supported fields will be detected automatically."
   },
   "relations": {
     "self": "Self",
@@ -472,7 +584,8 @@
     "linkedCount": "{{count}} Linked",
     "noRelatedDocs": "No related documents",
     "manageLinks": "Manage Links",
-    "searchPlaceholder": "Search documents..."
+    "searchPlaceholder": "Search documents...",
+    "subtitle": "Select related documents to link"
   },
   "health": {
     "title": "Vault Health",
@@ -549,7 +662,9 @@
     "reminderTitle": "Backup Recommended",
     "reminderDescOld": "It's been over 30 days since your last backup.",
     "reminderDescNew": "You haven't backed up your vault yet.",
-    "backUpAction": "Back Up"
+    "backUpAction": "Back Up",
+    "statusRestored": "Backup Restored",
+    "restoredDesc": "Your documents and members have been successfully merged into your vault."
   },
   "pin": {
     "currentPin": "Current PIN",
@@ -560,12 +675,119 @@
     "confirmNewPin": "Confirm your new PIN",
     "pinsDontMatch": "PINs don't match",
     "incorrectCurrentPin": "Incorrect current PIN",
-    "pinChangedSuccess": "PIN changed successfully"
+    "pinChangedSuccess": "PIN changed successfully",
+    "wrongPin": "Incorrect PIN"
   },
   "privacyPolicy": {
     "title": "Privacy Policy"
   },
   "termsOfUse": {
     "title": "Terms of Use"
+  },
+  "about": {
+    "title": "About ParivarVault",
+    "tagline": "Your family's documents, organized in one place.",
+    "desc": "ParivarVault is designed to help families organize and manage important documents, family information, reminders, and related records in one place securely on their device.",
+    "keyFeatures": "KEY FEATURES",
+    "featVault": "Document Vault",
+    "featVaultDesc": "Store and organize documents",
+    "featMembers": "Family Members",
+    "featMembersDesc": "Manage profiles for each family member",
+    "featSearch": "Search",
+    "featSearchDesc": "Quickly find any document",
+    "featReminders": "Reminders",
+    "featRemindersDesc": "Keep track of document renewals",
+    "featBackup": "Backup & Restore",
+    "featBackupDesc": "Encrypted local backups",
+    "featSecurity": "PIN & Biometric Security",
+    "featSecurityDesc": "Protect your data with strong security",
+    "appInfo": "APP INFORMATION",
+    "version": "Version",
+    "madeFor": "Made for families.",
+    "copyright": "© ${currentYear} ParivarVault"
+  },
+  "contactSupport": {
+    "notConfigured": "Not Configured",
+    "whatsappNotConfigured": "WhatsApp support number is not currently configured.",
+    "whatsappPrefill": "Hi, I need help with ParivarVault.",
+    "whatsappNotInstalled": "WhatsApp is not installed on your device.",
+    "whatsappError": "Could not open WhatsApp.",
+    "title": "Contact Support",
+    "intro": "Need help with ParivarVault?",
+    "desc": "Get in touch with us if you have a question, found a problem, or need assistance.",
+    "contactOptions": "CONTACT OPTIONS",
+    "emailSupport": "Email Support",
+    "whatsappSupport": "WhatsApp Support",
+    "whatsappDesc": "Chat with us on WhatsApp",
+    "beforeContacting": "BEFORE CONTACTING SUPPORT",
+    "checkHelpCenter": "Check the Help Center for answers to common questions.",
+    "openHelpCenter": "Open Help Center"
+  },
+  "helpCenter": {
+    "gettingStarted": "GETTING STARTED",
+    "qWhatIs": "What is ParivarVault?",
+    "aWhatIs": "ParivarVault is a local application to help families organize and manage important documents securely on their device.",
+    "qAddMember": "How do I add a family member?",
+    "aAddMember": "Go to the Family tab and tap the '+' button to add a new family member.",
+    "qAddDoc": "How do I add a document?",
+    "aAddDoc": "Navigate to the Documents tab and tap the '+' button, or select a member and add a document under their profile.",
+    "documents": "DOCUMENTS",
+    "qFindDoc": "How do I find a document?",
+    "aFindDoc": "Use the search bar at the top of the Home or Documents screen to search by name or category.",
+    "qViewDoc": "How do I view a document?",
+    "aViewDoc": "Tap on any document in the list to open the Document Viewer.",
+    "qOrganizeDoc": "How do I organize documents?",
+    "aOrganizeDoc": "Documents are automatically organized by Family Member and Category. You can also move documents between members.",
+    "reminders": "REMINDERS",
+    "qRemindersWork": "How do reminders work?",
+    "aRemindersWork": "You can set custom reminders or rely on automatic expiry reminders for documents with expiry dates.",
+    "qUpcomingReminders": "Where can I see upcoming reminders?",
+    "aUpcomingReminders": "View all your upcoming alerts in the Reminders tab.",
+    "security": "SECURITY",
+    "qChangePin": "How do I change my PIN?",
+    "aChangePin": "Go to Settings > Change PIN, enter your current PIN, and then create a new one.",
+    "qBiometric": "How does biometric unlock work?",
+    "aBiometric": "If your device supports fingerprints or face unlock, you can enable Biometric Unlock in Settings to skip entering your PIN.",
+    "qLock": "When does the vault lock?",
+    "aLock": "The app locks automatically based on your Lock Timeout setting when sent to the background.",
+    "backupRestore": "BACKUP & RESTORE",
+    "qBackup": "How do I create a backup?",
+    "aBackup": "Go to Settings > Backup Center > Create Backup. This creates an encrypted ZIP file that you can save externally.",
+    "qRestore": "How do I restore my vault?",
+    "aRestore": "Go to Settings > Backup Center > Restore Backup, select your backup file, and enter the password you used to create it.",
+    "settings": "SETTINGS",
+    "qLang": "How do I change the app language?",
+    "aLang": "Go to Settings > Language to choose your preferred language.",
+    "qLockTimeout": "How do I change the lock timeout?",
+    "aLockTimeout": "Go to Settings > Lock Timeout and select your preferred duration.",
+    "qReset": "What happens when I reset all data?",
+    "aReset": "Reset All Data permanently deletes all family members, documents, and settings from your device. It cannot be undone.",
+    "title": "Help Center",
+    "intro": "Find answers to common questions about using ParivarVault.",
+    "stillNeedHelp": "STILL NEED HELP?",
+    "cantFind": "Can't find what you're looking for?",
+    "openContactSupport": "Contact Support",
+    "openSendFeedback": "Send Feedback"
+  },
+  "rateApp": {
+    "unavailable": "Play Store link is currently unavailable.",
+    "title": "Rate ParivarVault",
+    "enjoying": "Enjoying ParivarVault?",
+    "desc": "We'd love to hear what you think. Your feedback helps us improve the app.",
+    "shareExp": "If you'd like to share your experience, you can leave a review on Google Play.",
+    "ratePlayStore": "Rate on Google Play"
+  },
+  "sendFeedback": {
+    "emptyError": "Feedback cannot be empty.",
+    "emailError": "Could not open email app.",
+    "title": "Send Feedback",
+    "intro": "Help us improve ParivarVault. Tell us what you think.",
+    "feedbackType": "Feedback Type",
+    "yourFeedback": "Your Feedback",
+    "placeholder": "Tell us what you'd like us to know...",
+    "send": "Send Feedback"
+  },
+  "tab": {
+    "settings": "Settings"
   }
 }

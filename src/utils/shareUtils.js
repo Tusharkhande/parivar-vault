@@ -151,7 +151,7 @@ export const saveToDownloads = async (fileUri, fileName, memberName) => {
 export const logShareEvent = (document, sharedVia, memberName) => {
   try {
     const newLog = {
-      id: Date.now().toString(),
+      id: Date.now().toString() + '_' + Math.random().toString(36).substring(2, 9),
       documentId: document.id,
       documentName: document.name,
       memberId: document.memberId,

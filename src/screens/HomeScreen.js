@@ -280,7 +280,7 @@ const HomeScreen = ({ navigation }) => {
                 <Text style={[styles.greeting, { fontFamily }]}>{getGreeting(t)}</Text>
                 <View style={styles.vaultStatusRow}>
                   <Icon name="shield-check" size={16} color="rgba(255,255,255,0.8)" />
-                  <Text style={[styles.vaultStatus, { fontFamily }]}>Your family's vault is secure</Text>
+                  <Text style={[styles.vaultStatus, { fontFamily }]}>{t('dashboard.secureSubtitle', 'Your family\'s vault is secure')}</Text>
                 </View>
               </View>
               <TouchableOpacity onPress={() => navigation.navigate('Reminders')} style={styles.bellBtn} activeOpacity={0.6}>
