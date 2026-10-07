@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Text, TextInput, Switch, Modal, StatusBar, Platform, Linking } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -68,6 +68,23 @@ const SettingsScreen = ({ navigation }) => {
   const [currentPinInput, setCurrentPinInput] = useState('');
   const [newPinInput, setNewPinInput] = useState('');
   const [confirmPinInput, setConfirmPinInput] = useState('');
+  const currentPinRef = useRef(null);
+  const newPinRef = useRef(null);
+  const confirmPinRef = useRef(null);
+
+  // Focus effect for step transitions (initial open is handled by Modal onShow)
+  useEffect(() => {
+    let timeoutId;
+    if (pinChangeStep === 1) {
+      timeoutId = setTimeout(() => currentPinRef.current?.focus(), 50);
+    } else if (pinChangeStep === 2) {
+      timeoutId = setTimeout(() => newPinRef.current?.focus(), 50);
+    } else if (pinChangeStep === 3) {
+      timeoutId = setTimeout(() => confirmPinRef.current?.focus(), 50);
+    }
+    return () => clearTimeout(timeoutId);
+  }, [pinChangeStep]);
+
   const [timeoutModal, setTimeoutModal] = useState(false);
   const [backupModal, setBackupModal] = useState(false);
   const [backupPwd, setBackupPwd] = useState('');
@@ -88,6 +105,8 @@ const SettingsScreen = ({ navigation }) => {
   const [largeFiles, setLargeFiles] = useState([]);
   const [missingFiles, setMissingFiles] = useState([]);
   const [duplicates, setDuplicates] = useState([]);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [docToDelete, setDocToDelete] = useState(null);
 
   const handleManageStorage = async () => {
     const { largeFiles: lf, missingFiles: mf, duplicates: df } = await findLargeAndDuplicateFiles(documents);
@@ -97,11 +116,27 @@ const SettingsScreen = ({ navigation }) => {
     setManageStorageModal(true);
   };
 
-  const handleDeleteFile = async (doc) => {
-    if (doc.filePath) await deleteFile(doc.filePath);
-    const newDocs = documents.filter(d => d.id !== doc.id);
+  const confirmDeleteFile = (doc) => {
+    setDocToDelete(doc);
+    setDeleteModal(true);
+  };
+
+  const executeDeleteDocument = async () => {
+    if (!docToDelete) return;
+    setDeleteModal(false);
+    
+    if (docToDelete.filePath) await deleteFile(docToDelete.filePath);
+    const newDocs = documents.filter(d => d.id !== docToDelete.id);
     saveDocuments(newDocs);
-    showSuccess(t('common.delete'), `${doc.name} ${t('common.delete')}`);
+    showSuccess(t('common.delete'), `${docToDelete.name} ${t('common.delete')}`);
+    
+    // Refresh storage lists immediately
+    const { largeFiles: lf, missingFiles: mf, duplicates: df } = await findLargeAndDuplicateFiles(newDocs);
+    setLargeFiles(lf);
+    setMissingFiles(mf);
+    setDuplicates(df);
+    
+    setDocToDelete(null);
   };
 
   const executeClearData = async () => {
@@ -435,7 +470,14 @@ const SettingsScreen = ({ navigation }) => {
       />
 
       {/* Change PIN Modal */}
-      <Modal visible={pinChangeStep > 0} transparent animationType="fade">
+      <Modal 
+        visible={pinChangeStep > 0} 
+        transparent 
+        animationType="fade"
+        onShow={() => {
+          if (pinChangeStep === 1) currentPinRef.current?.focus();
+        }}
+      >
         <View style={[styles.modalOverlay, { padding: 0 }]}>
           <KeyboardAwareScrollView
             contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}
@@ -456,48 +498,57 @@ const SettingsScreen = ({ navigation }) => {
             {pinChangeStep === 1 && (
               <>
                 <Text style={[styles.modalDesc, { fontFamily }]}>{t('pin.enterCurrentPin', 'Enter your current PIN')}</Text>
-                <TextInput
-                  style={[styles.modalInput, { fontFamily }]}
-                  keyboardType="number-pad"
-                  secureTextEntry
-                  maxLength={4}
-                  value={currentPinInput}
-                  onChangeText={setCurrentPinInput}
-                  placeholder="* * * *"
-                  placeholderTextColor={COLORS.textMuted}
-                />
+                <View style={styles.modalInputContainer}>
+                  <TextInput
+                    ref={currentPinRef}
+                    style={[styles.modalInput, { fontFamily }]}
+                    keyboardType="number-pad"
+                    secureTextEntry
+                    maxLength={4}
+                    defaultValue=""
+                    onChangeText={setCurrentPinInput}
+                    placeholder="* * * *"
+                    placeholderTextColor={COLORS.textMuted}
+                  />
+                </View>
               </>
             )}
 
             {pinChangeStep === 2 && (
               <>
                 <Text style={[styles.modalDesc, { fontFamily }]}>{t('pin.createNewPin', 'Create a new PIN')}</Text>
-                <TextInput
-                  style={[styles.modalInput, { fontFamily, marginBottom: 15 }]}
-                  keyboardType="number-pad"
-                  secureTextEntry
-                  maxLength={4}
-                  value={newPinInput}
-                  onChangeText={setNewPinInput}
-                  placeholder="* * * *"
-                  placeholderTextColor={COLORS.textMuted}
-                />
+                <View style={styles.modalInputContainer}>
+                  <TextInput
+                    ref={newPinRef}
+                    style={[styles.modalInput, { fontFamily }]}
+                    keyboardType="number-pad"
+                    secureTextEntry
+                    maxLength={4}
+                    defaultValue=""
+                    onChangeText={setNewPinInput}
+                    placeholder="* * * *"
+                    placeholderTextColor={COLORS.textMuted}
+                  />
+                </View>
               </>
             )}
 
             {pinChangeStep === 3 && (
               <>
                 <Text style={[styles.modalDesc, { fontFamily }]}>{t('pin.confirmNewPin', 'Confirm your new PIN')}</Text>
-                <TextInput
-                  style={[styles.modalInput, { fontFamily }]}
-                  keyboardType="number-pad"
-                  secureTextEntry
-                  maxLength={4}
-                  value={confirmPinInput}
-                  onChangeText={setConfirmPinInput}
-                  placeholder="* * * *"
-                  placeholderTextColor={COLORS.textMuted}
-                />
+                <View style={styles.modalInputContainer}>
+                  <TextInput
+                    ref={confirmPinRef}
+                    style={[styles.modalInput, { fontFamily }]}
+                    keyboardType="number-pad"
+                    secureTextEntry
+                    maxLength={4}
+                    defaultValue=""
+                    onChangeText={setConfirmPinInput}
+                    placeholder="* * * *"
+                    placeholderTextColor={COLORS.textMuted}
+                  />
+                </View>
               </>
             )}
 
@@ -519,6 +570,7 @@ const SettingsScreen = ({ navigation }) => {
                     } else {
                       showError(t('common.error', 'Error'), t('pin.incorrectCurrentPin', 'Incorrect current PIN'));
                       setCurrentPinInput('');
+                      currentPinRef.current?.clear();
                     }
                   } else if (pinChangeStep === 2) {
                     setPinChangeStep(3);
@@ -530,6 +582,7 @@ const SettingsScreen = ({ navigation }) => {
                     } else {
                       showError(t('common.error', 'Error'), t('pin.pinsDontMatch', "PINs don't match"));
                       setConfirmPinInput('');
+                      confirmPinRef.current?.clear();
                     }
                   }
                 }}
@@ -691,7 +744,7 @@ const SettingsScreen = ({ navigation }) => {
                       <View style={styles.storageCardInfo}>
                         <Text style={[styles.storageCardName, { color: COLORS.error, fontFamily }]}>{doc.name}</Text>
                       </View>
-                      <TouchableOpacity onPress={() => handleDeleteFile(doc)} style={styles.storageDeleteBtn}>
+                      <TouchableOpacity onPress={() => confirmDeleteFile(doc)} style={styles.storageDeleteBtn}>
                         <Text style={[styles.storageDeleteText, { fontFamily }]}>{t('common.delete')}</Text>
                       </TouchableOpacity>
                     </View>
@@ -708,7 +761,7 @@ const SettingsScreen = ({ navigation }) => {
                         <Text style={[styles.storageCardName, { fontFamily }]}>{doc.name}</Text>
                         <Text style={[styles.storageCardSub, { fontFamily }]}>{doc.formatted}</Text>
                       </View>
-                      <TouchableOpacity onPress={() => handleDeleteFile(doc)} style={styles.storageDeleteBtn}>
+                      <TouchableOpacity onPress={() => confirmDeleteFile(doc)} style={styles.storageDeleteBtn}>
                         <Text style={[styles.storageDeleteText, { fontFamily }]}>{t('common.delete')}</Text>
                       </TouchableOpacity>
                     </View>
@@ -724,7 +777,7 @@ const SettingsScreen = ({ navigation }) => {
                       <View style={styles.storageCardInfo}>
                         <Text style={[styles.storageCardName, { fontFamily }]}>{doc.name}</Text>
                       </View>
-                      <TouchableOpacity onPress={() => handleDeleteFile(doc)} style={styles.storageDeleteBtn}>
+                      <TouchableOpacity onPress={() => confirmDeleteFile(doc)} style={styles.storageDeleteBtn}>
                         <Text style={[styles.storageDeleteText, { fontFamily }]}>{t('common.delete')}</Text>
                       </TouchableOpacity>
                     </View>
@@ -733,6 +786,21 @@ const SettingsScreen = ({ navigation }) => {
               )}
             </ScrollView>
       </BottomSheetContainer>
+
+      {/* Delete Confirmation Modal for Manage Storage */}
+      <ConfirmModal
+        visible={deleteModal}
+        title={t('common.delete')}
+        message={t('documents.deleteConfirm', 'Are you sure you want to delete this document?')}
+        confirmText={t('common.delete')}
+        danger
+        onConfirm={executeDeleteDocument}
+        onCancel={() => {
+          setDeleteModal(false);
+          setDocToDelete(null);
+        }}
+      />
+
     </SafeAreaView>
     </View>
   );
@@ -854,18 +922,24 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     lineHeight: 22,
   },
-  modalInput: {
+  modalInputContainer: {
+    width: '100%',
     backgroundColor: COLORS.bg,
     borderWidth: 1,
     borderColor: COLORS.borderLight,
     borderRadius: RADIUS.lg,
-    padding: 16,
+    paddingVertical: 16,
+    marginBottom: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalInput: {
     fontSize: 20,
     textAlign: 'center',
     letterSpacing: 8,
     fontWeight: '600',
     color: COLORS.textPrimary,
-    marginBottom: 24,
+    minWidth: 120,
   },
   modalBtns: {
     flexDirection: 'row',

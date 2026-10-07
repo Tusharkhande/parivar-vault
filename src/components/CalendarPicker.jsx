@@ -212,7 +212,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
     marginBottom: 20,
   },
   navBtn: {
@@ -239,7 +238,6 @@ const styles = StyleSheet.create({
   },
   weekdaysRow: {
     flexDirection: 'row',
-    paddingHorizontal: 24,
     marginBottom: 8,
   },
   weekdayCell: {
@@ -255,7 +253,6 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    paddingHorizontal: 24,
   },
   dayCell: {
     width: CELL_SIZE,
@@ -293,7 +290,7 @@ const styles = StyleSheet.create({
   },
   actionRow: {
     flexDirection: 'row',
-    padding: 24,
+    paddingVertical: 24,
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 16,
