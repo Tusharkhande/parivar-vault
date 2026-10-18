@@ -11,7 +11,7 @@ import { useAppContext } from '../store';
 import { COLORS, SHADOWS, RADIUS } from '../constants/theme';
 import { useLanguageFont } from '../hooks/useLanguageFont';
 import { verifyBackup } from '../utils/backup';
-import PinModal from '../components/ui/PinModal';
+import BackupPasswordModal from '../components/BackupPasswordModal';
 import ProgressModal from '../components/ui/ProgressModal';
 import BackupVerificationSheet from '../components/BackupVerificationSheet';
 import PrimaryButton from '../components/ui/PrimaryButton';
@@ -31,7 +31,7 @@ const BackupDetailsScreen = ({ route, navigation }) => {
   const insets = useSafeAreaInsets();
   const { backupHistory, saveBackupHistory, hasPin, suspendLock, resumeLock } = useAppContext();
 
-  const [pinVisible, setPinVisible] = useState(false);
+  const [verifyModalVisible, setVerifyModalVisible] = useState(false);
   const [progressVisible, setProgressVisible] = useState(false);
   const [progressValue, setProgressValue] = useState(0);
   const [progressLabel, setProgressLabel] = useState('');
@@ -43,15 +43,11 @@ const BackupDetailsScreen = ({ route, navigation }) => {
   const meta = backup.metadata;
 
   const handleVerify = () => {
-    if (hasPin) {
-      setPinVisible(true);
-    } else {
-      executeVerify('0000');
-    }
+    setVerifyModalVisible(true);
   };
 
   const executeVerify = async (password) => {
-    setPinVisible(false);
+    setVerifyModalVisible(false);
     setProgressVisible(true);
     setProgressValue(0);
     setProgressLabel(t('backupCenter.verifying', 'Verifying Backup...'));
@@ -190,11 +186,11 @@ const BackupDetailsScreen = ({ route, navigation }) => {
         </TouchableOpacity>
       </View>
 
-      <PinModal
-        visible={pinVisible}
-        onClose={() => setPinVisible(false)}
-        onSuccess={executeVerify}
-        title={t('settings.enterPin', 'Enter App PIN')}
+      <BackupPasswordModal
+        visible={verifyModalVisible}
+        mode="verify"
+        onClose={() => setVerifyModalVisible(false)}
+        onConfirm={executeVerify}
       />
 
       <ProgressModal

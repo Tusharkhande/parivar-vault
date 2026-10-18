@@ -3,7 +3,6 @@ import { View, StyleSheet, ScrollView, Text, TouchableOpacity, StatusBar, Activi
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
-import { pick } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
 import { format } from 'date-fns';
 import { Platform } from 'react-native';
@@ -13,8 +12,8 @@ import Share from 'react-native-share';
 import { useAppContext } from '../store';
 import { COLORS, SHADOWS, RADIUS } from '../constants/theme';
 import { useLanguageFont } from '../hooks/useLanguageFont';
-import { createBackup, verifyBackup, restoreBackup } from '../utils/backup';
-import PinModal from '../components/ui/PinModal';
+import { createBackup, verifyBackup, restoreBackup, pickRestoreBackupFile, BACKUP_EXPORT_SUBDIR } from '../utils/backup';
+import BackupPasswordModal from '../components/BackupPasswordModal';
 import ProgressModal from '../components/ui/ProgressModal';
 import BackupVerificationSheet from '../components/BackupVerificationSheet';
 import { showSuccess, showError } from '../utils/toast';
@@ -51,8 +50,9 @@ const BackupCenterScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
   const { backupHistory, saveBackupHistory, updateBackupStatus, documents, members, saveDocuments, saveMembers, hasPin, suspendLock, resumeLock } = useAppContext();
 
-  const [pinVisible, setPinVisible] = useState(false);
-  const [pinAction, setPinAction] = useState(null);
+  const [passwordModalVisible, setPasswordModalVisible] = useState(false);
+  const [modalMode, setModalMode] = useState('create');
+  const [selectedRestoreFile, setSelectedRestoreFile] = useState(null);
   
   const [progressVisible, setProgressVisible] = useState(false);
   const [progressValue, setProgressValue] = useState(0);
@@ -66,16 +66,12 @@ const BackupCenterScreen = ({ navigation }) => {
   const lastBackup = backupHistory.length > 0 ? backupHistory[0] : null;
 
   const handleCreateBackup = () => {
-    if (hasPin) {
-      setPinAction('create');
-      setPinVisible(true);
-    } else {
-      executeCreateBackup('0000'); // Default if no pin
-    }
+    setModalMode('create');
+    setPasswordModalVisible(true);
   };
 
   const executeCreateBackup = async (password) => {
-    setPinVisible(false);
+    setPasswordModalVisible(false);
     setProgressVisible(true);
     setProgressValue(0);
     setProgressLabel(t('backupCenter.initializing', 'Initializing...'));
@@ -113,7 +109,7 @@ const BackupCenterScreen = ({ navigation }) => {
           await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
             {
               name: fileName,
-              parentFolder: 'ParivarVault/Backup',
+              parentFolder: BACKUP_EXPORT_SUBDIR,
               mimeType: 'application/octet-stream'
             },
             'Download',
@@ -167,91 +163,100 @@ const BackupCenterScreen = ({ navigation }) => {
     }
   };
 
-  const handleRestoreBackup = () => {
-    setPinAction('restore');
-    setPinVisible(true);
-  };
-
-  const handleVerify = () => {
-    setPinAction('verify');
-    setPinVisible(true);
-  };
-
-  const executeRestore = async (password) => {
-    setPinVisible(false);
-
+  const handleRestoreBackup = async () => {
     try {
       suspendLock();
-      const res = await pick({
-        mode: 'import',
-        allowMultiSelection: false,
-        copyTo: 'cachesDirectory',
-      });
+      const res = await pickRestoreBackupFile();
       resumeLock();
 
       if (res && res.length > 0) {
-        const file = res[0];
-        const tempPath = `${RNFS.CachesDirectoryPath}/temp_restore.pvb`;
-        if (await RNFS.exists(tempPath)) await RNFS.unlink(tempPath);
-        await RNFS.copyFile(file.uri, tempPath);
-
-        setProgressVisible(true);
-        setProgressValue(0);
-        setProgressLabel(t('backupCenter.restoring', 'Restoring...'));
-
-        const restoredData = await restoreBackup(tempPath, password, (val, lbl) => {
-          setProgressValue(val);
-          setProgressLabel(lbl);
-        });
-        
-        if (restoredData) {
-          saveMembers(restoredData.members);
-          saveDocuments(restoredData.documents);
-        }
-        
-        setProgressVisible(false);
-        showSuccess(t('backupCenter.restoreSuccess', 'Backup restored successfully'));
-        
-        setVerificationResults({
-          status: 'Healthy',
-          issues: { missingFiles: 0, corruptedRecords: 0, invalidRelationships: 0 },
-          metadata: restoredData.metadata
-        });
-        setSheetMode('restore_success');
-        setVerificationVisible(true);
+        setSelectedRestoreFile(res[0]);
+        setModalMode('restore');
+        setPasswordModalVisible(true);
       }
     } catch (err) {
       resumeLock();
+      if (err.code !== 'OPERATION_CANCELED' && err.message !== 'User canceled document picker') {
+        showError(t('common.error', 'Error'), t('backup.restoreFailed', 'Failed to read file'));
+      }
+    }
+  };
+
+  const handleVerify = () => {
+    setModalMode('verify');
+    setPasswordModalVisible(true);
+  };
+
+  const executeRestore = async (password, fileToRestore) => {
+    setPasswordModalVisible(false);
+
+    const file = fileToRestore || selectedRestoreFile;
+    if (!file) return;
+
+    let tempPath = null;
+    try {
+      tempPath = `${RNFS.CachesDirectoryPath}/temp_restore_${Date.now()}.pvb`;
+      if (await RNFS.exists(tempPath)) await RNFS.unlink(tempPath);
+      await RNFS.copyFile(file.uri, tempPath);
+
+      setProgressVisible(true);
+      setProgressValue(0);
+      setProgressLabel(t('backupCenter.restoring', 'Restoring...'));
+
+      const restoredData = await restoreBackup(tempPath, password, (val, lbl) => {
+        setProgressValue(val);
+        setProgressLabel(lbl);
+      });
+      
+      if (restoredData) {
+        saveMembers(restoredData.members);
+        saveDocuments(restoredData.documents);
+      }
+      
+      setProgressVisible(false);
+      showSuccess(t('backupCenter.restoreSuccess', 'Backup restored successfully'));
+      
+      setVerificationResults({
+        status: 'Healthy',
+        issues: { missingFiles: 0, corruptedRecords: 0, invalidRelationships: 0 },
+        metadata: restoredData.metadata
+      });
+      setSheetMode('restore_success');
+      setVerificationVisible(true);
+    } catch (err) {
       setProgressVisible(false);
       if (err.code !== 'OPERATION_CANCELED') {
-        if (err.code === 'OPERATION_CANCELED') return;
-        if (err.message?.toLowerCase().includes('password') || err.message?.toLowerCase().includes('decrypt')) {
+        if (err.code === 'AUTH_FAILED' || err.message?.toLowerCase().includes('password') || err.message?.toLowerCase().includes('decrypt')) {
           showError(t('toast.error', 'Error'), t('backup.wrongPassword', 'Incorrect backup password.'));
+        } else if (err.translationKey) {
+          showError(t('toast.error', 'Error'), t(`backup.${err.translationKey}`, err.message));
         } else if (err.message?.toLowerCase().includes('corrupt') || err.message?.toLowerCase().includes('format') || err.message?.toLowerCase().includes('json')) {
           showError(t('toast.error', 'Error'), t('backup.corruptFormat', 'Corrupted backup file. The file format is invalid.'));
         } else {
           showError(t('common.error', 'An error occurred during restore'));
-          console.error(err);
+          if (__DEV__) console.error(err);
         }
+      }
+    } finally {
+      setSelectedRestoreFile(null);
+      if (tempPath) {
+        RNFS.unlink(tempPath).catch(() => {});
       }
     }
   };
 
   const executeVerify = async (password) => {
-    setPinVisible(false);
+    setPasswordModalVisible(false);
+    let tempPath = null;
 
     try {
       suspendLock();
-      const res = await pick({
-        mode: 'import',
-        allowMultiSelection: false,
-        copyTo: 'cachesDirectory',
-      });
+      const res = await pickRestoreBackupFile();
       resumeLock();
 
       if (res && res.length > 0) {
         const file = res[0];
-        const tempPath = `${RNFS.CachesDirectoryPath}/temp_verify.pvb`;
+        tempPath = `${RNFS.CachesDirectoryPath}/temp_verify_${Date.now()}.pvb`;
         if (await RNFS.exists(tempPath)) await RNFS.unlink(tempPath);
         await RNFS.copyFile(file.uri, tempPath);
 
@@ -273,20 +278,26 @@ const BackupCenterScreen = ({ navigation }) => {
       resumeLock();
       setProgressVisible(false);
       if (err.code !== 'OPERATION_CANCELED') {
-        if (err.code === 'OPERATION_CANCELED') return;
-        if (err.message?.toLowerCase().includes('password') || err.message?.toLowerCase().includes('decrypt')) {
+        if (err.code === 'AUTH_FAILED' || err.message?.toLowerCase().includes('password') || err.message?.toLowerCase().includes('decrypt')) {
           showError(t('toast.error', 'Error'), t('backup.wrongPassword', 'Incorrect backup password.'));
+        } else if (err.translationKey) {
+          showError(t('toast.error', 'Error'), t(`backup.${err.translationKey}`, err.message));
         } else {
           showError(t('common.error', 'An error occurred during verification'));
-          console.error(err);
+          if (__DEV__) console.error(err);
         }
+      }
+    } finally {
+      if (tempPath) {
+        RNFS.unlink(tempPath).catch(() => {});
       }
     }
   };
 
-  const handlePinSubmit = (pin) => {
-    if (pinAction === 'create') executeCreateBackup(pin);
-    if (pinAction === 'restore') executeRestore(pin);
+  const handlePasswordSubmit = (password) => {
+    if (modalMode === 'create') executeCreateBackup(password);
+    if (modalMode === 'restore') executeRestore(password, selectedRestoreFile);
+    if (modalMode === 'verify') executeVerify(password);
   };
 
   return (
@@ -377,11 +388,14 @@ const BackupCenterScreen = ({ navigation }) => {
         <View style={{ height: insets.bottom + 40 }} />
       </ScrollView>
 
-      <PinModal
-        visible={pinVisible}
-        onClose={() => setPinVisible(false)}
-        onSuccess={handlePinSubmit}
-        title={t('settings.enterPin', 'Enter App PIN')}
+      <BackupPasswordModal
+        visible={passwordModalVisible}
+        mode={modalMode}
+        onClose={() => {
+          setPasswordModalVisible(false);
+          setSelectedRestoreFile(null);
+        }}
+        onConfirm={handlePasswordSubmit}
       />
 
       <ProgressModal
@@ -398,7 +412,10 @@ const BackupCenterScreen = ({ navigation }) => {
         }}
         results={verificationResults}
         mode={sheetMode}
-        onRestore={executeRestore}
+        onRestore={() => {
+          setVerificationVisible(false);
+          handleRestoreBackup();
+        }}
       />
     </View>
   );

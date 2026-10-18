@@ -18,8 +18,8 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { useLanguageFont } from '../hooks/useLanguageFont';
-import { pick } from '@react-native-documents/picker';
-import { restoreBackup } from '../utils/backup';
+import { restoreBackup, pickRestoreBackupFile } from '../utils/backup';
+import BackupPasswordModal from '../components/BackupPasswordModal';
 import { showSuccess, showError } from '../utils/toast';
 import RNFS from 'react-native-fs';
 
@@ -82,22 +82,22 @@ const OnboardingScreen = () => {
 
   const handleRestore = async () => {
     try {
-      const res = await pick({
-        mode: 'import',
-        allowMultiSelection: false,
-        copyTo: 'cachesDirectory',
-      });
-      setSelectedFile(res[0]);
-      setBackupModal(true);
+      const res = await pickRestoreBackupFile();
+      if (res && res.length > 0) {
+        setSelectedFile(res[0]);
+        setBackupModal(true);
+      }
     } catch (e) {
-      if (e.message !== 'User canceled document picker') {
+      if (e.code !== 'OPERATION_CANCELED' && e.message !== 'User canceled document picker') {
         showError(t('common.error', 'Error'), t('backup.restoreFailed', 'Failed to read file'));
       }
     }
   };
 
-  const executeRestore = async () => {
-    if (!backupPwd) { showError(t('common.error', 'Error'), t('backup.wrongPassword')); return; }
+  const executeRestore = async (password) => {
+    const pwd = password || backupPwd;
+    if (!pwd) { showError(t('common.error', 'Error'), t('backup.wrongPassword')); return; }
+    let tempRestorePath = null;
     try {
       setBackupModal(false);
       setLoadingProgress(0);
@@ -106,13 +106,13 @@ const OnboardingScreen = () => {
       
       await new Promise(resolve => setTimeout(resolve, 100));
       
-      const tempRestorePath = `${RNFS.CachesDirectoryPath}/temp_restore.pvb`;
+      tempRestorePath = `${RNFS.CachesDirectoryPath}/temp_restore.pvb`;
       if (await RNFS.exists(tempRestorePath)) {
         await RNFS.unlink(tempRestorePath);
       }
       await RNFS.copyFile(selectedFile.uri, tempRestorePath);
       
-      const restoredData = await restoreBackup(tempRestorePath, backupPwd, (progress, message) => {
+      const restoredData = await restoreBackup(tempRestorePath, pwd, (progress, message) => {
         setLoadingProgress(progress);
         setLoadingMessage(t(`backup.progress.${message}`, message));
       });
@@ -125,11 +125,18 @@ const OnboardingScreen = () => {
       showSuccess(t('backup.restoreSuccess'));
       completeOnboarding();
     } catch (e) {
-      setIsProcessing(false);
-      if (e.message?.includes('password') || e.message?.includes('corrupted')) {
+      if (e.code === 'AUTH_FAILED' || e.message?.toLowerCase().includes('password') || e.message?.toLowerCase().includes('decrypt')) {
         showError(t('common.error', 'Error'), t('backup.wrongPassword'));
+      } else if (e.translationKey) {
+        showError(t('common.error', 'Error'), t(`backup.${e.translationKey}`, e.message));
       } else {
         showError(t('common.error', 'Error'), t('backup.restoreFailed'));
+      }
+    } finally {
+      setIsProcessing(false);
+      setBackupPwd('');
+      if (tempRestorePath) {
+        RNFS.unlink(tempRestorePath).catch(() => {});
       }
     }
   };
@@ -226,30 +233,18 @@ const OnboardingScreen = () => {
       </Animated.ScrollView>
 
       {/* Backup Password Modal */}
-      <Modal visible={backupModal} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, SHADOWS.lg]}>
-            <Text style={[styles.modalTitle, { fontFamily }]}>{t('backup.restoreTitle', 'Restore Backup')}</Text>
-            <Text style={[styles.modalSub, { fontFamily }]}>{t('backup.restorePassword', 'Enter Backup Password')}</Text>
-            <TextInput
-              style={[styles.modalInput, { fontFamily }]}
-              secureTextEntry
-              value={backupPwd}
-              onChangeText={setBackupPwd}
-              placeholder="Password"
-              placeholderTextColor={COLORS.textMuted}
-            />
-            <View style={styles.modalBtns}>
-              <TouchableOpacity style={styles.modalBtnSecondary} onPress={() => setBackupModal(false)}>
-                <Text style={[styles.modalBtnSecondaryText, { fontFamily }]}>{t('common.cancel')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.modalBtnPrimary} onPress={executeRestore}>
-                <Text style={[styles.modalBtnPrimaryText, { fontFamily }]}>{t('common.confirm')}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
+      <BackupPasswordModal
+        visible={backupModal}
+        mode="restore"
+        onClose={() => {
+          setBackupModal(false);
+          setSelectedFile(null);
+        }}
+        onConfirm={(pwd) => {
+          setBackupModal(false);
+          executeRestore(pwd);
+        }}
+      />
 
       {/* Loading Overlay */}
       <Modal transparent visible={isProcessing} animationType="none">

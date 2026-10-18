@@ -80,3 +80,6 @@ android/gradle.properties
 
 # Environment variables
 .env
+
+# Scratch test files
+scratch/

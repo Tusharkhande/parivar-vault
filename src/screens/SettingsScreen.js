@@ -5,11 +5,10 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAppContext, storage } from '../store';
 import { deleteFile } from '../utils/fs';
 import { useTranslation } from 'react-i18next';
-import { createBackup, restoreBackup } from '../utils/backup';
+import { createBackup, restoreBackup, pickRestoreBackupFile, BACKUP_EXPORT_SUBDIR } from '../utils/backup';
 import RNFS from 'react-native-fs';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { findLargeAndDuplicateFiles } from '../utils/storageUtils';
-import { pick } from '@react-native-documents/picker';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { COLORS, SHADOWS, RADIUS } from '../constants/theme';
 import ConfirmModal from '../components/ConfirmModal';
@@ -23,6 +22,8 @@ import { useIsFocused } from '@react-navigation/native';
 import LanguagePickerSheet from '../components/LanguagePickerSheet';
 import BottomSheetContainer from '../components/ui/BottomSheetContainer';
 import EmptyState from '../components/ui/EmptyState';
+import BackupPasswordModal from '../components/BackupPasswordModal';
+import ChangePinModal from '../components/ChangePinModal';
 
 const SettingItem = ({ icon, title, subtitle, right, onPress, danger, fontFamily }) => (
   <TouchableOpacity style={styles.settingItem} onPress={onPress} activeOpacity={onPress ? 0.6 : 1}>
@@ -64,26 +65,7 @@ const SettingsScreen = ({ navigation }) => {
   const fontFamily = useLanguageFont();
   const insets = useSafeAreaInsets();
 
-  const [pinChangeStep, setPinChangeStep] = useState(0);
-  const [currentPinInput, setCurrentPinInput] = useState('');
-  const [newPinInput, setNewPinInput] = useState('');
-  const [confirmPinInput, setConfirmPinInput] = useState('');
-  const currentPinRef = useRef(null);
-  const newPinRef = useRef(null);
-  const confirmPinRef = useRef(null);
-
-  // Focus effect for step transitions (initial open is handled by Modal onShow)
-  useEffect(() => {
-    let timeoutId;
-    if (pinChangeStep === 1) {
-      timeoutId = setTimeout(() => currentPinRef.current?.focus(), 50);
-    } else if (pinChangeStep === 2) {
-      timeoutId = setTimeout(() => newPinRef.current?.focus(), 50);
-    } else if (pinChangeStep === 3) {
-      timeoutId = setTimeout(() => confirmPinRef.current?.focus(), 50);
-    }
-    return () => clearTimeout(timeoutId);
-  }, [pinChangeStep]);
+  const [changePinModalVisible, setChangePinModalVisible] = useState(false);
 
   const [timeoutModal, setTimeoutModal] = useState(false);
   const [backupModal, setBackupModal] = useState(false);
@@ -145,9 +127,9 @@ const SettingsScreen = ({ navigation }) => {
     showInfo(t('settings.resetAll'), t('common.done'));
   };
 
-  const handleCreateBackup = async () => {
-    if (!backupPwd || backupPwd.length < 4) { showError(t('common.error', 'Error'), t('backup.passwordLength', 'PIN must be at least 4 digits')); return; }
-    if (!verifyPin(backupPwd)) { showError(t('common.error', 'Error'), t('pin.wrongPin', 'Incorrect PIN')); return; }
+  const handleCreateBackup = async (password) => {
+    const pwd = password || backupPwd;
+    if (!pwd || pwd.length < 4) { showError(t('common.error', 'Error'), t('backup.passwordMinLength', 'Password must be at least 4 characters')); return; }
     
     try {
       setBackupModal(false);
@@ -157,7 +139,7 @@ const SettingsScreen = ({ navigation }) => {
       
       await new Promise(resolve => setTimeout(resolve, 100));
       
-      const backupPath = await createBackup(backupPwd, (progress, message) => {
+      const backupPath = await createBackup(pwd, (progress, message) => {
         setLoadingProgress(progress);
         setLoadingMessage(t(`backup.progress.${message}`, message));
       });
@@ -169,7 +151,7 @@ const SettingsScreen = ({ navigation }) => {
           await ReactNativeBlobUtil.MediaCollection.copyToMediaStore(
             {
               name: fileName,
-              parentFolder: 'ParivarVault/Backup',
+              parentFolder: BACKUP_EXPORT_SUBDIR,
               mimeType: 'application/octet-stream'
             },
             'Download',
@@ -199,16 +181,18 @@ const SettingsScreen = ({ navigation }) => {
     setBackupPwd('');
   };
 
-  const handleRestore = async () => {
-    if (!backupPwd) { showError(t('common.close'), t('backup.wrongPassword')); return; }
+  const handleRestore = async (password) => {
+    const pwd = password || backupPwd;
+    if (!pwd) { showError(t('common.close'), t('backup.wrongPassword')); return; }
+    let tempRestorePath = null;
     try {
       setBackupModal(false);
       suspendLock();
-      const res = await pick({
-        mode: 'import',
-        allowMultiSelection: false,
-        copyTo: 'cachesDirectory',
-      });
+      const res = await pickRestoreBackupFile();
+      if (!res || res.length === 0) {
+        resumeLock();
+        return;
+      }
       setLoadingProgress(0);
       setLoadingMessage(t('backup.restoreStarted', 'Starting restore...'));
       setIsProcessing(true);
@@ -216,13 +200,13 @@ const SettingsScreen = ({ navigation }) => {
       await new Promise(resolve => setTimeout(resolve, 100));
       
       const file = res[0];
-      const tempRestorePath = `${RNFS.CachesDirectoryPath}/temp_restore.pvb`;
+      tempRestorePath = `${RNFS.CachesDirectoryPath}/temp_restore.pvb`;
       if (await RNFS.exists(tempRestorePath)) {
         await RNFS.unlink(tempRestorePath);
       }
       await RNFS.copyFile(file.uri, tempRestorePath);
       
-      const restoredData = await restoreBackup(tempRestorePath, backupPwd, (progress, message) => {
+      const restoredData = await restoreBackup(tempRestorePath, pwd, (progress, message) => {
         setLoadingProgress(progress);
         setLoadingMessage(t(`backup.progress.${message}`, message));
       });
@@ -239,8 +223,10 @@ const SettingsScreen = ({ navigation }) => {
       resumeLock();
       if (isErrorWithCode(e) && e.code === errorCodes.OPERATION_CANCELED) {
         // User cancelled picker, do nothing
-      } else if (e.message?.toLowerCase().includes('password') || e.message?.toLowerCase().includes('decrypt')) {
+      } else if (e.code === 'AUTH_FAILED' || e.message?.toLowerCase().includes('password') || e.message?.toLowerCase().includes('decrypt')) {
         showError(t('toast.error', 'Error'), t('backup.wrongPassword', 'Incorrect backup password.'));
+      } else if (e.translationKey) {
+        showError(t('toast.error', 'Error'), t(`backup.${e.translationKey}`, e.message));
       } else if (e.message?.toLowerCase().includes('corrupt') || e.message?.toLowerCase().includes('format') || e.message?.toLowerCase().includes('json')) {
         showError(t('toast.error', 'Error'), t('backup.corruptFormat', 'Corrupted backup file. The file format is invalid.'));
       } else {
@@ -248,8 +234,11 @@ const SettingsScreen = ({ navigation }) => {
       }
     } finally {
       setIsProcessing(false);
+      setBackupPwd('');
+      if (tempRestorePath) {
+        RNFS.unlink(tempRestorePath).catch(() => {});
+      }
     }
-    setBackupPwd('');
   };
 
   const changeLanguage = (lang) => {
@@ -346,12 +335,7 @@ const SettingsScreen = ({ navigation }) => {
             icon="lock-reset"
             title={t('settings.changePin')}
             fontFamily={fontFamily}
-            onPress={() => {
-              setCurrentPinInput('');
-              setNewPinInput('');
-              setConfirmPinInput('');
-              setPinChangeStep(1);
-            }}
+            onPress={() => setChangePinModalVisible(true)}
           />
           {renderDivider()}
           <SettingItem
@@ -470,130 +454,12 @@ const SettingsScreen = ({ navigation }) => {
       />
 
       {/* Change PIN Modal */}
-      <Modal 
-        visible={pinChangeStep > 0} 
-        transparent 
-        animationType="fade"
-        onShow={() => {
-          if (pinChangeStep === 1) currentPinRef.current?.focus();
-        }}
-      >
-        <View style={[styles.modalOverlay, { padding: 0 }]}>
-          <KeyboardAwareScrollView
-            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}
-            style={{ width: '100%' }}
-            enableOnAndroid={true}
-            extraScrollHeight={Platform.OS === 'ios' ? 20 : 40}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            <View style={styles.modalContent}>
-              <View style={styles.modalHeader}>
-              <View style={[styles.modalIconWrap, { backgroundColor: COLORS.primary + '15' }]}>
-                <Icon name="lock-reset" size={24} color={COLORS.primary} />
-              </View>
-              <Text style={[styles.modalTitle, { fontFamily }]}>{t('settings.changePin')}</Text>
-            </View>
-            
-            {pinChangeStep === 1 && (
-              <>
-                <Text style={[styles.modalDesc, { fontFamily }]}>{t('pin.enterCurrentPin', 'Enter your current PIN')}</Text>
-                <View style={styles.modalInputContainer}>
-                  <TextInput
-                    ref={currentPinRef}
-                    style={[styles.modalInput, { fontFamily }]}
-                    keyboardType="number-pad"
-                    secureTextEntry
-                    maxLength={4}
-                    defaultValue=""
-                    onChangeText={setCurrentPinInput}
-                    placeholder="* * * *"
-                    placeholderTextColor={COLORS.textMuted}
-                  />
-                </View>
-              </>
-            )}
-
-            {pinChangeStep === 2 && (
-              <>
-                <Text style={[styles.modalDesc, { fontFamily }]}>{t('pin.createNewPin', 'Create a new PIN')}</Text>
-                <View style={styles.modalInputContainer}>
-                  <TextInput
-                    ref={newPinRef}
-                    style={[styles.modalInput, { fontFamily }]}
-                    keyboardType="number-pad"
-                    secureTextEntry
-                    maxLength={4}
-                    defaultValue=""
-                    onChangeText={setNewPinInput}
-                    placeholder="* * * *"
-                    placeholderTextColor={COLORS.textMuted}
-                  />
-                </View>
-              </>
-            )}
-
-            {pinChangeStep === 3 && (
-              <>
-                <Text style={[styles.modalDesc, { fontFamily }]}>{t('pin.confirmNewPin', 'Confirm your new PIN')}</Text>
-                <View style={styles.modalInputContainer}>
-                  <TextInput
-                    ref={confirmPinRef}
-                    style={[styles.modalInput, { fontFamily }]}
-                    keyboardType="number-pad"
-                    secureTextEntry
-                    maxLength={4}
-                    defaultValue=""
-                    onChangeText={setConfirmPinInput}
-                    placeholder="* * * *"
-                    placeholderTextColor={COLORS.textMuted}
-                  />
-                </View>
-              </>
-            )}
-
-            <View style={styles.modalBtns}>
-              <TouchableOpacity style={styles.modalBtnSecondary} onPress={() => {
-                if (pinChangeStep === 2) setPinChangeStep(1);
-                else setPinChangeStep(0);
-              }}>
-                <Text style={[styles.modalBtnSecondaryText, { fontFamily }]}>{pinChangeStep === 2 ? t('common.back', 'Back') : t('common.cancel', 'Cancel')}</Text>
-              </TouchableOpacity>
-              
-              <TouchableOpacity
-                style={[styles.modalBtnPrimary, ((pinChangeStep === 1 && currentPinInput.length !== 4) || (pinChangeStep === 2 && newPinInput.length !== 4) || (pinChangeStep === 3 && confirmPinInput.length !== 4)) && { opacity: 0.5 }]}
-                disabled={(pinChangeStep === 1 && currentPinInput.length !== 4) || (pinChangeStep === 2 && newPinInput.length !== 4) || (pinChangeStep === 3 && confirmPinInput.length !== 4)}
-                onPress={() => {
-                  if (pinChangeStep === 1) {
-                    if (verifyPin(currentPinInput)) {
-                      setPinChangeStep(2);
-                    } else {
-                      showError(t('common.error', 'Error'), t('pin.incorrectCurrentPin', 'Incorrect current PIN'));
-                      setCurrentPinInput('');
-                      currentPinRef.current?.clear();
-                    }
-                  } else if (pinChangeStep === 2) {
-                    setPinChangeStep(3);
-                  } else if (pinChangeStep === 3) {
-                    if (newPinInput === confirmPinInput) {
-                      savePin(newPinInput);
-                      setPinChangeStep(0);
-                      showSuccess(t('pin.pinChangedSuccess', 'PIN changed successfully'));
-                    } else {
-                      showError(t('common.error', 'Error'), t('pin.pinsDontMatch', "PINs don't match"));
-                      setConfirmPinInput('');
-                      confirmPinRef.current?.clear();
-                    }
-                  }
-                }}
-              >
-                <Text style={[styles.modalBtnPrimaryText, { fontFamily }]}>{pinChangeStep === 3 ? t('common.save') : t('common.next')}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-          </KeyboardAwareScrollView>
-        </View>
-      </Modal>
+      <ChangePinModal
+        visible={changePinModalVisible}
+        onClose={() => setChangePinModalVisible(false)}
+        verifyPin={verifyPin}
+        savePin={savePin}
+      />
 
       {/* Timeout Modal */}
       <Modal visible={timeoutModal} transparent animationType="fade">
@@ -632,47 +498,20 @@ const SettingsScreen = ({ navigation }) => {
         </View>
       </Modal>
 
-      {/* Backup Modal */}
-      <Modal visible={backupModal} transparent animationType="fade">
-        <View style={[styles.modalOverlay, { padding: 0 }]}>
-          <KeyboardAwareScrollView
-            contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}
-            style={{ width: '100%' }}
-            enableOnAndroid={true}
-            extraScrollHeight={Platform.OS === 'ios' ? 20 : 40}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            <View style={styles.modalContent}>
-              <View style={styles.modalHeader}>
-                <View style={[styles.modalIconWrap, { backgroundColor: COLORS.primary + '15' }]}>
-                  <Icon name={isRestoring ? 'cloud-download-outline' : 'cloud-upload-outline'} size={24} color={COLORS.primary} />
-                </View>
-                <Text style={[styles.modalTitle, { fontFamily }]}>{isRestoring ? t('backup.restoreTitle') : t('backup.createBackup')}</Text>
-              </View>
-              <Text style={[styles.modalDesc, { fontFamily }]}>{isRestoring ? t('backup.restorePassword') : t('backup.backupPassword')}</Text>
-              <TextInput
-                style={[styles.modalInput, { fontFamily }]}
-                secureTextEntry
-                value={backupPwd}
-                onChangeText={setBackupPwd}
-                placeholder="PIN"
-                keyboardType="number-pad"
-                maxLength={4}
-                placeholderTextColor={COLORS.textMuted}
-              />
-              <View style={styles.modalBtns}>
-                <TouchableOpacity style={styles.modalBtnSecondary} onPress={() => setBackupModal(false)}>
-                  <Text style={[styles.modalBtnSecondaryText, { fontFamily }]}>{t('common.cancel')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.modalBtnPrimary, backupPwd.length < 4 && { opacity: 0.5 }]} disabled={backupPwd.length < 4} onPress={isRestoring ? handleRestore : handleCreateBackup}>
-                  <Text style={[styles.modalBtnPrimaryText, { fontFamily }]}>{t('common.confirm')}</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </KeyboardAwareScrollView>
-        </View>
-      </Modal>
+      {/* Backup Password Modal */}
+      <BackupPasswordModal
+        visible={backupModal}
+        mode={isRestoring ? 'restore' : 'create'}
+        onClose={() => setBackupModal(false)}
+        onConfirm={(pwd) => {
+          setBackupModal(false);
+          if (isRestoring) {
+            handleRestore(pwd);
+          } else {
+            handleCreateBackup(pwd);
+          }
+        }}
+      />
 
       {/* Processing Backup overlay (Keep simple) */}
       <Modal visible={isProcessing} transparent animationType="fade">

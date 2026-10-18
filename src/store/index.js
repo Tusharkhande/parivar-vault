@@ -1,17 +1,46 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { AppState } from 'react-native';
+import { AppState, View, Text, ActivityIndicator, TouchableOpacity, StyleSheet } from 'react-native';
 import { createMMKV } from 'react-native-mmkv';
 import i18n from '../i18n';
 import RNFS from 'react-native-fs';
 import { deleteFile, resetFS } from '../utils/fs';
 import { logActivity } from '../utils/dashboardUtils';
 import { getStorageBreakdown } from '../utils/storageUtils';
+import { recoverStaleTransaction } from '../utils/backup';
+import { initVaultGuard, markVaultReady, markVaultRecoveryFailed } from '../utils/vaultGuard';
+import { COLORS, RADIUS } from '../constants/theme';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 export const storage = createMMKV();
+
+// Synchronously ensure MMKV consistency before initializing React states
+const staleJournalStr = storage.getString('restore_tx_journal');
+const hasInitialStaleJournal = !!staleJournalStr;
+initVaultGuard(hasInitialStaleJournal);
+
+try {
+  if (staleJournalStr) {
+    const journal = JSON.parse(staleJournalStr);
+    if (journal.stage === 'METADATA_COMMITTING' && journal.intendedMembers && journal.intendedDocuments) {
+      storage.set('members', journal.intendedMembers);
+      storage.set('documents', journal.intendedDocuments);
+      journal.stage = 'COMMITTED';
+      storage.set('restore_tx_journal', JSON.stringify(journal));
+    } else if (journal.stage !== 'COMMITTED' && journal.status !== 'committed' && journal.previousMembers && journal.previousDocuments) {
+      storage.set('members', journal.previousMembers);
+      storage.set('documents', journal.previousDocuments);
+    }
+  }
+} catch (e) {
+  // Ignore parse error
+}
 
 export const AppContext = createContext();
 
 export const AppProvider = ({ children }) => {
+  const initialHasStaleJournal = hasInitialStaleJournal;
+  const [recoveryStatus, setRecoveryStatus] = useState(initialHasStaleJournal ? 'recovering' : 'ready');
+
   const [members, setMembers] = useState(() => {
     const s = storage.getString('members');
     return s ? JSON.parse(s) : [];
@@ -40,8 +69,33 @@ export const AppProvider = ({ children }) => {
 
   const [storageStats, setStorageStats] = useState(null);
 
-  // Update storage stats whenever members or documents change
+  // Run startup transaction recovery if journal exists
+  const runRecovery = async () => {
+    try {
+      setRecoveryStatus('recovering');
+      await recoverStaleTransaction();
+      const sMembers = storage.getString('members');
+      const sDocs = storage.getString('documents');
+      setMembers(sMembers ? JSON.parse(sMembers) : []);
+      setDocuments(sDocs ? JSON.parse(sDocs) : []);
+      markVaultReady();
+      setRecoveryStatus('ready');
+    } catch (err) {
+      if (__DEV__) console.error('App startup recovery failed:', err);
+      markVaultRecoveryFailed(err);
+      setRecoveryStatus('failed');
+    }
+  };
+
   useEffect(() => {
+    if (initialHasStaleJournal) {
+      runRecovery();
+    }
+  }, []);
+
+  // Update storage stats whenever members or documents change (only if recovery is ready)
+  useEffect(() => {
+    if (recoveryStatus !== 'ready') return;
     let isMounted = true;
     const updateStorage = async () => {
       const stats = await getStorageBreakdown(members, documents, true);
@@ -51,7 +105,7 @@ export const AppProvider = ({ children }) => {
     };
     updateStorage();
     return () => { isMounted = false; };
-  }, [members, documents]);
+  }, [members, documents, recoveryStatus]);
 
   // Background timer ref
   const lastActiveRef = useRef(Date.now());
@@ -62,8 +116,9 @@ export const AppProvider = ({ children }) => {
     isUnlockedRef.current = isUnlocked;
   }, [isUnlocked]);
 
-  // Auto-heal broken avatar paths (e.g. after restoring backup)
+  // Auto-heal broken avatar paths (only if recovery is ready)
   useEffect(() => {
+    if (recoveryStatus !== 'ready') return;
     const healAvatars = async () => {
       let changed = false;
       const healedMembers = await Promise.all(members.map(async m => {
@@ -86,7 +141,7 @@ export const AppProvider = ({ children }) => {
       healAvatars();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [recoveryStatus]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {
@@ -125,6 +180,7 @@ export const AppProvider = ({ children }) => {
   };
 
   const saveMembers = (newMembers) => {
+    if (recoveryStatus !== 'ready') return;
     try {
       setMembers(newMembers);
       storage.set('members', JSON.stringify(newMembers));
@@ -134,6 +190,7 @@ export const AppProvider = ({ children }) => {
   };
 
   const saveDocuments = (newDocs) => {
+    if (recoveryStatus !== 'ready') return;
     try {
       // Auto-clean orphaned relatedDocs (enforce bidirectional links cleanup on deletion)
       const validDocIds = new Set(newDocs.map(d => d.id));
@@ -156,11 +213,13 @@ export const AppProvider = ({ children }) => {
   };
 
   const saveBackupHistory = (newHistory) => {
+    if (recoveryStatus !== 'ready') return;
     setBackupHistory(newHistory);
     storage.set('backup_history', JSON.stringify(newHistory));
   };
 
   const updateBackupStatus = (backupId, verifyRes) => {
+    if (recoveryStatus !== 'ready') return;
     setBackupHistory(prevHistory => {
       const newHistory = prevHistory.map(b => 
         b.id === backupId ? { ...b, status: verifyRes.status, metadata: verifyRes.metadata } : b
@@ -171,6 +230,7 @@ export const AppProvider = ({ children }) => {
   };
 
   const deleteMember = async (memberId) => {
+    if (recoveryStatus !== 'ready') return;
     try {
       const member = members.find(m => m.id === memberId);
       if (member && member.avatarPath) {
@@ -261,6 +321,39 @@ export const AppProvider = ({ children }) => {
     setBackupHistory([]);
   };
 
+  if (recoveryStatus === 'recovering') {
+    return (
+      <View style={recoveryStyles.container}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+        <Text style={recoveryStyles.title}>
+          {i18n.t('recovery.recoveringTitle', 'Restoring Vault State')}
+        </Text>
+        <Text style={recoveryStyles.desc}>
+          {i18n.t('recovery.recoveringDesc', 'Recovering from an interrupted operation. Please wait...')}
+        </Text>
+      </View>
+    );
+  }
+
+  if (recoveryStatus === 'failed') {
+    return (
+      <View style={recoveryStyles.container}>
+        <Icon name="shield-alert-outline" size={56} color={COLORS.danger || '#EF4444'} />
+        <Text style={recoveryStyles.title}>
+          {i18n.t('recovery.errorTitle', 'Recovery Needed')}
+        </Text>
+        <Text style={recoveryStyles.desc}>
+          {i18n.t('recovery.errorDesc', 'An interrupted operation was detected. Tap below to safely restore vault integrity.')}
+        </Text>
+        <TouchableOpacity style={recoveryStyles.button} onPress={runRecovery} activeOpacity={0.8}>
+          <Text style={recoveryStyles.buttonText}>
+            {i18n.t('recovery.retryButton', 'Retry Recovery')}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   return (
     <AppContext.Provider
       value={{
@@ -289,7 +382,9 @@ export const AppProvider = ({ children }) => {
         backupHistory,
         saveBackupHistory,
         updateBackupStatus,
-        storageStats
+        storageStats,
+        recoveryStatus,
+        retryRecovery: runRecovery,
       }}>
       {children}
     </AppContext.Provider>
@@ -297,3 +392,40 @@ export const AppProvider = ({ children }) => {
 };
 
 export const useAppContext = () => useContext(AppContext);
+
+const recoveryStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 32,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.text,
+    marginTop: 20,
+    textAlign: 'center',
+  },
+  desc: {
+    fontSize: 14,
+    color: COLORS.textMuted,
+    textAlign: 'center',
+    marginTop: 10,
+    lineHeight: 20,
+    maxWidth: 280,
+  },
+  button: {
+    marginTop: 24,
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: RADIUS.md || 12,
+  },
+  buttonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+});
